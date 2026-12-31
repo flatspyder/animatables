@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased · Phase 4 readiness
+## 0.1.0-alpha03 — 2026-12-31
+
+### Production readiness & new components
 
 - Add Dokka v2 (`2.3.1`) HTML API reference generation (`./gradlew :animatables:dokkaGenerate`) and bundle generated documentation into all multiplatform Maven `-javadoc.jar` artifacts.
 - Add `TextHighlight` (plus `findHighlightRanges`), `AnimatedCurrency` (plus `CurrencyFormat`, `CurrencySymbolPlacement`, `CurrencyNegativeStyle`, `formatCurrency`), `AnimatedDelta` (plus `DeltaDirection`), and `AnimatedSparkline` with unit tests, device tests, and catalog/gallery demos.
@@ -11,7 +13,7 @@
 - Sync `skills/animatables-compose` with the current Kotlin `2.5.0` / Compose `1.13.1` / Material 3 `1.5.0` / Compose Multiplatform `1.13.0` toolchain and all new components.
 - Align `:animatables` Android `compileSdk` with `37.2` (`minorApiLevel = 2`) for Compose `1.13.x` AAR metadata compatibility.
 
-## Unreleased · Phase 3 review
+### Showcase & discovery
 
 - Share transitions across layout changes, label changes and outcome marks. Give spoken words a padded, rounded highlight.
 - Add `animateMetricAsState` for coordinated progress displays in Upload Report and custom layouts.
@@ -21,7 +23,7 @@
 - Share six interactive recipes between the web and Android viewers and link related gallery examples.
 - Inspect layout direction, text scale and preparation time. Copy preview settings and replay short canvas recordings at slower speeds where supported.
 
-## Unreleased · Phase 1 and 2 review
+### Everyday interactions & adoption
 
 - Reserve the widest localized label with `ActionButtonWidth.WidestLabel`. Current-label sizing remains the default.
 - Add `Skeleton`, `SkeletonGroup`, `LoadingDots` and `ErrorMark`.
@@ -29,4 +31,4 @@
 - Add event-driven `Modifier.shake` and `Modifier.pulse`.
 - Share new examples between the catalog and gallery. Copy Kotlin matching the selected indicator count, spinner options and success icon slot.
 
-See the [review guide](ROADMAP.md) for the scope and intended behavior. These changes are available from source.
+See the [roadmap](ROADMAP.md) and [migration guide](MIGRATION.md) for scope, compatibility, and upgrade details.

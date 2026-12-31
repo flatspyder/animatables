@@ -1,12 +1,12 @@
 # Migration Guide
 
-This guide covers upgrading from **`0.1.0-alpha02`** to the current unreleased APIs (development `0.1.0-SNAPSHOT` / next release).
+This guide covers upgrading from **`0.1.0-alpha02`** to **`0.1.0-alpha03`**.
 
 ## 1. Upgrade toolchain and dependencies
 
 Update your build toolchain to match the compatibility floor in [COMPATIBILITY.md](COMPATIBILITY.md):
 
-| Dependency | `0.1.0-alpha02` | Current unreleased |
+| Dependency | `0.1.0-alpha02` | `0.1.0-alpha03` |
 | --- | --- | --- |
 | Kotlin | `2.4.21` | `2.5.0` |
 | Android Gradle Plugin | `9.5.0` | `9.5.3` |
@@ -59,7 +59,7 @@ AsyncActionButton(
 
 ## 3. Adopt newly added components
 
-The unreleased snapshot adds components for placeholders, text disclosure, metrics, indicators, playback, captions, task timelines, and one-shot feedback modifiers:
+`0.1.0-alpha03` adds components for placeholders, text disclosure, metrics, indicators, playback, captions, task timelines, and one-shot feedback modifiers:
 
 | Scenario | New API | Notes |
 | --- | --- | --- |

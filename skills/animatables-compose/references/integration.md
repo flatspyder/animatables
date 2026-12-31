@@ -1,6 +1,6 @@
 # Integration
 
-This reference accompanies `com.singleoriginapps:animatables:0.1.0-SNAPSHOT`. It is a development snapshot, not a released Maven Central coordinate.
+This reference accompanies `com.singleoriginapps:animatables:0.1.0-alpha03` (use `0.1.0-SNAPSHOT` when building a local development snapshot without `RELEASE_VERSION`).
 
 ## Dependency setup
 
@@ -28,10 +28,10 @@ dependencyResolutionManagement {
 Then add:
 
 ```kotlin
-implementation("com.singleoriginapps:animatables:0.1.0-SNAPSHOT")
+implementation("com.singleoriginapps:animatables:0.1.0-alpha03") // or 0.1.0-SNAPSHOT for local builds
 ```
 
-The snapshot uses Kotlin 2.5.0, Jetpack Compose 1.13.1, Jetpack Material 3 1.5.0, Compose Multiplatform 1.13.0 (including Material 3 1.13.0), Android Gradle Plugin 9.5.3, Gradle 9.6.1, minimum Android API 24 (API 31+ for native `RenderEffect` blur), and compile SDK 37.2 (`minorApiLevel = 2`, required by Compose 1.13.x). Its own build targets Java 17 bytecode. Resolve dependency version conflicts in the host app deliberately rather than forcing an older Material artifact without `MaterialTheme.motionScheme`. The library checkout's `gradle/libs.versions.toml` and `COMPATIBILITY.md` are authoritative for the exact snapshot being consumed.
+`0.1.0-alpha03` uses Kotlin 2.5.0, Jetpack Compose 1.13.1, Jetpack Material 3 1.5.0, Compose Multiplatform 1.13.0 (including Material 3 1.13.0), Android Gradle Plugin 9.5.3, Gradle 9.6.1, minimum Android API 24 (API 31+ for native `RenderEffect` blur), and compile SDK 37.2 (`minorApiLevel = 2`, required by Compose 1.13.x). Its own build targets Java 17 bytecode. Resolve dependency version conflicts in the host app deliberately rather than forcing an older Material artifact without `MaterialTheme.motionScheme`. The library checkout's `gradle/libs.versions.toml` and `COMPATIBILITY.md` are authoritative for the exact release being consumed.
 
 To generate HTML API reference pages locally with Dokka v2 (also bundled into Maven `-javadoc.jar` artifacts):
 
@@ -316,7 +316,7 @@ Use the same root coordinate in a KMP host; Gradle resolves Android, JVM, iOS or
 ```kotlin
 kotlin {
     sourceSets.commonMain.dependencies {
-        implementation("com.singleoriginapps:animatables:0.1.0-SNAPSHOT")
+        implementation("com.singleoriginapps:animatables:0.1.0-alpha03")
     }
 }
 ```

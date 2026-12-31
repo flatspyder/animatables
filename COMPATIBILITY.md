@@ -15,7 +15,7 @@ Animatables is an Android-first Compose Multiplatform library published under `c
 
 The repository's [`gradle/libs.versions.toml`](gradle/libs.versions.toml) is the authoritative version source for each release.
 
-| Dependency / Tool | `0.1.0-alpha02` | Current unreleased (`0.1.0-SNAPSHOT`) |
+| Dependency / Tool | `0.1.0-alpha02` | `0.1.0-alpha03` |
 | --- | --- | --- |
 | **Kotlin** | `2.4.21` | `2.5.0` |
 | **Gradle** | `9.x` | `9.6.1` |
