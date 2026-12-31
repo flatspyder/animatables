@@ -1,17 +1,23 @@
 package com.singleoriginapps.animatables.samples
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.singleoriginapps.animatables.*
 
@@ -173,59 +179,149 @@ internal fun AccountOverview(balance: String, pending: Int) {
 @Composable
 internal fun RefreshInbox(
     unread: Int,
-    subject: String,
+    messages: List<Triple<String, String, String>>,
     refreshing: Boolean,
-    failed: Boolean,
+    error: String?,
     lastSync: String,
     onRetry: () -> Unit,
+    title: String = "Inbox",
+    unreadLabel: String = "$unread unread",
+    refreshingLabel: String = "Refreshing",
+    retryLabel: String = "Retry",
+    emptyLabel: String = "No messages yet",
 ) {
-    val failure = "Couldn’t sync inbox"
     val type = MaterialTheme.typography
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val messages = @Composable {
-        Column(Modifier.fillMaxWidth()) {
-            Text("Inbox", style = type.titleMedium)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "$unread unread messages",
-                style = type.bodyMedium, color = muted,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(subject, style = type.bodyLarge)
-        }
+    val colors = MaterialTheme.colorScheme
+    val cardColor = if (colors.surface.luminance() > 0.5f) {
+        colors.surfaceContainerLowest
+    } else {
+        colors.surfaceContainer
     }
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
-        // Reserve the wrapped error, retry target and spacing.
-        Column {
-            Box(contentAlignment = Alignment.BottomStart) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(
-                    failure,
-                    Modifier.padding(bottom = 64.dp)
-                        .alpha(0f).clearAndSetSemantics {},
-                    style = type.bodyMedium,
+                    text = title,
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = type.titleLarge,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                if (!refreshing && !failed) {
-                    Text(
-                        lastSync,
-                        Modifier.padding(bottom = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                        style = type.bodyMedium, color = muted,
-                    )
+                if (unread > 0) {
+                    Surface(
+                        shape = CircleShape,
+                        color = colors.primaryContainer,
+                        contentColor = colors.onPrimaryContainer,
+                    ) {
+                        Text(
+                            text = unreadLabel,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            style = type.labelSmall,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
-            Box(Modifier.alpha(0f).clearAndSetSemantics {}) {
-                messages()
-            }
+            Text(
+                text = lastSync,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = type.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
         }
         RefreshableContent(
-            // Keep the notice spring from resizing the measured space.
-            modifier = Modifier.matchParentSize().wrapContentHeight(Alignment.Bottom, unbounded = true),
-            hasContent = true,
+            hasContent = messages.isNotEmpty(),
             loading = refreshing,
-            error = if (failed) failure else null,
+            error = error,
             onRetry = onRetry,
-            placeholder = {}, empty = {},
+            refreshingLabel = refreshingLabel,
+            retryLabel = retryLabel,
+            placeholder = {},
+            empty = {
+                Text(
+                    text = emptyLabel,
+                    style = type.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+            },
         ) {
-            messages()
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = cardColor,
+                border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
+            ) {
+                Column(Modifier.fillMaxWidth()) {
+                    messages.forEachIndexed { index, (sender, subject, time) ->
+                        if (index > 0) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                                color = colors.outlineVariant.copy(alpha = 0.5f),
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .padding(top = 6.dp)
+                                    .size(8.dp)
+                                    .background(
+                                        if (index < unread) colors.primary else Color.Transparent,
+                                        CircleShape,
+                                    )
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text(
+                                        text = sender,
+                                        modifier = Modifier.weight(1f),
+                                        style = type.labelLarge,
+                                        color = colors.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = time,
+                                        style = type.labelSmall,
+                                        color = colors.onSurfaceVariant,
+                                        maxLines = 1,
+                                    )
+                                }
+                                Text(
+                                    text = subject,
+                                    style = type.bodyMedium,
+                                    color = colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

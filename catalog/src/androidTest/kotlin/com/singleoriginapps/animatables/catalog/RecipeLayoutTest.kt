@@ -63,27 +63,33 @@ class RecipeLayoutTest {
     }
 
     @Test
-    fun inboxAndSubjectStayAnchoredThroughRetry() {
+    fun inboxShowsNoticeBetweenHeaderAndMessagesThroughRetry() {
         show("RefreshInbox")
-        val heading = bounds("Inbox")
-        val subject = bounds("Travel receipt · Lisbon")
+        val initialHeading = bounds("Inbox")
+        val initialSubject = bounds("Travel receipt · Lisbon")
+        assertTrue(initialSubject.top > initialHeading.bottom)
         for (stage in 1..4) {
             if (stage == 3) compose.onNodeWithText("Retry").performClick()
             else compose.runOnIdle { step.intValue = stage }
-            assertEquals(heading, bounds("Inbox"))
-            assertEquals(subject, bounds("Travel receipt · Lisbon"))
-            val notice = when (stage) {
+            val heading = bounds("Inbox")
+            val subject = bounds("Travel receipt · Lisbon")
+            assertEquals(initialHeading.left, heading.left, 1f)
+            assertEquals(initialSubject.left, subject.left, 1f)
+            val status = when (stage) {
                 2 -> "Couldn’t sync inbox"
                 4 -> "Updated just now"
                 else -> "Refreshing"
             }
-            assertEquals(heading.left, bounds(notice).left, 1f)
+            val statusBounds = bounds(status)
+            assertTrue(statusBounds.top >= heading.bottom)
+            assertTrue(statusBounds.bottom <= subject.top)
         }
-        bounds("3 unread messages")
+        bounds("3 unread")
+        bounds("Boarding pass · Gate B12")
     }
 
     @Test
-    fun rtlRefreshKeepsTheReadingPositionDuringTransitions() {
+    fun rtlRefreshKeepsReadingAlignmentDuringTransitions() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             CatalogTheme {
@@ -95,17 +101,25 @@ class RecipeLayoutTest {
             }
         }
         compose.mainClock.advanceTimeBy(700)
-        val title = bounds("Inbox")
-        val subject = bounds("Travel receipt · Lisbon")
+        val initialTitle = bounds("Inbox")
+        val initialSubject = bounds("Travel receipt · Lisbon")
         for (stage in 1..4) {
             compose.runOnIdle { step.intValue = stage }
             repeat(6) {
                 compose.mainClock.advanceTimeBy(48)
-                assertEquals(title, bounds("Inbox"))
-                assertEquals(subject, bounds("Travel receipt · Lisbon"))
+                val title = bounds("Inbox")
+                val subject = bounds("Travel receipt · Lisbon")
+                assertEquals(initialTitle.right, title.right, 1f)
+                assertEquals(initialSubject.right, subject.right, 1f)
+                assertTrue(subject.top > title.bottom)
             }
             compose.mainClock.advanceTimeBy(700)
-            if (stage == 2) assertEquals(title.right, bounds("Couldn’t sync inbox").right, 1f)
+            if (stage == 2) {
+                val errorBounds = bounds("Couldn’t sync inbox")
+                assertTrue(errorBounds.top >= bounds("Inbox").bottom)
+                assertTrue(errorBounds.bottom <= bounds("Travel receipt · Lisbon").top)
+                assertTrue(errorBounds.right <= initialTitle.right + 1f)
+            }
         }
     }
 

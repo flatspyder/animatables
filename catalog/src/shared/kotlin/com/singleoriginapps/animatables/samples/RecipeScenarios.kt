@@ -69,11 +69,16 @@ internal fun AccountOverviewSample(step: Int) {
 @Composable
 internal fun RefreshInboxSample(step: Int, advance: () -> Unit) {
     val stage = step % 5
+    val messages = buildList {
+        if (stage == 4) add(Triple("Airways", "Boarding pass · Gate B12", "Now"))
+        add(Triple("Trainline", "Travel receipt · Lisbon", "09:14"))
+        add(Triple("Hotel Sol", "Check-in instructions", "Yesterday"))
+    }
     RefreshInbox(
         unread = if (stage == 4) 3 else 2,
-        subject = "Travel receipt · Lisbon",
+        messages = messages,
         refreshing = stage == 1 || stage == 3,
-        failed = stage == 2,
+        error = if (stage == 2) "Couldn’t sync inbox" else null,
         lastSync = if (stage == 4) "Updated just now" else "Showing saved messages",
         onRetry = advance,
     )
