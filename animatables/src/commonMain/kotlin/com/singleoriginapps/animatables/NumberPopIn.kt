@@ -174,6 +174,14 @@ public fun NumberPopIn(
             state.slots.values.toList().forEach { slot ->
                 val destination = geometry.positions[slot.token.key]
                 if (destination == null) {
+                    if (enabled && anchor == NumberFlowAnchor.Start) {
+                        val retireX = if (layoutDirection == LayoutDirection.Rtl) {
+                            slot.x.value + ((geometry.width - geometry.left) - previousRight)
+                        } else {
+                            slot.x.value - (geometry.left - previousLeft)
+                        }
+                        launch { slot.x.animateTo(retireX, spatialSpec) }
+                    }
                     launch {
                         if (enabled) slot.opacity.animateTo(
                             0f,

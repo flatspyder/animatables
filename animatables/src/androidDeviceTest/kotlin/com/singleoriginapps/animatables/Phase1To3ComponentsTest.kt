@@ -802,6 +802,7 @@ class Phase1To3ComponentsTest {
                 append(" before dusk.")
             }
         }
+        compose.mainClock.advanceTimeByFrame()
         compose.onNodeWithTag("styled").assertTextEquals("Arrived in Lisbon before dusk.")
         compose.onNodeWithTag("plain").assertTextEquals("Arrived in Lisbon before dusk.")
         compose.mainClock.advanceTimeBy(80)
