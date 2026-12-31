@@ -22,7 +22,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -43,7 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.singleoriginapps.animatables.AnimatablesMotion
 import com.singleoriginapps.animatables.catalog.CatalogTheme
-import com.singleoriginapps.animatables.catalog.components.SystemMotionLabel
+import com.singleoriginapps.animatables.catalog.components.CatalogTopBarToggles
 import com.singleoriginapps.animatables.catalog.demos.DemoContent
 import com.singleoriginapps.animatables.catalog.model.Collection
 import com.singleoriginapps.animatables.catalog.model.Demo
@@ -75,14 +73,26 @@ internal fun EffectInspectorScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            TextButton(onClick = onClose) {
-                Icon(
-                    MaterialSymbols.ArrowBack,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = onClose) {
+                    Icon(
+                        MaterialSymbols.ArrowBack,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Back to collection")
+                }
+                Spacer(Modifier.weight(1f))
+                CatalogTopBarToggles(
+                    dark = dark,
+                    onDarkChange = onDarkChange,
+                    motion = motion,
+                    onMotionChange = onMotionChange,
                 )
-                Spacer(Modifier.width(8.dp))
-                Text("Back to collection")
             }
             Text(
                 demo.title,
@@ -94,22 +104,12 @@ internal fun EffectInspectorScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Switch(
-                    motion,
-                    onMotionChange,
-                    modifier = Modifier.semantics { contentDescription = "Library motion" }
+            if (!motion) {
+                Text(
+                    "Library animations are turned off.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Column {
-                    Text(
-                        if (motion) "Library motion on" else "Library motion off",
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    SystemMotionLabel()
-                }
             }
             if (rememberSystemAnimationScale() == 0f) {
                 Text(
@@ -126,9 +126,6 @@ internal fun EffectInspectorScreen(
                     onClick = { centreGuide = !centreGuide },
                     label = { Text("Centre guide") }
                 )
-                TextButton(onClick = { onDarkChange(!dark) }) {
-                    Text(if (dark) "Light theme" else "Dark theme")
-                }
             }
             Box(
                 Modifier

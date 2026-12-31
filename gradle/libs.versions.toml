@@ -1,11 +1,11 @@
 [versions]
-agp = "9.5.0"
-kotlin = "2.4.21"
-compose = "1.12.1"
-material3 = "1.5.0-beta02"
-multiplatform = "1.12.2"
-multiplatformMaterial3 = "1.12.0-alpha03"
-activity = "1.13.0"
+agp = "9.5.3"
+kotlin = "2.5.0"
+compose = "1.13.1"
+material3 = "1.5.0"
+multiplatform = "1.13.0"
+multiplatformMaterial3 = "1.13.0"
+activity = "1.13.1"
 
 [libraries]
 multiplatform-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "multiplatform" }

@@ -95,7 +95,7 @@ function configure() {
   document.documentElement.classList.toggle("dark", dark);
   byId("theme").setAttribute("aria-pressed", String(dark));
   byId("theme").setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} theme`);
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#201b19" : "#fff8f4";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#131614" : "#f8f7f4";
   if (dialog.open) modalPreview.prepare(modalContext());
   modalPreview.setMotion(dialog.open && !byId("motion").checked);
   if (inlineCard) {

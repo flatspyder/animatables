@@ -1,7 +1,7 @@
 package com.singleoriginapps.animatables.catalog.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,14 +17,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,17 +29,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.singleoriginapps.animatables.catalog.components.CatalogTopBarToggles
 import com.singleoriginapps.animatables.catalog.components.DemoCard
 import com.singleoriginapps.animatables.catalog.components.OriginMark
 import com.singleoriginapps.animatables.catalog.components.SystemMotionLabel
 import com.singleoriginapps.animatables.catalog.model.Collection
 import com.singleoriginapps.animatables.catalog.model.demos
+import com.singleoriginapps.animatables.catalog.rememberSystemAnimationScale
+
+private val PageHorizontalPadding = 20.dp
+private val GridGap = 16.dp
+private val MinCardWidth = 320.dp
+private const val MaxGridColumns = 6
 
 @Composable
 internal fun CatalogHomeScreen(
@@ -53,91 +57,99 @@ internal fun CatalogHomeScreen(
     onInspect: (String) -> Unit = {}
 ) {
     var filter by rememberSaveable { mutableStateOf(Collection.All) }
+    val systemScale = rememberSystemAnimationScale()
+    val filteredDemos = demos.filter { filter == Collection.All || it.group == filter }
+
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(320.dp),
-            modifier = Modifier.safeDrawingPadding(),
-            contentPadding = PaddingValues(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Column {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        OriginMark(Modifier.size(28.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            "SINGLE ORIGIN",
-                            style = MaterialTheme.typography.labelLarge,
-                            letterSpacing = 2.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TextButton(onClick = { onDarkChange(!dark) }) {
-                            Text(if (dark) "Light theme" else "Dark theme")
-                        }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        "THE COMPOSE MOTION LIBRARY",
-                        style = MaterialTheme.typography.labelSmall,
-                        letterSpacing = 1.6.sp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "Motion, made tangible.",
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = (-1.5).sp
-                        ),
-                        modifier = Modifier.semantics { heading() }
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "Play, interrupt and replay each transition.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                RoundedCornerShape(24.dp)
-                            )
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
+        BoxWithConstraints(Modifier.safeDrawingPadding()) {
+            val columnCount = (
+                (maxWidth - PageHorizontalPadding * 2 + GridGap) / (MinCardWidth + GridGap)
+                ).toInt().coerceIn(1, MaxGridColumns)
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columnCount),
+                contentPadding = PaddingValues(vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(GridGap),
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column(Modifier.padding(horizontal = PageHorizontalPadding)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OriginMark(Modifier.size(28.dp))
+                            Spacer(Modifier.width(10.dp))
                             Text(
-                                if (motion) "Library animations on" else "Library animations off",
-                                style = MaterialTheme.typography.titleMedium
+                                "SINGLE ORIGIN",
+                                style = MaterialTheme.typography.labelLarge,
+                                letterSpacing = 2.sp,
+                                modifier = Modifier.weight(1f)
                             )
-                            SystemMotionLabel()
+                            CatalogTopBarToggles(
+                                dark = dark,
+                                onDarkChange = onDarkChange,
+                                motion = motion,
+                                onMotionChange = onMotionChange,
+                            )
                         }
-                        Switch(
-                            checked = motion,
-                            onCheckedChange = onMotionChange,
-                            modifier = Modifier.semantics { contentDescription = "Library motion" }
-                        )
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Spacer(Modifier.height(14.dp))
                         Text(
-                            "The collection",
-                            style = MaterialTheme.typography.titleLarge,
+                            "THE COMPOSE MOTION LIBRARY",
+                            style = MaterialTheme.typography.labelSmall,
+                            letterSpacing = 1.6.sp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "Motion, made tangible.",
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = (-1.5).sp
+                            ),
                             modifier = Modifier.semantics { heading() }
                         )
+                        Spacer(Modifier.height(12.dp))
                         Text(
-                            "${demos.size} motion demos",
-                            style = MaterialTheme.typography.labelSmall,
+                            "Play, interrupt and replay each transition.",
+                            style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        if (systemScale == 0f || !motion) {
+                            Spacer(Modifier.height(8.dp))
+                            if (!motion) {
+                                Text(
+                                    "Library animations are turned off.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (systemScale == 0f) {
+                                SystemMotionLabel()
+                            }
+                        }
+                        Spacer(Modifier.height(18.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                "The collection",
+                                style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.semantics { heading() }
+                            )
+                            Text(
+                                "${demos.size} motion demos",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(top = 10.dp)
+                        contentPadding = PaddingValues(
+                            start = PageHorizontalPadding,
+                            end = PageHorizontalPadding,
+                        )
                     ) {
                         items(Collection.entries.size) { i ->
                             val item = Collection.entries[i]
@@ -149,23 +161,56 @@ internal fun CatalogHomeScreen(
                         }
                     }
                 }
-            }
-            items(
-                demos.filter { filter == Collection.All || it.group == filter },
-                key = { it.id }
-            ) { demo ->
-                DemoCard(demo, onInspect)
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.padding(vertical = 16.dp)) {
-                    Text("Motion with purpose.", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Theme tokens · Hoisted state · System animation scale\nPrototype 0.1 · singleoriginapps.com",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                itemsIndexed(
+                    filteredDemos,
+                    key = { _, it -> it.id }
+                ) { index, demo ->
+                    val cardPadding = gridColumnHorizontalPadding(
+                        column = index % columnCount,
+                        columnCount = columnCount,
+                        outer = PageHorizontalPadding,
+                        gap = GridGap,
                     )
+                    DemoCard(
+                        demo = demo,
+                        onInspect = onInspect,
+                        modifier = Modifier.padding(
+                            start = cardPadding.start,
+                            end = cardPadding.end
+                        )
+                    )
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column(
+                        Modifier.padding(
+                            horizontal = PageHorizontalPadding,
+                            vertical = 16.dp
+                        )
+                    ) {
+                        Text("Motion with purpose.", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Theme tokens · Hoisted state · System animation scale\nPrototype 0.1 · singleoriginapps.com",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+private data class HorizontalPadding(val start: Dp, val end: Dp)
+
+private fun gridColumnHorizontalPadding(
+    column: Int,
+    columnCount: Int,
+    outer: Dp,
+    gap: Dp,
+): HorizontalPadding {
+    val totalPerColumn = (outer * 2 + gap * (columnCount - 1)) / columnCount
+    val startStep = (gap - outer * 2) / columnCount
+    val start = outer + startStep * column
+    val end = totalPerColumn - start
+    return HorizontalPadding(start, end)
 }

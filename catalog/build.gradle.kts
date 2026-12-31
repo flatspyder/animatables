@@ -9,7 +9,7 @@ val releaseVersion = providers.environmentVariable("RELEASE_VERSION")
 android {
     sourceSets.getByName("main").kotlin.srcDir("src/shared/kotlin")
     namespace = "com.singleoriginapps.animatables.catalog"
-    compileSdk { version = release(37) { minorApiLevel = 0 } }
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId = "com.singleoriginapps.animatables.catalog"
         minSdk = 24

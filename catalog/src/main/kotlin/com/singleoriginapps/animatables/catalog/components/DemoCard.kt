@@ -34,10 +34,15 @@ import com.singleoriginapps.animatables.catalog.model.Demo
 import com.singleoriginapps.animatables.catalog.model.apiSnippetFor
 
 @Composable
-internal fun DemoCard(demo: Demo, onInspect: (String) -> Unit) {
+internal fun DemoCard(
+    demo: Demo,
+    onInspect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var showApi by rememberSaveable { mutableStateOf(false) }
     var spinnerStep by rememberSaveable { mutableIntStateOf(0) }
     Surface(
+        modifier = modifier,
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest
     ) {
