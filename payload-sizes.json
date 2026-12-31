@@ -1,0 +1,14 @@
+[
+  {"file":"269f86ff515258461fed.wasm","bytes":3188544,"gzipBytes":1042254},
+  {"file":"6c56c39d16176f79727d.wasm","bytes":7414882,"gzipBytes":3035594},
+  {"file":"components-data.js","bytes":81023,"gzipBytes":18557},
+  {"file":"gallery.js","bytes":918837,"gzipBytes":144081},
+  {"file":"index.html","bytes":64317,"gzipBytes":8662},
+  {"file":"mark.svg","bytes":398,"gzipBytes":267},
+  {"file":"motion-review.js","bytes":2950,"gzipBytes":1173},
+  {"file":"playground.html","bytes":1517,"gzipBytes":750},
+  {"file":"preview-runtime.js","bytes":4867,"gzipBytes":1572},
+  {"file":"site.js","bytes":22211,"gzipBytes":6039},
+  {"file":"styles.css","bytes":33597,"gzipBytes":7148},
+  {"file":"wasm-transfer.js","bytes":1800,"gzipBytes":803}
+]

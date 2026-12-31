@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta content="Preview Material motion components for Compose Multiplatform and copy Kotlin examples."
+          name="description">
+    <meta content="#f8f7f4" name="theme-color">
+    <title>Animatables · Compose Multiplatform motion library</title>
+    <link href="mark.svg" rel="icon" type="image/svg+xml">
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&amp;family=DM+Sans:wght@400;600&amp;display=swap"
+          rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+    <script defer src="components-data.js"></script>
+    <script defer src="preview-runtime.js"></script>
+    <script defer src="site.js"></script>
+    <script defer src="motion-review.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#gallery">Skip to components</a>
+<div class="site-body">
+    <header class="site-header"><a class="wordmark" href="./">animatables<span class="wordmark-dot">.</span></a>
+        <nav aria-label="Main navigation"><a class="current" href="#gallery">Components</a><a
+                href="#use">Get started</a><a class="github-link"
+                                              href="https://github.com/flatspyder/animatables">GitHub
+            <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a></nav>
+        <button aria-label="Switch to dark theme" aria-pressed="false"
+                class="icon-button theme-button"
+                id="theme">
+            <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg></span>
+        </button>
+    </header>
+    <main>
+        <section aria-labelledby="hero-title" class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">COMPOSE MULTIPLATFORM</p>
+                <h1 id="hero-title">Motion for<br><span>Compose.</span></h1>
+                <p class="hero-description">Try live components and copy the Kotlin for your app.</p>
+                <a class="hero-cta" href="#gallery">Browse components <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></span></a>
+                <a class="hero-recipes" href="#recipes">View recipes</a>
+            </div>
+            <div aria-hidden="true" class="hero-art"><span class="art-orbit"></span><span
+                    class="art-star icon"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></span><span
+                    class="art-type">Aa</span><span class="art-number">1<span>2</span>3<span
+                    class="art-number-arrow"><span aria-hidden="true"
+                                                   class="icon"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></span></span></span><span
+                    class="art-check"><span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 6"/></svg></span></span></div>
+        </section>
+        <section aria-labelledby="gallery-title" class="gallery" id="gallery">
+            <div class="section-heading">
+                <div class="collection-title"><h2 id="gallery-title">Gallery<span
+                        class="heading-dot">.</span></h2>
+                </div>
+                <p>38 components · 6 interactive recipes</p></div>
+            <div class="collection-toolbar">
+                <div aria-label="Filter by category" class="filters" role="group">
+                    <button aria-pressed="true" data-filter="All">All <span>44</span>
+                    </button>
+                    <button aria-pressed="false" data-filter="Recipes">Recipes <span>6</span></button>
+                    <button aria-pressed="false" data-filter="Text">Text <span>10</span>
+                    </button>
+                    <button aria-pressed="false" data-filter="Numbers">Numbers <span>7</span>
+                    </button>
+                    <button aria-pressed="false" data-filter="Feedback">Feedback <span>8</span>
+                    </button>
+                    <button aria-pressed="false" data-filter="Layout">Layout
+                        <span>9</span></button>
+                    <button aria-pressed="false" data-filter="Audio">Audio
+                        <span>4</span></button>
+                </div>
+                <label class="search">
+                    <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6"/></svg></span>
+                    <input aria-label="Search components" id="search" placeholder="Find an example"
+                           type="search"><kbd aria-hidden="true">/</kbd></label>
+            </div>
+            <div class="collection-status"><p id="result-count" role="status">44
+                components and recipes</p>
+                <div class="collection-options"><label class="switch-label"><input
+                        id="gallery-motion" type="checkbox"><span aria-hidden="true"
+                                                                  class="switch"></span>Reduce
+                    motion</label></div>
+            </div>
+            <div class="component-grid"><article class="component tone-peach" data-component="AsyncActionButton">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AsyncActionButton-dark.jpg"><img src="previews/AsyncActionButton.jpg" alt="Async Action Button resting-state preview" loading="eager" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Feedback</span><span class="live-label">Live</span></span><h3>Async Action Button</h3><p class="component-description">Show progress, success and retry in the button that starts the action.</p><span class="component-api">AsyncActionButton()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AsyncActionButton" aria-label="Play Async Action Button animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AsyncActionButton" aria-haspopup="dialog" aria-label="API and usage for Async Action Button">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="RefreshableContent">
+  <div class="card-visual" style="aspect-ratio:432/356"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/RefreshableContent-dark.jpg"><img src="previews/RefreshableContent.jpg" alt="Refreshable Content resting-state preview" loading="eager" width="864" height="712"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Layout</span><span class="live-label">Live</span></span><h3>Refreshable Content</h3><p class="component-description">Keep saved content visible while checking for updates or retrying a failed request.</p><span class="component-api">RefreshableContent()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="RefreshableContent" aria-label="Play Refreshable Content animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="RefreshableContent" aria-haspopup="dialog" aria-label="API and usage for Refreshable Content">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="AudioWaveform">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AudioWaveform-dark.jpg"><img src="previews/AudioWaveform.jpg" alt="Audio Waveform resting-state preview" loading="eager" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Audio</span><span class="live-label">Live</span></span><h3>Audio Waveform</h3><p class="component-description">Draw a live waveform from a stream of audio levels.</p><span class="component-api">AudioWaveform()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AudioWaveform" aria-label="Play Audio Waveform animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AudioWaveform" aria-haspopup="dialog" aria-label="API and usage for Audio Waveform">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="AudioLevelIcon">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AudioLevelIcon-dark.jpg"><img src="previews/AudioLevelIcon.jpg" alt="Audio Level Icon resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Audio</span><span class="live-label">Live</span></span><h3>Audio Level Icon</h3><p class="component-description">Show microphone activity with five bars that fit in an icon slot.</p><span class="component-api">AudioLevelIcon()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AudioLevelIcon" aria-label="Play Audio Level Icon animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AudioLevelIcon" aria-haspopup="dialog" aria-label="API and usage for Audio Level Icon">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="AudioActivityRing">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AudioActivityRing-dark.jpg"><img src="previews/AudioActivityRing.jpg" alt="Audio Activity Ring resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Audio</span><span class="live-label">Live</span></span><h3>Audio Activity Ring</h3><p class="component-description">Add a ring around a recording button that expands with the input level.</p><span class="component-api">AudioActivityRing()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AudioActivityRing" aria-label="Play Audio Activity Ring animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AudioActivityRing" aria-haspopup="dialog" aria-label="API and usage for Audio Activity Ring">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="NumberPopIn">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/NumberPopIn-dark.jpg"><img src="previews/NumberPopIn.jpg" alt="Number Pop In resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Numbers</span><span class="live-label">Live</span></span><h3>Number Pop In</h3><p class="component-description">Roll only the digits that change, keeping each place value aligned.</p><span class="component-api">NumberPopIn()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="NumberPopIn" aria-label="Play Number Pop In animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="NumberPopIn" aria-haspopup="dialog" aria-label="API and usage for Number Pop In">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="TextStateSwap">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/TextStateSwap-dark.jpg"><img src="previews/TextStateSwap.jpg" alt="Text State Swap resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Text State Swap</h3><p class="component-description">Swap a short label with control over typography and replay.</p><span class="component-api">TextStateSwap()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="TextStateSwap" aria-label="Play Text State Swap animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="TextStateSwap" aria-haspopup="dialog" aria-label="API and usage for Text State Swap">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="IconSwap">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/IconSwap-dark.jpg"><img src="previews/IconSwap.jpg" alt="Icon Swap resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Feedback</span><span class="live-label">Live</span></span><h3>Icon Swap</h3><p class="component-description">Fade and scale one icon into another in the same space.</p><span class="component-api">IconSwap()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="IconSwap" aria-label="Play Icon Swap animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="IconSwap" aria-haspopup="dialog" aria-label="API and usage for Icon Swap">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="SuccessCheck">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/SuccessCheck-dark.jpg"><img src="previews/SuccessCheck.jpg" alt="Success Check resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Feedback</span><span class="live-label">Live</span></span><h3>Success Check</h3><p class="component-description">Draw a check mark to confirm a completed action.</p><span class="component-api">SuccessCheck()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="SuccessCheck" aria-label="Play Success Check animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="SuccessCheck" aria-haspopup="dialog" aria-label="API and usage for Success Check">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="CompletionSpinner">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/CompletionSpinner-dark.jpg"><img src="previews/CompletionSpinner.jpg" alt="Completion Spinner resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Feedback</span><span class="live-label">Live</span></span><h3>Completion Spinner</h3><p class="component-description">Turn a progress indicator into a check mark when work finishes.</p><span class="component-api">CompletionSpinner()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="CompletionSpinner" aria-label="Play Completion Spinner animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="CompletionSpinner" aria-haspopup="dialog" aria-label="API and usage for Completion Spinner">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="TextReveal">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/TextReveal-dark.jpg"><img src="previews/TextReveal.jpg" alt="Text Reveal resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Text Reveal</h3><p class="component-description">Bring in a few lines of text one after another.</p><span class="component-api">TextReveal()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="TextReveal" aria-label="Play Text Reveal animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="TextReveal" aria-haspopup="dialog" aria-label="API and usage for Text Reveal">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="ShimmerText">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/ShimmerText-dark.jpg"><img src="previews/ShimmerText.jpg" alt="Shimmer Text resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Shimmer Text</h3><p class="component-description">Sweep a highlight across the letters of a fixed label.</p><span class="component-api">ShimmerText()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="ShimmerText" aria-label="Play Shimmer Text animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="ShimmerText" aria-haspopup="dialog" aria-label="API and usage for Shimmer Text">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="ThinkingStates">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/ThinkingStates-dark.jpg"><img src="previews/ThinkingStates.jpg" alt="Thinking States resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Thinking States</h3><p class="component-description">Highlight the current task and switch labels as work progresses.</p><span class="component-api">ThinkingStates()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="ThinkingStates" aria-label="Play Thinking States animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="ThinkingStates" aria-haspopup="dialog" aria-label="API and usage for Thinking States">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="StreamingText">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/StreamingText-dark.jpg"><img src="previews/StreamingText.jpg" alt="Streaming Text resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Streaming Text</h3><p class="component-description">Fade in new words as they arrive while keeping earlier text still.</p><span class="component-api">StreamingText()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="StreamingText" aria-label="Play Streaming Text animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="StreamingText" aria-haspopup="dialog" aria-label="API and usage for Streaming Text">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="ReasoningStream">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/ReasoningStream-dark.jpg"><img src="previews/ReasoningStream.jpg" alt="Reasoning Stream resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Reasoning Stream</h3><p class="component-description">Scroll through the latest steps in a running task.</p><span class="component-api">ReasoningStream()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="ReasoningStream" aria-label="Play Reasoning Stream animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="ReasoningStream" aria-haspopup="dialog" aria-label="API and usage for Reasoning Stream">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="ExpandableCard">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/ExpandableCard-dark.jpg"><img src="previews/ExpandableCard.jpg" alt="Expandable Card resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Layout</span><span class="live-label">Live</span></span><h3>Expandable Card</h3><p class="component-description">Expand or collapse a card from its header.</p><span class="component-api">ExpandableCard()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="ExpandableCard" aria-label="Play Expandable Card animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="ExpandableCard" aria-haspopup="dialog" aria-label="API and usage for Expandable Card">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="MotionContent">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/MotionContent-dark.jpg"><img src="previews/MotionContent.jpg" alt="Motion Content resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Layout</span><span class="live-label">Live</span></span><h3>Motion Content</h3><p class="component-description">Swap entire layouts and animate the change in size, from a summary to full details.</p><span class="component-api">MotionContent()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="MotionContent" aria-label="Play Motion Content animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="MotionContent" aria-haspopup="dialog" aria-label="API and usage for Motion Content">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="AnimatedStatusText">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AnimatedStatusText-dark.jpg"><img src="previews/AnimatedStatusText.jpg" alt="Animated Status Text resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Feedback</span><span class="live-label">Live</span></span><h3>Animated Status Text</h3><p class="component-description">Transition between statuses like “Saving” and “Saved” and announce each update to screen readers.</p><span class="component-api">AnimatedStatusText()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AnimatedStatusText" aria-label="Play Animated Status Text animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AnimatedStatusText" aria-haspopup="dialog" aria-label="API and usage for Animated Status Text">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="AnimatedCountBadge">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AnimatedCountBadge-dark.jpg"><img src="previews/AnimatedCountBadge.jpg" alt="Animated Count Badge resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Numbers</span><span class="live-label">Live</span></span><h3>Animated Count Badge</h3><p class="component-description">Roll the count up or down and resize the badge to fit.</p><span class="component-api">AnimatedCountBadge()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AnimatedCountBadge" aria-label="Play Animated Count Badge animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AnimatedCountBadge" aria-haspopup="dialog" aria-label="API and usage for Animated Count Badge">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="LoadingContent">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/LoadingContent-dark.jpg"><img src="previews/LoadingContent.jpg" alt="Loading Content resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Layout</span><span class="live-label">Live</span></span><h3>Loading Content</h3><p class="component-description">Show a placeholder for slower requests and fade in the result.</p><span class="component-api">LoadingContent()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="LoadingContent" aria-label="Play Loading Content animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="LoadingContent" aria-haspopup="dialog" aria-label="API and usage for Loading Content">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="ErrorMark">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/ErrorMark-dark.jpg"><img src="previews/ErrorMark.jpg" alt="Error Mark resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Feedback</span><span class="live-label">Live</span></span><h3>Error Mark</h3><p class="component-description">Draw a cross in two strokes to signal a failed action.</p><span class="component-api">ErrorMark()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="ErrorMark" aria-label="Play Error Mark animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="ErrorMark" aria-haspopup="dialog" aria-label="API and usage for Error Mark">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="LoadingDots">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/LoadingDots-dark.jpg"><img src="previews/LoadingDots.jpg" alt="Loading Dots resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Feedback</span><span class="live-label">Live</span></span><h3>Loading Dots</h3><p class="component-description">Pulse three dots in sequence while work is pending.</p><span class="component-api">LoadingDots()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="LoadingDots" aria-label="Play Loading Dots animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="LoadingDots" aria-haspopup="dialog" aria-label="API and usage for Loading Dots">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="Skeleton">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/Skeleton-dark.jpg"><img src="previews/Skeleton.jpg" alt="Skeleton resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Layout</span><span class="live-label">Live</span></span><h3>Skeleton</h3><p class="component-description">Reserve space for loading content with a pulsing shape.</p><span class="component-api">Skeleton()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="Skeleton" aria-label="Play Skeleton animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="Skeleton" aria-haspopup="dialog" aria-label="API and usage for Skeleton">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="SkeletonGroup">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/SkeletonGroup-dark.jpg"><img src="previews/SkeletonGroup.jpg" alt="Skeleton Group resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Layout</span><span class="live-label">Live</span></span><h3>Skeleton Group</h3><p class="component-description">Keep several loading placeholders pulsing in sync.</p><span class="component-api">SkeletonGroup()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="SkeletonGroup" aria-label="Play Skeleton Group animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="SkeletonGroup" aria-haspopup="dialog" aria-label="API and usage for Skeleton Group">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="RotatingText">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/RotatingText-dark.jpg"><img src="previews/RotatingText.jpg" alt="Rotating Text resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Rotating Text</h3><p class="component-description">Cycle through phrases using an index you control. Screen readers won’t announce every change automatically.</p><span class="component-api">RotatingText()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="RotatingText" aria-label="Play Rotating Text animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="RotatingText" aria-haspopup="dialog" aria-label="API and usage for Rotating Text">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="ExpandableText">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/ExpandableText-dark.jpg"><img src="previews/ExpandableText.jpg" alt="Expandable Text resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Expandable Text</h3><p class="component-description">Offer a “Show more” control only when the text wraps beyond the line limit.</p><span class="component-api">ExpandableText()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="ExpandableText" aria-label="Play Expandable Text animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="ExpandableText" aria-haspopup="dialog" aria-label="API and usage for Expandable Text">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="StaggeredContent">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/StaggeredContent-dark.jpg"><img src="previews/StaggeredContent.jpg" alt="Staggered Content resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Layout</span><span class="live-label">Live</span></span><h3>Staggered Content</h3><p class="component-description">Reveal a short list one item at a time.</p><span class="component-api">StaggeredContent()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="StaggeredContent" aria-label="Play Staggered Content animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="StaggeredContent" aria-haspopup="dialog" aria-label="API and usage for Staggered Content">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="AnimatedTimer">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AnimatedTimer-dark.jpg"><img src="previews/AnimatedTimer.jpg" alt="Animated Timer resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Numbers</span><span class="live-label">Live</span></span><h3>Animated Timer</h3><p class="component-description">Roll the digits of a clock or countdown as you update the elapsed time.</p><span class="component-api">AnimatedTimer()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AnimatedTimer" aria-label="Play Animated Timer animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AnimatedTimer" aria-haspopup="dialog" aria-label="API and usage for Animated Timer">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="AnimatedNumber">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AnimatedNumber-dark.jpg"><img src="previews/AnimatedNumber.jpg" alt="Animated Number resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Numbers</span><span class="live-label">Live</span></span><h3>Animated Number</h3><p class="component-description">Animate a value between two numbers and format each step.</p><span class="component-api">AnimatedNumber()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AnimatedNumber" aria-label="Play Animated Number animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AnimatedNumber" aria-haspopup="dialog" aria-label="API and usage for Animated Number">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="AnimatedPageIndicator">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AnimatedPageIndicator-dark.jpg"><img src="previews/AnimatedPageIndicator.jpg" alt="Animated Page Indicator resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Layout</span><span class="live-label">Live</span></span><h3>Animated Page Indicator</h3><p class="component-description">Mark the current page in a carousel or pager.</p><span class="component-api">AnimatedPageIndicator()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AnimatedPageIndicator" aria-label="Play Animated Page Indicator animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AnimatedPageIndicator" aria-haspopup="dialog" aria-label="API and usage for Animated Page Indicator">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="AnimatedStepIndicator">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AnimatedStepIndicator-dark.jpg"><img src="previews/AnimatedStepIndicator.jpg" alt="Animated Step Indicator resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Layout</span><span class="live-label">Live</span></span><h3>Animated Step Indicator</h3><p class="component-description">Show how far someone has moved through a sequence of steps.</p><span class="component-api">AnimatedStepIndicator()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AnimatedStepIndicator" aria-label="Play Animated Step Indicator animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AnimatedStepIndicator" aria-haspopup="dialog" aria-label="API and usage for Animated Step Indicator">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="PlaybackWaveform">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/PlaybackWaveform-dark.jpg"><img src="previews/PlaybackWaveform.jpg" alt="Playback Waveform resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Audio</span><span class="live-label">Live</span></span><h3>Playback Waveform</h3><p class="component-description">Display playback progress and seek to a position on the waveform.</p><span class="component-api">PlaybackWaveform()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="PlaybackWaveform" aria-label="Play Playback Waveform animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="PlaybackWaveform" aria-haspopup="dialog" aria-label="API and usage for Playback Waveform">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="LiveCaptionText">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/LiveCaptionText-dark.jpg"><img src="previews/LiveCaptionText.jpg" alt="Live Caption Text resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Live Caption Text</h3><p class="component-description">Highlight spoken words as the audio plays without moving the surrounding text.</p><span class="component-api">LiveCaptionText()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="LiveCaptionText" aria-label="Play Live Caption Text animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="LiveCaptionText" aria-haspopup="dialog" aria-label="API and usage for Live Caption Text">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="TextHighlight">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/TextHighlight-dark.jpg"><img src="previews/TextHighlight.jpg" alt="Text Highlight resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Text</span><span class="live-label">Live</span></span><h3>Text Highlight</h3><p class="component-description">Sweep a theme-aware marker highlight behind target words or ranges without shifting layout.</p><span class="component-api">TextHighlight()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="TextHighlight" aria-label="Play Text Highlight animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="TextHighlight" aria-haspopup="dialog" aria-label="API and usage for Text Highlight">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="AnimatedCurrency">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AnimatedCurrency-dark.jpg"><img src="previews/AnimatedCurrency.jpg" alt="Animated Currency resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Numbers</span><span class="live-label">Live</span></span><h3>Animated Currency</h3><p class="component-description">Format exact minor-unit amounts and roll changed digits with place-value continuity.</p><span class="component-api">AnimatedCurrency()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AnimatedCurrency" aria-label="Play Animated Currency animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AnimatedCurrency" aria-haspopup="dialog" aria-label="API and usage for Animated Currency">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="AnimatedDelta">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AnimatedDelta-dark.jpg"><img src="previews/AnimatedDelta.jpg" alt="Animated Delta resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Numbers</span><span class="live-label">Live</span></span><h3>Animated Delta</h3><p class="component-description">Indicate upward, downward or neutral change with a directional icon, label and theme color.</p><span class="component-api">AnimatedDelta()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AnimatedDelta" aria-label="Play Animated Delta animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AnimatedDelta" aria-haspopup="dialog" aria-label="API and usage for Animated Delta">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="AnimatedSparkline">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AnimatedSparkline-dark.jpg"><img src="previews/AnimatedSparkline.jpg" alt="Animated Sparkline resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Numbers</span><span class="live-label">Live</span></span><h3>Animated Sparkline</h3><p class="component-description">Reveal and morph a compact sparkline directly from caller-supplied values.</p><span class="component-api">AnimatedSparkline()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AnimatedSparkline" aria-label="Play Animated Sparkline animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AnimatedSparkline" aria-haspopup="dialog" aria-label="API and usage for Animated Sparkline">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="TaskTimeline">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/TaskTimeline-dark.jpg"><img src="previews/TaskTimeline.jpg" alt="Task Timeline resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Feedback</span><span class="live-label">Live</span></span><h3>Task Timeline</h3><p class="component-description">Show completed, current and upcoming stages of a task.</p><span class="component-api">TaskTimeline()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="TaskTimeline" aria-label="Play Task Timeline animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="TaskTimeline" aria-haspopup="dialog" aria-label="API and usage for Task Timeline">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="SaveDraft">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/SaveDraft-dark.jpg"><img src="previews/SaveDraft.jpg" alt="Save Draft resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Recipes</span><span class="live-label">Live</span></span><h3>Save Draft</h3><p class="component-description">Save a draft, recover from a connection failure and confirm success.</p><span class="component-api">AsyncActionButton()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="SaveDraft" aria-label="Play Save Draft animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="SaveDraft" aria-haspopup="dialog" aria-label="API and usage for Save Draft">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="StreamSummary">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/StreamSummary-dark.jpg"><img src="previews/StreamSummary.jpg" alt="Stream Summary resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Recipes</span><span class="live-label">Live</span></span><h3>Stream Summary</h3><p class="component-description">Stream a travel summary with inline emphasis and a loading indicator.</p><span class="component-api">StreamingText()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="StreamSummary" aria-label="Play Stream Summary animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="StreamSummary" aria-haspopup="dialog" aria-label="API and usage for Stream Summary">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-green" data-component="VoiceNote">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/VoiceNote-dark.jpg"><img src="previews/VoiceNote.jpg" alt="Voice Note resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Recipes</span><span class="live-label">Live</span></span><h3>Voice Note</h3><p class="component-description">Simulate a recording session with an audio meter, timer and pause state.</p><span class="component-api">AudioLevelIcon()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="VoiceNote" aria-label="Play Voice Note animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="VoiceNote" aria-haspopup="dialog" aria-label="API and usage for Voice Note">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-yellow" data-component="AccountOverview">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/AccountOverview-dark.jpg"><img src="previews/AccountOverview.jpg" alt="Account Overview resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Recipes</span><span class="live-label">Live</span></span><h3>Account Overview</h3><p class="component-description">Update a balance alongside the number of pending transfers.</p><span class="component-api">NumberPopIn()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="AccountOverview" aria-label="Play Account Overview animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="AccountOverview" aria-haspopup="dialog" aria-label="API and usage for Account Overview">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-peach" data-component="RefreshInbox">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/RefreshInbox-dark.jpg"><img src="previews/RefreshInbox.jpg" alt="Refresh Inbox resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Recipes</span><span class="live-label">Live</span></span><h3>Refresh Inbox</h3><p class="component-description">Keep cached messages visible through refresh, failure and retry.</p><span class="component-api">RefreshableContent()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="RefreshInbox" aria-label="Play Refresh Inbox animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="RefreshInbox" aria-haspopup="dialog" aria-label="API and usage for Refresh Inbox">API &amp; usage</button></div></div>
+</article>
+<article class="component tone-lilac" data-component="UploadReport">
+  <div class="card-visual" style="aspect-ratio:432/300"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/UploadReport-dark.jpg"><img src="previews/UploadReport.jpg" alt="Upload Report resting-state preview" loading="lazy" width="864" height="600"></picture></div>
+  <div class="card-info"><span class="card-meta"><span>Recipes</span><span class="live-label">Live</span></span><h3>Upload Report</h3><p class="component-description">Keep the progress ring and percentage in sync, then confirm the upload.</p><span class="component-api">CompletionSpinner()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="UploadReport" aria-label="Play Upload Report animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="UploadReport" aria-haspopup="dialog" aria-label="API and usage for Upload Report">API &amp; usage</button></div></div>
+</article></div>
+            <div class="empty" hidden id="empty"><span aria-hidden="true"
+                                                       class="icon"><svg viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6"/></svg></span>
+                <h3>No matching examples</h3>
+                <p>Try another name or explore the full collection.</p>
+                <button class="primary" id="clear-search">Show all examples</button>
+            </div>
+        </section>
+        <section aria-labelledby="usage-title" class="usage" id="use">
+            <div class="usage-intro">
+                <span class="eyebrow">GET STARTED</span>
+                <h2 id="usage-title">Add a component</h2>
+                <p>Pass your app’s state and callbacks to the component. It inherits colors, typography and motion from your Material theme.</p>
+                <a class="text-link" href="https://github.com/flatspyder/animatables#download">Installation instructions <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a>
+                <span class="snapshot-label">This preview includes unreleased APIs.</span>
+            </div>
+            <div class="usage-code">
+                <div class="code-label">ExpandableCard <span>Kotlin</span></div>
+                <pre><code><span class="syntax-keyword">var</span> expanded <span
+                        class="syntax-keyword">by</span> rememberSaveable {
+    mutableStateOf(<span class="syntax-keyword">false</span>)
+}
+
+<span class="syntax-call">ExpandableCard</span>(
+    expanded = expanded,
+    onExpandedChange = { expanded = it },
+    title = <span class="syntax-string">"Delivery details"</span>,
+) {
+    Text(<span class="syntax-string">"Leave at the front desk."</span>)
+}</code></pre>
+                <p>rememberSaveable keeps the card open across configuration changes.</p></div>
+        </section>
+    </main>
+    <footer><a class="wordmark" href="./">animatables<span class="wordmark-dot">.</span></a>
+        <p>Single Origin Apps</p><a
+                href="https://github.com/flatspyder/animatables">GitHub <span
+                aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a></footer>
+</div>
+<div aria-hidden="true" class="inline-preview" id="inline-preview">
+    <iframe data-src="playground.html" id="inline-renderer" tabindex="-1"
+            title="Interactive component card"></iframe>
+</div>
+<p class="sr-only" id="preview-status" role="status"></p>
+<dialog aria-describedby="selected-description" aria-labelledby="selected-name"
+        id="component-dialog">
+    <div class="dialog-top"><span class="eyebrow">Preview <span
+            id="selected-position"></span></span>
+        <div class="dialog-navigation">
+            <button aria-label="Previous component" class="icon-button" id="previous"><span
+                    aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></span></button>
+            <button aria-label="Next component" class="icon-button" id="next"><span
+                    aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+            </button>
+            <span class="dialog-divider"></span>
+            <button aria-label="Close playground" class="icon-button" id="close-dialog"><span
+                    aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></span></button>
+        </div>
+    </div>
+    <div class="inspector">
+        <div class="preview-panel">
+            <div class="stage-heading"><span class="runtime"
+                                             id="runtime">Preview loads on demand</span><span>KOTLIN / WASM</span>
+            </div>
+            <div class="stage">
+                <iframe data-src="playground.html" id="playground"
+                        title="Live interactive Compose component"></iframe>
+                <div class="loading" id="loading"><img alt="" height="48" src="mark.svg" width="48">
+                    <p id="loading-message">Preparing the Compose playground…</p>
+                    <button class="secondary" hidden id="retry">Reload preview</button>
+                </div>
+            </div>
+            <div class="playback">
+                <button class="primary" disabled id="advance">Change value ↗</button>
+                <button class="secondary" disabled id="replay">↺ Replay</button>
+            </div>
+            <fieldset class="spinner-options" hidden id="number-options">
+                <legend>Number format</legend>
+                <label>Anchor
+                    <select id="number-anchor">
+                        <option value="Center">Center</option><option value="Decimal">Decimal</option><option value="Start">Start</option>
+                    </select>
+                </label>
+                <label>Separators
+                    <select id="number-format">
+                        <option value="dot">1,249.00</option><option value="comma">1.249,00</option>
+                    </select>
+                </label>
+            </fieldset>
+            <fieldset class="spinner-options" hidden id="position-options">
+                <legend>Sequence length</legend>
+                <label>Count
+                    <select id="position-count">
+                        <option>2</option><option>3</option><option>4</option>
+                        <option selected>5</option><option>6</option><option>7</option><option>8</option>
+                    </select>
+                </label>
+            </fieldset>
+            <fieldset class="spinner-options" hidden id="spinner-options">
+                <legend>Spinner options</legend>
+                <label for="spinner-style">Appearance
+                    <select id="spinner-style">
+                        <option value="standard">Standard</option>
+                        <option value="wavy">Wavy</option>
+                    </select>
+                </label>
+                <label for="spinner-mode">Progress mode
+                    <select id="spinner-mode">
+                        <option value="determinate">Determinate</option>
+                        <option value="indeterminate">Indeterminate</option>
+                    </select>
+                </label>
+            </fieldset>
+            <fieldset class="spinner-options" hidden id="success-options">
+                <legend>Success icon</legend>
+                <label for="custom-success-icon"><input id="custom-success-icon" type="checkbox">Use
+                    a custom icon</label>
+            </fieldset>
+            <div class="motion-preference"><label class="switch-label"><input id="motion"
+                                                                              type="checkbox"><span
+                    aria-hidden="true" class="switch"></span>Reduce motion</label><span
+                    id="motion-note">Follows your device preference.</span></div>
+            <details class="inspection">
+                <summary>Inspect layout and motion</summary>
+                <label><input id="rtl" type="checkbox"> Right-to-left layout</label>
+                <label><input id="largeText" type="checkbox"> Text at 130%</label>
+                <p id="render-time"></p>
+                <div hidden id="motion-review">
+                    <button class="secondary" id="capture-action" disabled>Record one action</button>
+                    <p role="status" id="capture-status">Only the preview canvas is recorded, locally for two seconds.</p>
+                    <div hidden id="review-player">
+                        <video id="review-clip" aria-label="Recorded preview" controls muted playsinline></video>
+                        <label>Playback speed
+                            <select id="review-speed">
+                                <option value="0.25">0.25×</option>
+                                <option value="0.5" selected>0.5×</option>
+                                <option value="1">1×</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <button class="secondary" id="share-settings">Copy preview link</button>
+            </details>
+            <p class="sample-note">Examples use simulated data.</p></div>
+        <div class="detail-panel"><span class="detail-category" id="selected-group"></span>
+            <h2 id="selected-name"></h2>
+            <p class="detail-description" id="selected-description"></p>
+            <div class="code-heading"><h3>Kotlin</h3>
+                <button id="copy">Copy code</button>
+            </div>
+            <div id="recipe-options" hidden>
+                <label><input id="show-imports" type="checkbox"> Imports</label>
+                <label><input id="show-simulation" type="checkbox"> Simulation</label>
+            </div>
+            <pre class="example-code"><code id="code"></code></pre>
+            <details id="api-details">
+                <summary>API &amp; usage notes <span aria-hidden="true">+</span></summary>
+                <div class="api-content"><p class="generated-note">From the Kotlin declaration and
+                    KDoc</p>
+                    <pre><code id="signature"></code></pre>
+                    <div id="guidance"></div>
+                </div>
+            </details>
+            <nav aria-label="Related examples" id="related"></nav>
+            <a class="source-link" href="https://github.com/flatspyder/animatables" id="source">View
+                Kotlin source <span aria-hidden="true"
+                                    class="icon"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a>
+            <p class="sr-only" id="copy-status" role="status"></p></div>
+    </div>
+</dialog>
+<noscript><p class="noscript">Enable JavaScript to search and run the interactive Compose previews.
+    Component previews and setup links remain available.</p></noscript>
+</body>
+</html>
