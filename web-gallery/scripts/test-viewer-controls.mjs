@@ -9,7 +9,16 @@ const gallery = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const samples = JSON.parse(await readFile(path.join(gallery, 'gallery-samples.json'), 'utf8'));
 const base = new URL(process.argv[2] || 'http://127.0.0.1:8080/');
 const focus = process.argv[3] || 'all';
-assert.match(focus,/^(all|spinner|action-audio)$/,'Optional focus must be all, spinner or action-audio.');
+assert.match(focus,/^(all|spinner|action-audio|everyday|showcase|transitions)$/,'Optional focus must be all, spinner, action-audio, everyday, showcase or transitions.');
+const transitions = new Set(['MotionContent', 'AnimatedStatusText', 'RotatingText', 'TextStateSwap',
+  'ErrorMark', 'SuccessCheck', 'LiveCaptionText', 'UploadReport']);
+const showcase = new Set(['LiveCaptionText', 'TaskTimeline', 'PlaybackWaveform',
+  ...samples.filter(item => item.group === 'Recipes').map(item => item.id)]);
+const everyday = new Set([
+  'AsyncActionButton', 'ErrorMark', 'LoadingDots', 'Skeleton', 'SkeletonGroup', 'RotatingText',
+  'ExpandableText', 'StaggeredContent', 'AnimatedNumber', 'AnimatedTimer',
+  'AnimatedPageIndicator', 'AnimatedStepIndicator'
+]);
 const actionAudio = new Set(['AsyncActionButton','RefreshableContent','AudioWaveform','AudioLevelIcon','AudioActivityRing']);
 assert.ok(['http:', 'https:'].includes(base.protocol), 'Serve the current gallery over HTTP.');
 const output = path.join(gallery, 'build/generated/gallery/verification');
@@ -68,7 +77,8 @@ try {
 
   // Smoke-test actual pixels after two successive actions for every component.
   // Protocol unit tests alone cannot detect an empty graphics layer.
-  for (const {id} of focus==='all'?samples:focus==='action-audio'?samples.filter(item=>actionAudio.has(item.id)):[]) {
+  for (const {id} of focus === 'all' ? samples : samples.filter(({id}) =>
+    focus === 'transitions' ? transitions.has(id) : focus === 'showcase' ? showcase.has(id) : focus === 'everyday' ? everyday.has(id) : focus === 'action-audio' && actionAudio.has(id))) {
     await open(id);
     await settled(page.locator('#playground'),`${id}-initial`);
     if (focus==='action-audio' && id==='RefreshableContent') {
@@ -148,7 +158,28 @@ try {
     }
   }
 
-  if (focus!=='action-audio') {
+  if (focus === 'everyday' || focus === 'all') {
+    await open('AnimatedStepIndicator');
+    await page.selectOption('#position-count','3');
+    await page.locator('#runtime.ready').waitFor();
+    assert.match(await page.innerText('#code'), /count = 3/);
+    await close();
+    await open('AnimatedPageIndicator');
+    assert.equal(await page.inputValue('#position-count'), '5');
+    await close();
+    await open('NumberPopIn');
+    await page.selectOption('#number-anchor','Decimal');
+    await page.selectOption('#number-format','comma');
+    await page.locator('#runtime.ready').waitFor();
+    const code = await page.innerText('#code');
+    assert.match(code, /NumberFlowAnchor.Decimal/);
+    assert.match(code, /decimalSeparator = ','/);
+    await page.locator('#advance').click();
+    await settled(page.locator('#playground'), 'decimal-comma');
+    await close();
+    console.log('PASS live count and number options, code and reset');
+  }
+  if (focus === 'all' || focus === 'spinner') {
   await open('CompletionSpinner');
   assert.equal(await page.locator('#spinner-options').isVisible(),true);
   assert.equal(await page.locator('#spinner-style').inputValue(),'standard');
@@ -266,6 +297,125 @@ try {
       'The web action label must have a visible intermediate frame, not just a cut.');
     await close();
     console.log('PASS centred action label with visible intermediate web frames; speech samples autoplay, pause/resume, mute and reduced motion');
+  }
+  if (focus === 'transitions' || focus === 'all') {
+    const preview = page.locator('#playground');
+    // The repeated-action pass leaves the upload at 50%. Start a fresh session.
+    await page.goto(new URL("?run=transitions", base).href);
+    for (const id of ['ErrorMark', 'UploadReport']) {
+      await open(id);
+      if (await page.isChecked('#motion')) await page.click('.motion-preference .switch-label');
+      const start = await settled(preview);
+      // Sample the canvas directly. A screenshot round trip can outlast the whole animation.
+      const sampleAction = () => page.frameLocator('#playground').locator('canvas').first().evaluate(async canvas => {
+        // Stretch browser frame timestamps for software-rendered Chromium under CPU load.
+        const original = window.requestAnimationFrame;
+        const baseline = performance.now();
+        window.requestAnimationFrame = callback => original.call(window, now =>
+          callback(baseline + (now - baseline) / 5));
+        const [track] = canvas.captureStream(60).getVideoTracks();
+        const reader = new MediaStreamTrackProcessor({track}).readable.getReader();
+        const scratch = document.createElement('canvas');
+        scratch.width = 100;
+        scratch.height = 200;
+        const ctx = scratch.getContext('2d', {willReadFrequently:true});
+        const frames = new Set();
+        const timer = setTimeout(() => reader.cancel(), 3500);
+        try {
+          window.parent.document.querySelector('#advance').click();
+          while (true) {
+            const {value:frame, done} = await reader.read();
+            if (done) break;
+            ctx.drawImage(frame, (frame.displayWidth-100)/2, (frame.displayHeight-200)/2, 100,200, 0,0,100,200);
+            frame.close();
+            frames.add(scratch.toDataURL());
+          }
+        } finally {
+          window.requestAnimationFrame = original;
+          clearTimeout(timer);
+          track.stop();
+        }
+        return frames.size;
+      });
+      let distinct = await sampleAction();
+      const end = await settled(preview);
+      if (id === 'UploadReport') {
+        assert.notEqual(start.hash, end.hash);
+        for (let step = 2; step <= 4; step++) {
+          // A busy renderer may drop frames. Check any of the three quarter turns,
+          // excluding completion so the check animation cannot satisfy the test.
+          if (step < 4 && distinct <= 2) distinct = Math.max(distinct, await sampleAction());
+          else await page.click('#advance');
+          await settled(preview, `UploadReport-step-${step}`);
+        }
+        await page.frameLocator('#playground').getByText('Uploaded', {exact:true}).waitFor();
+      } else {
+        assert.equal(start.hash, end.hash, 'Replaying the cross must restore the same mark.');
+      }
+      assert.ok(distinct > 2, `${id} rendered only ${distinct} distinct frames`);
+      await close();
+      console.log(`PASS ${id} intermediate frames and final state`);
+    }
+  }
+  if (focus === 'showcase' || focus === 'all') {
+    await page.click('[data-filter="Recipes"]');
+    assert.equal(await page.locator('article[data-component]:visible').count(), 6);
+    await open('StreamSummary');
+    assert.equal(await page.innerText('#selected-position'), '02 / 6');
+    assert.match(await page.innerText('#code'), /fun StreamSummary/);
+    assert.doesNotMatch(await page.innerText('#code'), /StreamSummarySample/);
+    await page.check('#show-imports');
+    await page.check('#show-simulation');
+    assert.match(await page.innerText('#code'), /import androidx[\s\S]*fun StreamSummarySample/);
+    await page.click('#previous');
+    await page.locator('#runtime.ready').waitFor();
+    assert.equal(await page.innerText('#selected-position'), '01 / 6');
+    assert.equal(await page.innerText('#advance'), 'Simulate retry');
+    const live = page.frameLocator('#playground');
+    await live.getByText('Retry save', {exact:true}).click({force:true});
+    await page.locator('#advance', {hasText:'Finish saving'}).waitFor();
+    await page.click('#advance');
+    await live.getByText('New draft', {exact:true}).waitFor();
+    await close();
+    await open('RefreshInbox');
+    await live.getByText('Retry', {exact:true}).click({force:true});
+    await live.getByText('Refreshing', {exact:true}).waitFor();
+    await page.click('#advance');
+    await live.getByText('3 unread messages', {exact:true}).waitFor();
+    await close();
+    await page.click('[data-filter="All"]');
+    await open('NumberPopIn');
+    await page.click('.inspection summary');
+    await page.check('#rtl');
+    await page.check('#largeText');
+    await page.selectOption('#number-anchor', 'Decimal');
+    await page.locator('#runtime.ready').waitFor();
+    await page.click('#share-settings');
+    await page.waitForURL(/NumberPopIn.*largeText=1/);
+    await page.reload();
+    await page.locator('#runtime.ready').waitFor({timeout:45000});
+    assert.ok(await page.isChecked('#rtl'));
+    assert.ok(await page.isChecked('#largeText'));
+    assert.equal(await page.inputValue('#number-anchor'), 'Decimal');
+    if (!await page.locator('#rtl').isVisible()) await page.click('.inspection summary');
+    if (await page.locator('#capture-action').isVisible()) {
+      await page.click('#capture-action');
+      await page.locator('#review-clip').waitFor({timeout:10000});
+      await page.waitForFunction(() => document.querySelector('#review-clip').readyState >= 2);
+      const hasInk = await page.locator('#review-clip').evaluate(video => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        return rgba.some((channel, i) => i % 4 === 0 && Math.abs(channel - rgba[0]) > 60);
+      });
+      assert.ok(hasInk, 'Motion review must contain the rendered canvas');
+      console.log('PASS decoded motion review contains visible content');
+      await page.selectOption('#review-speed','0.25');
+      assert.equal(await page.locator('#review-clip').evaluate(video => video.playbackRate), 0.25);
+    }
+    await close();
+    console.log('PASS recipes, restored inspection options and motion review');
   }
   assert.deepEqual(errors,[],'The gallery must not emit browser page errors.');
 } finally {

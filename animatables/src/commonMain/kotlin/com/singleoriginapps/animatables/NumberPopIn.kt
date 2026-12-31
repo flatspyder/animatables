@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextLayoutResult
@@ -52,6 +53,12 @@ public enum class NumberFlowAnchor {
      * Prefer an explicit width for a column of values; intrinsic sizing reserves space either side.
      */
     Decimal,
+
+    /**
+     * The reading-start edge (`0` in LTR, trailing edge in RTL) stays fixed so prefixes such as
+     * currency symbols remain anchored as the formatted width changes.
+     */
+    Start,
 }
 
 /**
@@ -65,9 +72,11 @@ public enum class NumberFlowAnchor {
  * from a formatted string such as "1,234". Scientific notation is displayed, not interpreted.
  *
  * [anchor] defaults to a centred run. Use [NumberFlowAnchor.Decimal] when unchanged places must
- * retain their exact x while the number gains or loses digits. Tabular font features plus equal
- * measured digit slots prevent proportional-font jitter. The host controls available width and
- * text size; overflowing values clip rather than shrink or paint outside their bounds.
+ * retain their exact x while the number gains or loses digits, or [NumberFlowAnchor.Start] when
+ * a leading prefix such as a currency symbol must stay anchored in a start-aligned layout. Tabular
+ * font features plus equal measured digit slots prevent proportional-font jitter. The host controls
+ * available width and text size; overflowing values clip rather than shrink or paint outside their
+ * bounds.
  *
  * Changed digits roll in the numeric trend's direction; unchanged digits stay still. Repeated
  * updates retarget the current reel position. Initial values are readable at rest; [replayKey]
@@ -86,6 +95,7 @@ public fun NumberPopIn(
     anchor: NumberFlowAnchor = NumberFlowAnchor.Center,
 ) {
     val enabled = rememberMotionEnabled()
+    val layoutDirection = LocalLayoutDirection.current
     val parsed = remember(value, decimalSeparator) { parseNumber(value, decimalSeparator) }
     val state = remember { NumberFlowState() }
     val measurer = rememberTextMeasurer(cacheSize = 128)
@@ -137,23 +147,41 @@ public fun NumberPopIn(
         val first = !state.initialized
         if (first || !enabled) {
             state.width.snapTo(geometry.width)
+            state.left.snapTo(geometry.left)
             state.centerShift.snapTo(geometry.centerShift)
         }
+        val previousLeft = state.left.value
+        val previousRight = state.width.value - state.left.value
         state.initialized = true
         val targetKeys = geometry.positions.keys
         state.slots.values.forEach { it.present = it.token.key in targetKeys }
         geometry.positions.forEach { (key, position) ->
             if (state.slots[key] == null) {
+                val initialX = when {
+                    first || !enabled || anchor != NumberFlowAnchor.Start -> position.x
+                    layoutDirection == LayoutDirection.Rtl ->
+                        position.x - ((geometry.width - geometry.left) - previousRight)
+                    else -> position.x + (geometry.left - previousLeft)
+                }
                 state.slots[key] =
-                    FlowSlot(position.token, position.x, enabled && old != null, trend)
+                    FlowSlot(position.token, initialX, enabled && old != null, trend)
             }
         }
         coroutineScope {
             launch { if (enabled) state.width.animateTo(geometry.width, spatialSpec) }
+            launch { if (enabled) state.left.animateTo(geometry.left, spatialSpec) }
             launch { if (enabled) state.centerShift.animateTo(geometry.centerShift, spatialSpec) }
             state.slots.values.toList().forEach { slot ->
                 val destination = geometry.positions[slot.token.key]
                 if (destination == null) {
+                    if (enabled && anchor == NumberFlowAnchor.Start) {
+                        val retireX = if (layoutDirection == LayoutDirection.Rtl) {
+                            slot.x.value + ((geometry.width - geometry.left) - previousRight)
+                        } else {
+                            slot.x.value - (geometry.left - previousLeft)
+                        }
+                        launch { slot.x.animateTo(retireX, spatialSpec) }
+                    }
                     launch {
                         if (enabled) slot.opacity.animateTo(
                             0f,
@@ -214,9 +242,18 @@ public fun NumberPopIn(
         modifier = modifier.clearAndSetSemantics { contentDescription = value }.clipToBounds(),
         content = {
             Canvas(Modifier) {
+                val animatedWidth =
+                    if (enabled && state.initialized) state.width.value else geometry.width
+                val animatedLeft =
+                    if (enabled && state.initialized) state.left.value else geometry.left
                 val shift =
                     if (enabled && state.initialized) state.centerShift.value else geometry.centerShift
-                val origin = size.width / 2f + shift
+                val origin = when (anchor) {
+                    NumberFlowAnchor.Start ->
+                        if (layoutDirection == LayoutDirection.Rtl) size.width - (animatedWidth - animatedLeft)
+                        else animatedLeft
+                    else -> size.width / 2f + shift
+                }
                 if (!enabled || !state.initialized) {
                     geometry.positions.values.forEach { position ->
                         val token = position.token
@@ -272,9 +309,13 @@ public fun NumberPopIn(
         },
     ) { measurables, constraints ->
         val animatedWidth = if (enabled && state.initialized) state.width.value else geometry.width
-        // Even intrinsic widths keep the centre on the same pixel as the parent remeasures.
-        val evenWidth = (ceil(animatedWidth / 2f).toInt() * 2).coerceAtLeast(2)
-        val width = constraints.constrainWidth(evenWidth)
+        val desiredWidth = if (anchor == NumberFlowAnchor.Start) {
+            ceil(animatedWidth).toInt().coerceAtLeast(1)
+        } else {
+            // Even intrinsic widths keep the centre on the same pixel as the parent remeasures.
+            (ceil(animatedWidth / 2f).toInt() * 2).coerceAtLeast(2)
+        }
+        val width = constraints.constrainWidth(desiredWidth)
         val height = constraints.constrainHeight(desiredHeight)
         val canvas = measurables.single().measure(Constraints.fixed(width, height))
         layout(width, height) { canvas.place(0, 0) }
@@ -333,6 +374,7 @@ private fun DrawScope.drawDigitReel(
 private class NumberFlowState {
     val slots = mutableStateMapOf<String, FlowSlot>()
     val width = Animatable(0f)
+    val left = Animatable(0f)
     val centerShift = Animatable(0f)
     var initialized by mutableStateOf(false)
     var parsed: ParsedNumber? = null
@@ -375,6 +417,7 @@ private data class NumberPosition(val token: NumberToken, val x: Float)
 private data class NumberGeometry(
     val positions: Map<String, NumberPosition>,
     val width: Float,
+    val left: Float,
     val centerShift: Float
 )
 
@@ -397,6 +440,7 @@ private fun numberGeometry(
     return NumberGeometry(
         positions,
         if (anchor == NumberFlowAnchor.Decimal) 2f * max(left, right) else left + right,
+        left,
         if (anchor == NumberFlowAnchor.Decimal) 0f else (left - right) / 2f,
     )
 }

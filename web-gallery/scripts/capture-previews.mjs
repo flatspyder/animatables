@@ -14,32 +14,38 @@ if (!['http:', 'https:'].includes(base.protocol)) throw new Error('Serve the bui
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
 const output = path.join(gallery, 'build/generated/gallery/previews');
-const manifest = { viewport: { width: 640, height: 360 }, motion: false, components: {} };
+const manifest = { viewport: { width: 432, height: 300 }, motion: false, components: {} };
 try {
   const provenance = await fetch(new URL('preview-sources.json', base));
   if (!provenance.ok) throw new Error('Build and serve the current gallery before capturing previews.');
   const builtSources = await provenance.json();
   await mkdir(output, { recursive: true });
-  const page = await browser.newPage({ viewport: manifest.viewport, deviceScaleFactor: 1,
+  const page = await browser.newPage({ viewport: manifest.viewport, deviceScaleFactor: 2,
     colorScheme: 'light', reducedMotion: 'reduce' });
-  for (const { id } of samples) {
+  let request = 0;
+  await page.goto(new URL("playground.html", base).href);
+  await page.waitForSelector("html[data-rendered-component]", {state:"attached",timeout:45000});
+  for (const { id, group, tone, height = 300 } of samples) {
     const hash = createHash('sha256');
     for (const file of [
-      path.join(root, `animatables/src/commonMain/kotlin/com/singleoriginapps/animatables/${id}.kt`),
+      ...(group === "Recipes" ? [] : [path.join(root, `animatables/src/commonMain/kotlin/com/singleoriginapps/animatables/${id}.kt`)]),
       path.join(gallery, 'src/wasmJsMain/kotlin/Gallery.kt'),
       path.join(resources, 'playground.html'),
       ...(await readdir(path.join(root, 'catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples')))
         .filter(file => file.endsWith('.kt')).sort()
         .map(file => path.join(root, 'catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples', file)),
     ]) hash.update(await readFile(file));
+    hash.update(tone + ":" + height);
     const digest = hash.digest('hex');
     if (builtSources[id] !== digest) throw new Error(`Built source differs for ${id}. Rebuild before capturing.`);
-    const url = new URL('playground.html', base);
-    url.searchParams.set('component', id);
-    url.searchParams.set('motion', 'false');
-    await page.goto(url.href);
-    await page.locator(`html[data-rendered-component="${id}"]`).waitFor({ state: 'attached', timeout: 45000 });
-    await page.screenshot({ path: path.join(output, `${id}.jpg`), type: 'jpeg', quality: 90 });
+    await page.setViewportSize({width:432, height});
+    for (const dark of [false, true]) {
+      const config = {type:"animatables-config", component:id, dark, tone, motion:false, step:0,
+        replay:0, request:++request};
+      await page.evaluate(data => window.postMessage(data, location.origin), config);
+      await page.locator(`html[data-rendered-request="${request}"]`).waitFor({state:"attached"});
+      await page.screenshot({path:path.join(output, `${id}${dark ? "-dark" : ""}.jpg`), type:"jpeg", quality:94});
+    }
     manifest.components[id] = digest;
     console.log(`Captured ${id}`);
   }

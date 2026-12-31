@@ -35,6 +35,7 @@ import com.singleoriginapps.animatables.AudioActivityRing
 import com.singleoriginapps.animatables.AudioLevelIcon
 import com.singleoriginapps.animatables.AudioWaveform
 import com.singleoriginapps.animatables.catalog.CatalogTheme
+import com.singleoriginapps.animatables.catalog.rememberSystemAnimationScale
 import com.singleoriginapps.animatables.samples.MaterialSymbols
 import com.singleoriginapps.animatables.samples.SpeechSamples
 import com.singleoriginapps.animatables.samples.SpeechWaveformSamples
@@ -42,7 +43,7 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-internal fun AudioDemo(kind: String) {
+internal fun AudioDemo(kind: String, motion: Boolean = true) {
     var active by rememberSaveable { mutableStateOf(true) }
     var playing by rememberSaveable { mutableStateOf(true) }
     var sample by rememberSaveable {
@@ -51,11 +52,12 @@ internal fun AudioDemo(kind: String) {
         )
     }
     val inspecting = LocalInspectionMode.current
-    LaunchedEffect(playing, active, inspecting) {
-        while (playing && active && !inspecting) {
-            delay(
-                (if (kind == "waveform") SpeechWaveformSamples.FrameMillis else SpeechSamples.FrameMillis).milliseconds
-            )
+    val scale = rememberSystemAnimationScale()
+    LaunchedEffect(playing, active, inspecting, motion, scale) {
+        if (inspecting || !motion || scale <= 0f) return@LaunchedEffect
+        val interval = if (kind == "waveform") SpeechWaveformSamples.FrameMillis else SpeechSamples.FrameMillis
+        while (playing && active) {
+            delay((interval * scale).toLong().coerceAtLeast(1).milliseconds)
             sample++
         }
     }

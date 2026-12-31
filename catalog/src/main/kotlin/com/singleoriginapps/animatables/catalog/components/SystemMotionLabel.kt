@@ -16,9 +16,9 @@ import com.singleoriginapps.animatables.catalog.rememberSystemAnimationScale
 internal fun SystemMotionLabel() {
     val scale = rememberSystemAnimationScale()
     Text(
-        if (scale == 0f) "Android animations are disabled" else "Android animation scale: ${scale}×",
+        if (scale == 0f) "System motion off · Showing final states" else "Android animation scale: ${scale}×",
         style = MaterialTheme.typography.bodySmall,
-        color = if (scale == 0f) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

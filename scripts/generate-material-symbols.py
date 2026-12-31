@@ -15,7 +15,8 @@ GROUPS = {
         'com.singleoriginapps.animatables', ['check', 'error', 'expand_more']),
     'catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples/MaterialSymbols.kt': (
         'com.singleoriginapps.animatables.samples',
-        ['add', 'remove', 'check', 'close', 'menu', 'mic', 'mic_off', 'verified', 'arrow_back']),
+        ['add', 'remove', 'check', 'close', 'menu', 'mic', 'mic_off', 'verified', 'arrow_back',
+         'dark_mode', 'light_mode', 'motion_photos_on', 'motion_photos_off']),
 }
 
 

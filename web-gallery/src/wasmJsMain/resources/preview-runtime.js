@@ -16,7 +16,7 @@ window.GalleryPreview = class GalleryPreview {
     window.addEventListener("message", event => this.receive(event));
   }
   key(context) {
-    return `${context.component}:${context.dark}:${context.tone || ""}:${!!context.spinnerWavy}:${context.spinnerDeterminate !== false}:${!!context.customSuccessIcon}`;
+    return `${context.component}:${context.dark}:${context.tone || ""}:${!!context.spinnerWavy}:${context.spinnerDeterminate !== false}:${!!context.customSuccessIcon}:${context.count || 5}:${context.numberAnchor || "Center"}:${!!context.decimalComma}:${!!context.rtl}:${!!context.largeText}`;
   }
   load() {
     if (this.frame.hasAttribute("src") && !this.failed) return;
@@ -32,6 +32,12 @@ window.GalleryPreview = class GalleryPreview {
     this.timeout = setTimeout(() => this.fail("The live preview could not finish preparing. Try again in a current browser."), 45000);
   }
   prepare(context) {
+    // A shared, host-owned step survives switching between the card and details.
+    const restored = this.callbacks.restore?.(context.component);
+    if (restored != null && this.context?.component === context.component && restored !== this.step) {
+      this.step = restored;
+      if (this.prepared) this.post(false, false);
+    }
     const same = this.context && this.key(context) === this.key(this.context);
     if (same && !this.failed) {
       this.context = {...context};
@@ -40,7 +46,7 @@ window.GalleryPreview = class GalleryPreview {
     const sameComponent = this.context?.component === context.component;
     this.context = {...context};
     if (!sameComponent) {
-      this.step = context.initialStep || 0;
+      this.step = restored ?? context.initialStep ?? 0;
       this.replay = 0;
       this.pending = [];
     }
@@ -61,7 +67,10 @@ window.GalleryPreview = class GalleryPreview {
   }
   apply(action) {
     if (action === "replay" || ["TextReveal", "ShimmerText"].includes(this.context.component)) this.replay++;
-    else this.step++;
+    else {
+      this.step++;
+      this.callbacks.changed?.(this.context.component, this.step);
+    }
   }
   setMotion(enabled) {
     if (!this.context) return;
@@ -74,6 +83,18 @@ window.GalleryPreview = class GalleryPreview {
   }
   receive(event) {
     if (event.origin !== location.origin || event.source !== this.frame.contentWindow) return;
+    const data = event.data;
+    if (data?.request === this.request && data?.component === this.context?.component) {
+      if (data.type === "animatables-step" && this.prepared && this.callbacks.active?.() &&
+          Number.isSafeInteger(data.step) && data.step >= 0) {
+        this.step = data.step;
+        this.callbacks.changed?.(data.component, this.step);
+        this.post(false, this.context.motion);
+      }
+      if (data.type === "animatables-height" && Number.isFinite(data.height)) {
+        this.callbacks.height?.(data.height);
+      }
+    }
     if (event.data?.type === "animatables-ready") {
       this.connected = true;
       if (this.context) this.sendPreparation();
@@ -85,9 +106,9 @@ window.GalleryPreview = class GalleryPreview {
       const hadInput = this.pending.length > 0;
       for (const action of this.pending) this.apply(action);
       this.pending = [];
-      this.callbacks.prepared?.(this.context);
       // Two drawn frames of the resting state have completed before advancing the clock.
       if (hadInput) this.post(false, this.context.motion);
+      this.callbacks.prepared?.(this.context, hadInput);
     }
     if (event.data?.type === "animatables-error") this.fail("The Compose renderer could not start. Static previews and API guidance remain available.");
   }

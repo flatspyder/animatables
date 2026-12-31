@@ -6,6 +6,20 @@ const dialog = byId("component-dialog");
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 let selected = components[0];
+let browsing = components;
+const savedSteps = new Map();
+const actionLabel = (item, step = savedSteps.get(item.id) ?? 0) =>
+  item.steps ? item.steps[step % item.steps.length] : item.action;
+const stepCallbacks = {
+  restore: id => savedSteps.get(id),
+  changed(id, step) {
+    const item = components.find(c => c.id === id);
+    if (!item.steps) return;
+    savedSteps.set(id, step);
+    if (dialog.open && selected.id === id) byId("advance").textContent = actionLabel(item);
+    if (inlineCard?.dataset.component === id) updateCardLabel(item);
+  }
+};
 let filter = "All";
 let copyTimeout;
 let userReduceMotion = false;
@@ -14,41 +28,79 @@ let explicitTheme = false;
 let opener;
 let inlineCard;
 let positionFrame;
+let revealFrame;
+let preparingTimeout;
+let lastInlineSize = "";
+let stageMinHeight = 0;
+const playButtonHtml = '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play';
 const inlineHost = byId("inline-preview");
 const inlineFrame = byId("inline-renderer");
 const cardContext = item => ({component:item.id, dark, tone:item.tone,
-  initialStep:item.id === "SuccessCheck" ? 1 : 0,
+  initialStep:0,
   spinnerWavy:false, spinnerDeterminate:true, customSuccessIcon:false,
   motion:!byId("motion").checked});
 const supportsSuccessIcon = id => ["SuccessCheck", "CompletionSpinner"].includes(id);
+const hasCount = id => ["AnimatedPageIndicator", "AnimatedStepIndicator"].includes(id);
 const modalContext = () => ({component:selected.id, dark, tone:"", initialStep:0,
+  numberAnchor:selected.id === "NumberPopIn" ? byId("number-anchor").value : "Center",
+  decimalComma:selected.id === "NumberPopIn" && byId("number-format").value === "comma",
+  rtl:byId("rtl").checked, largeText:byId("largeText").checked,
+  count:hasCount(selected.id) ? Number(byId("position-count").value) : 5,
   spinnerWavy:selected.id === "CompletionSpinner" && byId("spinner-style").value === "wavy",
   spinnerDeterminate:selected.id !== "CompletionSpinner" || byId("spinner-mode").value === "determinate",
   customSuccessIcon:supportsSuccessIcon(selected.id) && byId("custom-success-icon").checked,
   motion:dialog.open && !byId("motion").checked});
 const inlinePreview = new window.GalleryPreview(inlineFrame, {
+  ...stepCallbacks,
+  active: () => !!inlineCard && !dialog.open,
   preparing() {
+    clearTimeout(preparingTimeout);
+    cancelAnimationFrame(revealFrame);
     inlineHost.classList.remove("live");
     inlineHost.setAttribute("aria-hidden", "true");
     inlineFrame.tabIndex = -1;
     if (inlineCard) {
       inlineCard.setAttribute("aria-busy", "true");
-      inlineCard.querySelector(".card-play").textContent = "Preparing…";
       byId("preview-status").textContent = "Preparing the live component preview.";
+      preparingTimeout = setTimeout(() => {
+        if (inlineCard && inlineCard.hasAttribute("aria-busy")) {
+          inlineCard.querySelector(".card-play").textContent = "Preparing…";
+        }
+      }, 150);
     }
   },
-  prepared() { if (inlineCard) revealInline(); },
+  prepared(_, hadInput) {
+    clearTimeout(preparingTimeout);
+    if (inlineCard) {
+      revealInline();
+      if (!hadInput) inlinePreview.setMotion(!dialog.open && !byId("motion").checked);
+    }
+  },
   error(message) {
+    clearTimeout(preparingTimeout);
     stopInline();
     byId("preview-status").textContent = message;
   },
 });
+let startedAt;
 const modalPreview = new window.GalleryPreview(frame, {
+  ...stepCallbacks,
+  active: () => dialog.open,
+  height(value) {
+    const next = Math.max(0, value + 2);
+    if (next > stageMinHeight) {
+      stageMinHeight = next;
+      frame.parentElement.style.minHeight = next + "px";
+    }
+  },
   preparing() {
+    stageMinHeight = 0;
+    frame.parentElement.style.minHeight = "";
     byId("loading").hidden = false;
     byId("loading-message").textContent = "Preparing the Compose playground…";
     byId("retry").hidden = true;
     byId("runtime").textContent = "Preparing preview…";
+    startedAt = performance.now();
     byId("runtime").classList.remove("ready");
     byId("advance").disabled = true;
     byId("replay").disabled = true;
@@ -56,6 +108,7 @@ const modalPreview = new window.GalleryPreview(frame, {
   prepared() {
     byId("loading").hidden = true;
     byId("runtime").textContent = "Live Compose preview";
+    byId("render-time").textContent = `Preview prepared in ${Math.round(performance.now() - startedAt)} ms`;
     byId("runtime").classList.add("ready");
     byId("advance").disabled = false;
     byId("replay").disabled = false;
@@ -85,9 +138,12 @@ function syncMotionControl() {
 }
 function configure() {
   document.documentElement.classList.toggle("dark", dark);
+  document.querySelectorAll(".card-visual source").forEach(source => {
+    source.media = dark ? "all" : "not all";
+  });
   byId("theme").setAttribute("aria-pressed", String(dark));
   byId("theme").setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} theme`);
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#201b19" : "#fff8f4";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#131614" : "#f8f7f4";
   if (dialog.open) modalPreview.prepare(modalContext());
   modalPreview.setMotion(dialog.open && !byId("motion").checked);
   if (inlineCard) {
@@ -96,19 +152,82 @@ function configure() {
     inlinePreview.setMotion(!dialog.open && !byId("motion").checked);
   }
 }
-function choose(id, navigate = true) {
+function updateExample() {
+  const options = modalContext();
+  let code = selected.code;
+  if (selected.simulation) {
+    if (byId("show-simulation").checked) code += "\n\n" + selected.simulation;
+    if (byId("show-imports").checked) code = selected.imports + "\n\n" + code;
+  }
+  if (selected.id === "NumberPopIn") {
+    const separator = options.decimalComma ? "," : ".";
+    const anchor = options.numberAnchor;
+    code = `NumberPopIn(
+    value = formattedBalance,
+    decimalSeparator = '${separator}',
+    anchor = NumberFlowAnchor.${anchor},
+    modifier = Modifier.fillMaxWidth(),
+    style = MaterialTheme.typography.displaySmall,
+)`;
+  }
+  if (hasCount(selected.id)) code = code.replace("count = 5", `count = ${options.count}`);
+  if (selected.id === "CompletionSpinner") {
+    if (!options.spinnerWavy) code = code.replace("Style.Wavy", "Style.Standard");
+    if (!options.spinnerDeterminate) code = code.replace("    progress = { progress },\n", "");
+  }
+  if (options.customSuccessIcon) {
+    code = code.slice(0, -1) + '    successIcon = { Icon(verifiedIcon, contentDescription = null) },\n)';
+  }
+  byId("code").textContent = code;
+  byId("copy").textContent = "Copy code";
+}
+const settings = ["spinner-style", "spinner-mode", "custom-success-icon", "position-count",
+  "number-anchor", "number-format", "rtl", "largeText"];
+function choose(id, navigate = true, params = new URLSearchParams()) {
   const component = components.find(item => item.id === id);
   if (!component) return;
   selected = component;
   stopInline();
-  const index = components.indexOf(component);
+  const results = components.filter(c => !document.querySelector(`[data-component="${c.id}"]`).hidden);
+  browsing = results.includes(component) ? results : components;
+  const index = browsing.indexOf(component);
+  byId("previous").disabled = byId("next").disabled = browsing.length < 2;
+  byId("recipe-options").hidden = !component.simulation;
+  byId("show-imports").checked = byId("show-simulation").checked = false;
   byId("selected-name").textContent = component.title;
   byId("selected-description").textContent = component.description;
   byId("selected-group").textContent = component.group;
-  byId("selected-position").textContent = `${String(index + 1).padStart(2, "0")} / ${components.length}`;
-  byId("advance").textContent = `${component.action} ↗`;
-  byId("code").textContent = component.code;
+  byId("selected-position").textContent = `${String(index + 1).padStart(2, "0")} / ${browsing.length}`;
+  byId("advance").textContent = actionLabel(component);
+  byId("number-options").hidden = id !== "NumberPopIn";
+  byId("number-anchor").value = "Center";
+  byId("number-format").value = "dot";
+  byId("position-options").hidden = !hasCount(id);
+  byId("position-count").value = "5";
+  byId("spinner-style").value = "standard";
+  byId("spinner-mode").value = "determinate";
+  for (const key of settings) {
+    const field = byId(key);
+    if (field.type === "checkbox") field.checked = params.get(key) === "1";
+    else if ([...field.options].some(option => option.value === params.get(key))) field.value = params.get(key);
+  }
+  byId("share-settings").textContent = "Copy preview link";
+  updateExample();
   byId("signature").textContent = component.signature;
+  const related = components.filter(item => item !== component && (
+    (component.group === "Recipes" && component.code.includes(item.id + "(")) ||
+    (item.group === "Recipes" && item.code.includes(component.id + "("))
+  ));
+  const suggestions = related.length ? related : components.filter(item =>
+    item !== component && item.group === component.group).slice(0, 3);
+  byId("related").replaceChildren(...suggestions.map(item => {
+    const link = document.createElement("a");
+    link.href = "#" + item.id;
+    link.textContent = item.title;
+    return link;
+  }));
+  document.querySelector(".generated-note").textContent =
+    component.group === "Recipes" ? "Shared catalog example" : "From the Kotlin declaration and KDoc";
   byId("guidance").replaceChildren(...component.guidance.map(text => {
     const paragraph = document.createElement("p"); paragraph.textContent = text; return paragraph;
   }));
@@ -139,77 +258,109 @@ function search() {
     button.hidden = !show;
     if (show) count++;
   });
-  byId("result-count").textContent = `${count} ${count === 1 ? "component" : "components"}${filter === "All" && !query ? " to make your own" : " found"}`;
+  byId("result-count").textContent = `${count} ${count === 1 ? "example" : "examples"}${filter === "All" && !query ? "" : " found"}`;
   byId("empty").hidden = count > 0;
 }
-function positionInline(immediate = false) {
+function positionInline(immediate = false, targetCard = inlineCard) {
   cancelAnimationFrame(positionFrame);
   const place = () => {
-    if (!inlineCard || inlineCard.hidden) return;
-    const rect = inlineCard.querySelector(".card-visual").getBoundingClientRect();
-    const scale = Math.min(rect.width / 640, rect.height / 360);
-    Object.assign(inlineHost.style, {left:`${rect.left + window.scrollX}px`, top:`${rect.top + window.scrollY}px`,
-      width:`${rect.width}px`, height:`${rect.height}px`,
+    if (!(targetCard instanceof Element) || targetCard.hidden) return false;
+    const rect = targetCard.querySelector(".card-visual").getBoundingClientRect();
+    const width = Math.round(rect.width);
+    const height = Math.round(rect.height);
+    const nextSize = `${width}x${height}`;
+    const resized = nextSize !== lastInlineSize;
+    lastInlineSize = nextSize;
+    Object.assign(inlineHost.style, {left:`${Math.round(rect.left + window.scrollX)}px`, top:`${Math.round(rect.top + window.scrollY)}px`,
+      width:`${width}px`, height:`${height}px`,
       backgroundColor:dark ? getComputedStyle(document.documentElement).getPropertyValue("--stage").trim() :
-        getComputedStyle(inlineCard).getPropertyValue("--preview-bg").trim()});
-    Object.assign(inlineFrame.style, {left:`${(rect.width - 640 * scale) / 2}px`,
-      top:`${(rect.height - 360 * scale) / 2}px`, transform:`scale(${scale})`});
+        getComputedStyle(targetCard).getPropertyValue("--preview-bg").trim()});
+    if (inlineFrame.hasAttribute("style")) inlineFrame.removeAttribute("style");
+    return resized;
   };
-  if (immediate === true) place();
-  else positionFrame = requestAnimationFrame(place);
+  if (immediate === true) return place();
+  positionFrame = requestAnimationFrame(place);
+  return false;
+}
+function updateCardLabel(item) {
+  const button = inlineCard.querySelector(".card-play");
+  const label = actionLabel(item);
+  button.textContent = label;
+  button.setAttribute("aria-label", `${label} for ${item.title}`);
 }
 function revealInline() {
   if (!inlineCard || inlinePreview.context.component !== inlineCard.dataset.component) return;
-  positionInline(true);
+  positionInline(true, inlineCard);
   inlineHost.classList.add("live");
   inlineHost.setAttribute("aria-hidden", "false");
   inlineFrame.tabIndex = 0;
   inlineCard.removeAttribute("aria-busy");
   const item = components.find(c => c.id === inlineCard.dataset.component);
-  inlineCard.querySelector(".card-play").textContent = item.action;
-  inlineCard.querySelector(".card-play").setAttribute("aria-label", `${item.action} for ${item.title}`);
+  updateCardLabel(item);
   inlineFrame.title = `Interactive ${item.title} card`;
   byId("preview-status").textContent = `${item.title} is playing on its card.`;
 }
-function stopInline() {
+function stopInline(switching = false) {
+  clearTimeout(preparingTimeout);
+  cancelAnimationFrame(revealFrame);
   inlinePreview.setMotion(false);
   inlineHost.classList.remove("live");
   inlineHost.setAttribute("aria-hidden", "true");
   inlineFrame.tabIndex = -1;
-  inlineHost.removeAttribute("style");
+  if (!switching) {
+    inlineHost.removeAttribute("style");
+    lastInlineSize = "";
+  }
   if (inlineCard) {
     byId("preview-status").textContent = "Preview stopped.";
     inlineCard.classList.remove("playing");
     inlineCard.removeAttribute("aria-busy");
-    inlineCard.querySelector(".card-play").textContent = "▶ Play";
+    inlineCard.querySelector(".card-play").innerHTML = playButtonHtml;
     const item = components.find(c => c.id === inlineCard.dataset.component);
     inlineCard.querySelector(".card-play").setAttribute("aria-label", `Play ${item.title} animation`);
   }
   inlineCard = null;
 }
-function playInline(id) {
+function playInline(id, activateOnly = false) {
   const item = components.find(c => c.id === id);
   const card = document.querySelector(`[data-component="${id}"]`);
-  if (inlineCard !== card) stopInline();
+  if (inlineCard !== card) stopInline(true);
   inlineCard = card;
   inlineCard.classList.add("playing");
-  positionInline(true);
-  inlinePreview.action(cardContext(item));
-  if (inlinePreview.prepared) revealInline();
+  const resized = positionInline(true, card);
+  if (activateOnly) {
+    inlinePreview.prepare(cardContext(item));
+    inlinePreview.setMotion(!byId("motion").checked);
+  } else {
+    inlinePreview.action(cardContext(item));
+  }
+  if (inlinePreview.prepared) {
+    if (resized) {
+      revealFrame = requestAnimationFrame(() => {
+        if (inlineCard === card && inlinePreview.prepared) revealInline();
+      });
+    } else {
+      revealInline();
+    }
+  }
 }
 document.querySelectorAll("[data-play]").forEach(button => button.addEventListener("click", () => playInline(button.dataset.play)));
 document.querySelectorAll("[data-details]").forEach(button => button.addEventListener("click", () => choose(button.dataset.details)));
 // Prepare during discovery without starting an animation or taking over an active card.
 document.querySelectorAll("[data-component]").forEach(card => {
   const prepare = () => {
-    if (!inlineCard && !dialog.open) inlinePreview.prepare(cardContext(components.find(c => c.id === card.dataset.component)));
+    if (!inlineCard && !dialog.open) {
+      positionInline(true, card);
+      inlinePreview.prepare(cardContext(components.find(c => c.id === card.dataset.component)));
+    }
   };
+  card.querySelector(".card-visual").addEventListener("click", () => playInline(card.dataset.component, true));
   card.addEventListener("pointerenter", prepare);
   card.addEventListener("focusin", prepare);
 });
-window.addEventListener("resize", positionInline);
-document.fonts?.ready.then(positionInline);
-new ResizeObserver(positionInline).observe(document.querySelector(".component-grid"));
+window.addEventListener("resize", () => positionInline());
+document.fonts?.ready.then(() => positionInline());
+new ResizeObserver(() => positionInline()).observe(document.querySelector(".component-grid"));
 const visibility = new IntersectionObserver(entries => {
   if (entries.some(entry => entry.target === inlineCard && !entry.isIntersecting)) stopInline();
 });
@@ -245,9 +396,31 @@ byId("advance").addEventListener("click", () => {
   modalPreview.action(modalContext());
 });
 byId("replay").addEventListener("click", () => modalPreview.action(modalContext(), "replay"));
-for (const id of ["spinner-style", "spinner-mode", "custom-success-icon"]) {
+byId("share-settings").addEventListener("click", async () => {
+  const params = new URLSearchParams();
+  for (const key of settings) {
+    const field = byId(key);
+    if (field.closest("[hidden]")) continue;
+    if (field.type === "checkbox") {
+      if (field.checked) params.set(key, "1");
+    } else params.set(key, field.value);
+  }
+  const url = new URL(location.href);
+  url.hash = selected.id + (params.size ? "?" + params : "");
+  history.replaceState(null, "", url);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    byId("share-settings").textContent = "Link copied";
+  } catch {
+    byId("share-settings").textContent = "Copy from address bar";
+  }
+});
+for (const id of settings) {
   byId(id).addEventListener("change", () => {
-    if (dialog.open && supportsSuccessIcon(selected.id)) modalPreview.prepare(modalContext());
+    byId("share-settings").textContent = "Copy preview link";
+    history.replaceState(null, "", "#" + selected.id);
+    updateExample();
+    if (dialog.open) modalPreview.prepare(modalContext());
   });
 }
 byId("theme").addEventListener("click", () => {
@@ -262,7 +435,7 @@ prefersReduced.addEventListener("change", () => { syncMotionControl(); configure
 byId("copy").addEventListener("click", async () => {
   const copied = selected.id;
   try {
-    await navigator.clipboard.writeText(selected.code);
+    await navigator.clipboard.writeText(byId("code").textContent);
     if (selected.id !== copied) return;
     byId("copy").textContent = "Copied ✓";
     byId("copy-status").textContent = `${selected.id} example copied.`;
@@ -287,15 +460,24 @@ dialog.addEventListener("click", event => { if (event.target === dialog) {
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
 } });
 dialog.addEventListener("close", () => {
-  if (components.some(item => `#${item.id}` === location.hash)) history.replaceState(null, "", "#gallery");
+  stageMinHeight = 0;
+  frame.parentElement.style.minHeight = "";
+  if (components.some(item => `#${item.id}` === location.hash.split("?")[0])) history.replaceState(null, "", "#gallery");
   configure();
   if (opener?.isConnected) opener.focus({ preventScroll: true });
 });
-byId("previous").addEventListener("click", () => choose(components[(components.indexOf(selected) + components.length - 1) % components.length].id));
-byId("next").addEventListener("click", () => choose(components[(components.indexOf(selected) + 1) % components.length].id));
+byId("show-imports").addEventListener("change", updateExample);
+byId("show-simulation").addEventListener("change", updateExample);
+byId("previous").addEventListener("click", () => choose(browsing[(browsing.indexOf(selected) + browsing.length - 1) % browsing.length].id));
+byId("next").addEventListener("click", () => choose(browsing[(browsing.indexOf(selected) + 1) % browsing.length].id));
 function route() {
-  const id = location.hash.slice(1);
-  if (components.some(item => item.id === id)) choose(id, false);
+  const [id, query] = location.hash.slice(1).split("?");
+  if (id === "recipes") {
+    if (dialog.open) dialog.close();
+    byId("search").value = "";
+    document.querySelector('[data-filter="Recipes"]').click();
+    byId("gallery").scrollIntoView();
+  } else if (components.some(item => item.id === id)) choose(id, false, new URLSearchParams(query));
   else if (dialog.open) dialog.close();
 }
 window.addEventListener("hashchange", route);

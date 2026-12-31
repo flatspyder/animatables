@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.IntSize
 /**
  * Material badge with a short directional count roll and smoothly resizing capsule, including a visible zero state.
  *
+ * Uses primaryContainer and onPrimaryContainer for an informational count. In a Row, centre
+ * children vertically and let the adjacent label wrap first with weight(1f, fill = false).
  * Counts above [maxCount] display “maxCount+”; accessibility still receives the full count. Use
  * [countDescription] to provide a localized noun, for example “142 unread messages”. The size
  * transition deliberately uses Material's Standard fast spatial token to avoid bouncy data.
@@ -45,7 +47,11 @@ public fun AnimatedCountBadge(
         if (enabled) MaterialTheme.motionScheme.fastEffectsSpec<Float>() else snap<Float>()
     val size = if (enabled) MotionScheme.standard().fastSpatialSpec<IntSize>() else snap<IntSize>()
     val movement = if (enabled) MotionScheme.standard().fastSpatialSpec<IntOffset>() else snap()
-    Badge(semantics) {
+    Badge(
+        modifier = semantics,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ) {
         AnimatedContent(
             targetState = count,
             contentKey = { if (it > maxCount) "$maxCount+" else it.toString() },
@@ -58,6 +64,8 @@ public fun AnimatedCountBadge(
                 )
             },
             label = "Badge count",
-        ) { value -> Text(if (value > maxCount) "$maxCount+" else value.toString()) }
+        ) { value ->
+            Text(if (value > maxCount) "$maxCount+" else value.toString(), maxLines = 1)
+        }
     }
 }

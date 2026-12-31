@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -36,8 +37,19 @@ public fun <T> MotionContent(
     modifier: Modifier = Modifier,
     content: @Composable (T) -> Unit,
 ) {
-    val enabled = rememberMotionEnabled()
-    val travel = with(LocalDensity.current) { 12.dp.roundToPx() }
+    ContentSwap(targetState, modifier, 12.dp, rememberMotionEnabled(), content)
+}
+
+/** Shared fast transition for content slots and compact control labels. */
+@Composable
+internal fun <T> ContentSwap(
+    targetState: T,
+    modifier: Modifier,
+    distance: Dp,
+    enabled: Boolean,
+    content: @Composable (T) -> Unit,
+) {
+    val travel = with(LocalDensity.current) { distance.roundToPx() }
     val effects =
         if (enabled) MaterialTheme.motionScheme.fastEffectsSpec<Float>() else snap<Float>()
     val spatial =

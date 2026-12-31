@@ -74,7 +74,7 @@ internal fun RevealDemo() {
     var replay by rememberSaveable { mutableIntStateOf(0) }
     DemoColumn {
         TextReveal(
-            listOf("A little room for possibility.", "Make your next idea happen."),
+            listOf("Day one in Kyoto", "Walk along the river."),
             replayKey = replay,
             style = MaterialTheme.typography.titleMedium
         )
@@ -89,7 +89,7 @@ internal fun ShimmerDemo() {
     var continuous by rememberSaveable { mutableStateOf(true) }
     DemoColumn {
         ShimmerText(
-            "Planning the next move",
+            "Finding trains…",
             active = active,
             continuous = continuous,
             replayKey = replay,

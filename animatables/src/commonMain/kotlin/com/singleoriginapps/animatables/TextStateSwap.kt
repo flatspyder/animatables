@@ -69,7 +69,14 @@ public fun TextStateSwap(
     replayKey: Any = Unit,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    TextSwapContent(text, modifier, replayKey) { label ->
+    SwappingLabel(text, modifier, replayKey, style, announce = true)
+}
+
+@Composable
+internal fun SwappingLabel(
+    text: String, modifier: Modifier, replayKey: Any, style: TextStyle, announce: Boolean,
+) {
+    TextSwapContent(text, modifier, replayKey, announce = announce) { label ->
         Text(
             label,
             style = if (style.textAlign == TextAlign.Unspecified) style.copy(textAlign = TextAlign.Center) else style,
@@ -83,6 +90,7 @@ internal fun TextSwapContent(
     text: String,
     modifier: Modifier,
     replayKey: Any,
+    announce: Boolean = true,
     travelDp: Dp = TextSwapMotionTokens.Travel,
     incomingDelayMillis: Int = TextSwapMotionTokens.IncomingDelayMillis,
     content: @Composable (String) -> Unit,
@@ -103,7 +111,7 @@ internal fun TextSwapContent(
     Box(
         modifier = modifier.clearAndSetSemantics {
             this.text = AnnotatedString(text)
-            liveRegion = LiveRegionMode.Polite
+            if (announce) liveRegion = LiveRegionMode.Polite
         },
         contentAlignment = Alignment.Center,
         propagateMinConstraints = true,

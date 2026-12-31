@@ -3,9 +3,10 @@
     "id": "AsyncActionButton",
     "group": "Feedback",
     "action": "Next action state",
-    "code": "AsyncActionButton(\n    state = saveState, onClick = ::save,\n    modifier = Modifier.width(240.dp),\n    label = \"Save\", workingLabel = \"Saving\",\n    successLabel = \"Saved\", errorLabel = \"Retry\",\n)",
+    "code": "AsyncActionButton(\n    state = saveState, onClick = ::save,\n    widthPolicy = ActionButtonWidth.WidestLabel,\n    label = \"Save\", workingLabel = \"Saving\",\n    successLabel = \"Saved\", errorLabel = \"Retry\",\n)",
     "tone": "peach",
-    "replay": false
+    "replay": false,
+    "summary": "Show progress, success and retry in the button that starts the action."
   },
   {
     "id": "RefreshableContent",
@@ -13,7 +14,9 @@
     "action": "Refresh saved places",
     "code": "RefreshableContent(\n    hasContent = hasData, loading = refreshing,\n    error = error, onRetry = ::refresh,\n    placeholder = { Skeleton() },\n    empty = { Text(\"Nothing here yet\") },\n) { Collection(items) }",
     "tone": "green",
-    "replay": false
+    "replay": false,
+    "summary": "Keep saved content visible while checking for updates or retrying a failed request.",
+    "height": 356
   },
   {
     "id": "AudioWaveform",
@@ -21,7 +24,8 @@
     "action": "Play sample",
     "code": "AudioWaveform(\n    levels = sampledLevels, active = recording,\n    label = \"Recording\",\n)",
     "tone": "lilac",
-    "replay": false
+    "replay": false,
+    "summary": "Draw a live waveform from a stream of audio levels."
   },
   {
     "id": "AudioLevelIcon",
@@ -29,7 +33,8 @@
     "action": "Play sample",
     "code": "AudioLevelIcon(\n    level = audioLevel, active = recording,\n    label = \"Recording\",\n)",
     "tone": "yellow",
-    "replay": false
+    "replay": false,
+    "summary": "Show microphone activity with five bars that fit in an icon slot."
   },
   {
     "id": "AudioActivityRing",
@@ -37,7 +42,8 @@
     "action": "Play sample",
     "code": "AudioActivityRing(level = audioLevel, active = recording) {\n    FilledIconButton(onClick = ::toggleRecording) {\n        Icon(micPainter, contentDescription = \"Toggle recording\")\n    }\n}",
     "tone": "peach",
-    "replay": false
+    "replay": false,
+    "summary": "Add a ring around a recording button that expands with the input level."
   },
   {
     "id": "NumberPopIn",
@@ -45,7 +51,8 @@
     "action": "Change value",
     "code": "NumberPopIn(value = \"$1,250.50\")",
     "tone": "peach",
-    "replay": true
+    "replay": true,
+    "summary": "Roll only the digits that change, keeping each place value aligned."
   },
   {
     "id": "TextStateSwap",
@@ -53,15 +60,17 @@
     "action": "Change label",
     "code": "TextStateSwap(text = status)",
     "tone": "lilac",
-    "replay": true
+    "replay": true,
+    "summary": "Swap a short label with control over typography and replay."
   },
   {
     "id": "IconSwap",
     "group": "Feedback",
     "action": "Swap icon",
-    "code": "IconSwap(targetState = saved) { isSaved ->\n    Icon(if (isSaved) savedIcon else saveIcon,\n        contentDescription = \"Save\")\n}",
+    "code": "IconSwap(targetState = expanded) { open ->\n    Icon(if (open) closeIcon else menuIcon,\n        contentDescription = if (open) \"Close\" else \"Menu\")\n}",
     "tone": "green",
-    "replay": true
+    "replay": true,
+    "summary": "Fade and scale one icon into another in the same space."
   },
   {
     "id": "SuccessCheck",
@@ -69,7 +78,8 @@
     "action": "Toggle completion",
     "code": "SuccessCheck(\n    complete = complete,\n    modifier = Modifier.size(32.dp),\n    replayKey = eventId,\n)",
     "tone": "yellow",
-    "replay": true
+    "replay": true,
+    "summary": "Draw a check mark to confirm a completed action."
   },
   {
     "id": "CompletionSpinner",
@@ -77,23 +87,26 @@
     "action": "Toggle completion",
     "code": "CompletionSpinner(\n    progress = { progress },\n    complete = complete,\n    style = CompletionSpinnerStyle.Wavy,\n)",
     "tone": "green",
-    "replay": false
+    "replay": false,
+    "summary": "Turn a progress indicator into a check mark when work finishes."
   },
   {
     "id": "TextReveal",
     "group": "Text",
     "action": "Replay reveal",
-    "code": "TextReveal(\n    lines = listOf(\"A thoughtful entrance.\",\n        \"A readable resting state.\"),\n    replayKey = eventId,\n)",
+    "code": "TextReveal(\n    lines = listOf(\"Day one in Kyoto\",\n        \"Walk along the river.\"),\n    replayKey = eventId,\n)",
     "tone": "lilac",
-    "replay": true
+    "replay": true,
+    "summary": "Bring in a few lines of text one after another."
   },
   {
     "id": "ShimmerText",
     "group": "Text",
     "action": "Replay shimmer",
-    "code": "ShimmerText(text = \"A moment of clarity\", active = running)",
+    "code": "ShimmerText(text = \"Finding trains…\", active = running)",
     "tone": "peach",
-    "replay": true
+    "replay": true,
+    "summary": "Sweep a highlight across the letters of a fixed label."
   },
   {
     "id": "ThinkingStates",
@@ -101,7 +114,8 @@
     "action": "Next activity",
     "code": "ThinkingStates(text = activityLabel, replayKey = eventId)",
     "tone": "yellow",
-    "replay": true
+    "replay": true,
+    "summary": "Highlight the current task and switch labels as work progresses."
   },
   {
     "id": "StreamingText",
@@ -109,7 +123,8 @@
     "action": "Append words",
     "code": "StreamingText(text = receivedText, streamKey = responseId)",
     "tone": "green",
-    "replay": true
+    "replay": true,
+    "summary": "Fade in new words as they arrive while keeping earlier text still."
   },
   {
     "id": "ReasoningStream",
@@ -117,7 +132,8 @@
     "action": "Add activity",
     "code": "ReasoningStream(entries = activityLog, maxVisibleEntries = 2)",
     "tone": "lilac",
-    "replay": false
+    "replay": false,
+    "summary": "Scroll through the latest steps in a running task."
   },
   {
     "id": "ExpandableCard",
@@ -125,15 +141,17 @@
     "action": "Toggle details",
     "code": "ExpandableCard(\n    expanded = expanded,\n    onExpandedChange = { expanded = it },\n    title = \"Delivery details\",\n) { Text(\"Arriving tomorrow\") }",
     "tone": "peach",
-    "replay": false
+    "replay": false,
+    "summary": "Expand or collapse a card from its header."
   },
   {
     "id": "MotionContent",
     "group": "Layout",
-    "action": "Change content",
-    "code": "MotionContent(targetState = state) { current ->\n    Text(current.label)\n}",
+    "action": "Toggle delivery details",
+    "code": "MotionContent(targetState = expanded) { showDetails ->\n    if (showDetails) DeliveryDetails() else DeliverySummary()\n}",
     "tone": "yellow",
-    "replay": false
+    "replay": false,
+    "summary": "Swap entire layouts and animate the change in size, from a summary to full details."
   },
   {
     "id": "AnimatedStatusText",
@@ -141,7 +159,8 @@
     "action": "Change status",
     "code": "AnimatedStatusText(text = status)",
     "tone": "green",
-    "replay": false
+    "replay": false,
+    "summary": "Transition between statuses like “Saving” and “Saved” and announce each update to screen readers."
   },
   {
     "id": "AnimatedCountBadge",
@@ -149,7 +168,8 @@
     "action": "Change count",
     "code": "AnimatedCountBadge(count = unreadCount)",
     "tone": "yellow",
-    "replay": false
+    "replay": false,
+    "summary": "Roll the count up or down and resize the badge to fit."
   },
   {
     "id": "LoadingContent",
@@ -157,6 +177,252 @@
     "action": "Toggle loading",
     "code": "LoadingContent(\n    loading = loading,\n    placeholder = { CollectionPlaceholder() },\n) { CollectionContent() }",
     "tone": "lilac",
-    "replay": false
+    "replay": false,
+    "summary": "Show a placeholder for slower requests and fade in the result."
+  },
+  {
+    "id": "ErrorMark",
+    "group": "Feedback",
+    "action": "Replay error",
+    "code": "ErrorMark(replayKey = attempt)",
+    "tone": "peach",
+    "replay": false,
+    "summary": "Draw a cross in two strokes to signal a failed action."
+  },
+  {
+    "id": "LoadingDots",
+    "group": "Feedback",
+    "action": "Toggle activity",
+    "code": "LoadingDots(active = loading)",
+    "tone": "lilac",
+    "replay": false,
+    "summary": "Pulse three dots in sequence while work is pending."
+  },
+  {
+    "id": "Skeleton",
+    "group": "Layout",
+    "action": "Toggle pulse",
+    "code": "Skeleton(Modifier.width(180.dp))",
+    "tone": "green",
+    "replay": false,
+    "summary": "Reserve space for loading content with a pulsing shape."
+  },
+  {
+    "id": "SkeletonGroup",
+    "group": "Layout",
+    "action": "Toggle pulse",
+    "code": "SkeletonGroup {\n    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {\n        Skeleton(Modifier.width(180.dp))\n        Skeleton(Modifier.width(112.dp))\n    }\n}",
+    "tone": "yellow",
+    "replay": false,
+    "summary": "Keep several loading placeholders pulsing in sync."
+  },
+  {
+    "id": "RotatingText",
+    "group": "Text",
+    "action": "Next phrase",
+    "code": "RotatingText(listOf(\"Explore\", \"Create\", \"Share\"), index)",
+    "tone": "peach",
+    "replay": false,
+    "summary": "Cycle through phrases using an index you control. Screen readers won’t announce every change automatically."
+  },
+  {
+    "id": "ExpandableText",
+    "group": "Text",
+    "action": "Toggle paragraph",
+    "code": "ExpandableText(note, expanded, { expanded = it })",
+    "tone": "lilac",
+    "replay": false,
+    "summary": "Offer a “Show more” control only when the text wraps beyond the line limit."
+  },
+  {
+    "id": "StaggeredContent",
+    "group": "Layout",
+    "action": "Replay entrance",
+    "code": "StaggeredContent(count = 3) { index ->\n    Text(stops[index])\n}",
+    "tone": "green",
+    "replay": false,
+    "summary": "Reveal a short list one item at a time."
+  },
+  {
+    "id": "AnimatedTimer",
+    "group": "Numbers",
+    "action": "Advance second",
+    "code": "AnimatedTimer(seconds = elapsedSeconds)",
+    "tone": "yellow",
+    "replay": false,
+    "summary": "Roll the digits of a clock or countdown as you update the elapsed time."
+  },
+  {
+    "id": "AnimatedNumber",
+    "group": "Numbers",
+    "action": "Change value",
+    "code": "AnimatedNumber(value = score)",
+    "tone": "peach",
+    "replay": false,
+    "summary": "Animate a value between two numbers and format each step."
+  },
+  {
+    "id": "AnimatedPageIndicator",
+    "group": "Layout",
+    "action": "Next page",
+    "code": "AnimatedPageIndicator(current = index, count = 5, label = positionLabel)",
+    "tone": "lilac",
+    "replay": false,
+    "summary": "Mark the current page in a carousel or pager."
+  },
+  {
+    "id": "AnimatedStepIndicator",
+    "group": "Layout",
+    "action": "Next step",
+    "code": "AnimatedStepIndicator(current = index, count = 5, label = positionLabel)",
+    "tone": "green",
+    "replay": false,
+    "summary": "Show how far someone has moved through a sequence of steps."
+  },
+  {
+    "id": "PlaybackWaveform",
+    "group": "Audio",
+    "action": "Seek forward",
+    "code": "PlaybackWaveform(peaks, position, { position = it })",
+    "tone": "lilac",
+    "replay": false,
+    "summary": "Display playback progress and seek to a position on the waveform."
+  },
+  {
+    "id": "LiveCaptionText",
+    "group": "Text",
+    "action": "Next word",
+    "code": "LiveCaptionText(caption, spokenRange)",
+    "tone": "green",
+    "replay": false,
+    "summary": "Highlight spoken words as the audio plays without moving the surrounding text."
+  },
+  {
+    "id": "TextHighlight",
+    "group": "Text",
+    "action": "Next highlight",
+    "code": "TextHighlight(\n    text = sentence,\n    highlight = query,\n    replayKey = replay,\n)",
+    "tone": "yellow",
+    "replay": true,
+    "summary": "Sweep a theme-aware marker highlight behind target words or ranges without shifting layout."
+  },
+  {
+    "id": "AnimatedCurrency",
+    "group": "Numbers",
+    "action": "Change amount",
+    "code": "AnimatedCurrency(\n    minorUnits = 125050L,\n    format = CurrencyFormat(),\n)",
+    "tone": "peach",
+    "replay": true,
+    "summary": "Format exact minor-unit amounts and roll changed digits with place-value continuity."
+  },
+  {
+    "id": "AnimatedDelta",
+    "group": "Numbers",
+    "action": "Next delta",
+    "code": "AnimatedDelta(\n    text = \"4.2%\",\n    direction = DeltaDirection.Positive,\n    prefix = \"+\",\n    contentDescription = \"Up 4.2 percent\",\n)",
+    "tone": "green",
+    "replay": false,
+    "summary": "Indicate upward, downward or neutral change with a directional icon, label and theme color."
+  },
+  {
+    "id": "AnimatedSparkline",
+    "group": "Numbers",
+    "action": "Change trend",
+    "code": "AnimatedSparkline(\n    values = samples,\n    contentDescription = \"7-day activity trending upward\",\n)",
+    "tone": "lilac",
+    "replay": true,
+    "summary": "Reveal and morph a compact sparkline directly from caller-supplied values."
+  },
+  {
+    "id": "TaskTimeline",
+    "group": "Feedback",
+    "action": "Next stage",
+    "code": "TaskTimeline(tasks)",
+    "tone": "yellow",
+    "replay": false,
+    "summary": "Show completed, current and upcoming stages of a task."
+  },
+  {
+    "id": "SaveDraft",
+    "group": "Recipes",
+    "action": "Start simulation",
+    "tone": "peach",
+    "replay": false,
+    "summary": "Save a draft, recover from a connection failure and confirm success.",
+    "steps": [
+      "Start simulation",
+      "Simulate failure",
+      "Simulate retry",
+      "Finish saving",
+      "Start over"
+    ]
+  },
+  {
+    "id": "StreamSummary",
+    "group": "Recipes",
+    "action": "Append text",
+    "tone": "lilac",
+    "replay": false,
+    "summary": "Stream a travel summary with inline emphasis and a loading indicator.",
+    "steps": [
+      "Append text",
+      "Finish summary",
+      "Start over"
+    ]
+  },
+  {
+    "id": "VoiceNote",
+    "group": "Recipes",
+    "action": "Advance 1 second",
+    "tone": "green",
+    "replay": false,
+    "summary": "Simulate a recording session with an audio meter, timer and pause state.",
+    "steps": [
+      "Advance 1 second",
+      "Advance 1 second",
+      "Pause",
+      "Restart sample"
+    ]
+  },
+  {
+    "id": "AccountOverview",
+    "group": "Recipes",
+    "action": "Update account",
+    "tone": "yellow",
+    "replay": false,
+    "summary": "Update a balance alongside the number of pending transfers.",
+    "steps": [
+      "Update account"
+    ]
+  },
+  {
+    "id": "RefreshInbox",
+    "group": "Recipes",
+    "action": "Refresh inbox",
+    "tone": "peach",
+    "replay": false,
+    "summary": "Keep cached messages visible through refresh, failure and retry.",
+    "steps": [
+      "Refresh inbox",
+      "Simulate failure",
+      "Simulate retry",
+      "Finish sync",
+      "Start over"
+    ]
+  },
+  {
+    "id": "UploadReport",
+    "group": "Recipes",
+    "action": "Advance upload",
+    "tone": "lilac",
+    "replay": false,
+    "summary": "Keep the progress ring and percentage in sync, then confirm the upload.",
+    "steps": [
+      "Advance upload",
+      "Advance upload",
+      "Advance upload",
+      "Advance upload",
+      "Start over"
+    ]
   }
 ]
