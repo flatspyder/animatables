@@ -6,9 +6,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 
 /**
- * Rolls changed digits in a minutes and seconds display, with hours when needed.
+ * Rolls changed digits in a minutes-and-seconds display (`MM:SS`, or `H:MM:SS` at one hour and
+ * above) using [NumberPopIn].
  *
- * Supply nonnegative [seconds] from your own elapsed time or countdown clock.
+ * Supply nonnegative [seconds] from your own elapsed-time or countdown clock; this component
+ * never starts a timer. For locale-specific spoken duration descriptions, apply custom semantics
+ * via [modifier].
  */
 @Composable
 public fun AnimatedTimer(
@@ -20,7 +23,7 @@ public fun AnimatedTimer(
 }
 
 internal fun timerText(seconds: Long): String {
-    require(seconds >= 0)
+    require(seconds >= 0) { "seconds must be nonnegative" }
     fun pair(n: Long) = n.toString().padStart(2, '0')
     val hours = if (seconds >= 3600) "${seconds / 3600}:" else ""
     return "$hours${pair(seconds / 60 % 60)}:${pair(seconds % 60)}"

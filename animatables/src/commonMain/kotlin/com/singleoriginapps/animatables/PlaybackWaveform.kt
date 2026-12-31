@@ -9,6 +9,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -21,8 +22,11 @@ import androidx.compose.ui.unit.dp
 /**
  * A seekable Material slider with a waveform track and a highlighted played region.
  *
- * Supply normalized [peaks] in playback order and a normalized [progress] fraction.
- * Update progress from [onSeek]. The caller owns playback, buffering and media access.
+ * Supply normalized [peaks] in playback order (clamped to `0..1`; `NaN` becomes `0`) and a
+ * normalized [progress] fraction. Update host state from [onSeek]; the caller owns playback,
+ * buffering, and media access. Pass a localized [label] for accessibility services; `"Playback
+ * position"` is an English fallback. Set [enabled] to `false` to disable seeking and dim the
+ * track. Track order and playhead position mirror automatically in right-to-left layouts.
  */
 @Composable
 public fun PlaybackWaveform(
@@ -31,15 +35,24 @@ public fun PlaybackWaveform(
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Playback position",
+    enabled: Boolean = true,
 ) {
     val position = normalizedFraction(progress)
     val state = remember { SliderState(position) }
-    state.value = position
+    SideEffect {
+        if (state.value != position) {
+            state.value = position
+        }
+    }
     val colors = MaterialTheme.colorScheme
+    val playedColor = if (enabled) colors.primary else colors.onSurface.copy(alpha = 0.38f)
+    val unplayedColor = if (enabled) colors.outlineVariant else colors.outlineVariant.copy(alpha = 0.38f)
+    val playheadColor = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.38f)
     Slider(
         state = state,
         onValueChange = onSeek,
         modifier = modifier.semantics { contentDescription = label },
+        enabled = enabled,
         colors = SliderDefaults.colors(thumbColor = colors.primary),
         thumb = { Spacer(Modifier.height(48.dp)) },
         track = { sliderState ->
@@ -53,12 +66,16 @@ public fun PlaybackWaveform(
                     val x = size.width * if (rtl) 1 - fraction else fraction
                     val peak = peaks.getOrNull((fraction * peaks.size).toInt()) ?: 0f
                     val h = 1.dp.toPx() + normalizedFraction(peak) * size.height * 0.37f
-                    drawLine(if (fraction <= fractionPosition) colors.primary else colors.outlineVariant,
-                        Offset(x, center.y - h), Offset(x, center.y + h),
-                        minOf(3.dp.toPx(), pitch * 0.7f), StrokeCap.Round)
+                    drawLine(
+                        color = if (fraction <= fractionPosition) playedColor else unplayedColor,
+                        start = Offset(x, center.y - h),
+                        end = Offset(x, center.y + h),
+                        strokeWidth = minOf(3.dp.toPx(), pitch * 0.7f),
+                        cap = StrokeCap.Round,
+                    )
                 }
                 val x = size.width * if (rtl) 1 - fractionPosition else fractionPosition
-                drawLine(colors.onSurface, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx())
+                drawLine(playheadColor, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx())
             }
         },
     )

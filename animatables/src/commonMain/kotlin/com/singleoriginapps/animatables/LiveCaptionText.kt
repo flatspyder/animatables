@@ -33,7 +33,7 @@ public fun LiveCaptionText(
 ) {
     val colors = MaterialTheme.colorScheme
     val layout = remember(caption) { mutableStateOf<TextLayoutResult?>(null) }
-    val range = spokenRange?.takeIf { !it.isEmpty() && it.first >= 0 && it.last < caption.length }
+    val range = validSpokenRange(caption, spokenRange)
     val annotated = buildAnnotatedString {
         append(caption)
         if (range != null) addStyle(SpanStyle(color = colors.onPrimaryContainer), range.first, range.last + 1)
@@ -62,3 +62,6 @@ public fun LiveCaptionText(
         style = style,
     )
 }
+
+internal fun validSpokenRange(caption: String, spokenRange: IntRange?): IntRange? =
+    spokenRange?.takeIf { !it.isEmpty() && it.first >= 0 && it.last < caption.length }

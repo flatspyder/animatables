@@ -13,10 +13,22 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
-/** Shake once when [trigger] changes, for example after a rejected submission. */
+/**
+ * Plays a brief horizontal shake when [trigger] changes, for example after a rejected submission.
+ *
+ * Initial composition is static. Changing [trigger] mid-motion restarts cleanly from rest; when
+ * motion is disabled via [AnimatablesMotion] or system animation scale, translation stays zero.
+ * Focus and pointer input on the modified element remain uninterrupted.
+ */
 public fun Modifier.shake(trigger: Any): Modifier = feedbackMotion(trigger, true)
 
-/** Give a brief scale emphasis when [trigger] changes. */
+/**
+ * Plays a brief scale emphasis pulse when [trigger] changes.
+ *
+ * Initial composition is static. Changing [trigger] mid-motion restarts cleanly from rest; when
+ * motion is disabled via [AnimatablesMotion] or system animation scale, scale stays `1f`.
+ * Focus and pointer input on the modified element remain uninterrupted.
+ */
 public fun Modifier.pulse(trigger: Any): Modifier = feedbackMotion(trigger, false)
 
 private fun Modifier.feedbackMotion(trigger: Any, shake: Boolean): Modifier = composed {

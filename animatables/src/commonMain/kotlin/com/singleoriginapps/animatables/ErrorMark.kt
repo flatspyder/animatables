@@ -13,8 +13,9 @@ internal enum class OutcomeGlyph { Check, Cross }
 /**
  * Brings a failure mark into focus and draws its two strokes in sequence.
  *
- * Shares the entrance and replay behavior of [SuccessCheck]. Localize [label] and provide
- * recovery steps beside the mark. Change [replayKey] for a new failure.
+ * Shares the entrance and replay behavior of [SuccessCheck]. Pass a localized [label] and
+ * provide recovery steps beside the mark; `"Error"` is an English fallback. Change [replayKey]
+ * for a new failure.
  */
 @Composable
 public fun ErrorMark(

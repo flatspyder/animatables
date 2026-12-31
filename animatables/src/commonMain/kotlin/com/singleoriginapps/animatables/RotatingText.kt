@@ -6,9 +6,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 
 /**
- * Swaps phrases at a caller-controlled index, wrapping at either end.
+ * Swaps caller-supplied localized [texts] at a caller-controlled [index], wrapping at either end.
  *
  * Advance [index] from a user action or a pausable host timer. Empty lists display empty text.
+ * Unlike [TextStateSwap], this component does not set an accessibility live region.
  */
 @Composable
 public fun RotatingText(
@@ -17,6 +18,8 @@ public fun RotatingText(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    val phrase = if (texts.isEmpty()) "" else texts[index.mod(texts.size)]
-    SwappingLabel(phrase, modifier, Unit, style, announce = false)
+    SwappingLabel(rotatingPhrase(texts, index), modifier, Unit, style, announce = false)
 }
+
+internal fun rotatingPhrase(texts: List<String>, index: Int): String =
+    if (texts.isEmpty()) "" else texts[index.mod(texts.size)]

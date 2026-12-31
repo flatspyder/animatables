@@ -14,9 +14,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
- * Tracks a zero-based current page in a short horizontal sequence.
+ * Tracks a zero-based [current] page in a short horizontal sequence of [count] pages.
  *
- * Pass a localized [label] describing the current position. Order follows layout direction.
+ * Pass a localized [label] describing the current position (for example `"Page 2 of 5"`).
+ * Active dot travel uses the theme's fast spatial spec, clamped to the indicator bounds, and
+ * snaps immediately when motion is disabled. Order mirrors automatically in right-to-left layouts.
  */
 @Composable
 public fun AnimatedPageIndicator(
@@ -25,10 +27,11 @@ public fun AnimatedPageIndicator(
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    require(current in 0 until count)
+    require(count > 0) { "count must be positive" }
+    require(current in 0 until count) { "current ($current) must be in 0 until $count" }
     val colors = MaterialTheme.colorScheme
     val position = if (rememberMotionEnabled()) {
-        animateFloatAsState(current.toFloat(), MaterialTheme.motionScheme.fastEffectsSpec(), label = "page")
+        animateFloatAsState(current.toFloat(), MaterialTheme.motionScheme.fastSpatialSpec(), label = "page")
     } else rememberUpdatedState(current.toFloat())
     Canvas(modifier.size((count * 16).dp, 10.dp).semantics { contentDescription = label }) {
         val pitch = size.width / count

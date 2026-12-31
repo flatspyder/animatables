@@ -43,12 +43,14 @@ public enum class ActionButtonWidth { Current, WidestLabel }
  * slot balances the label so it is centered on the whole button. The label fades and rises into
  * place; glyphs crossfade without moving with a changing label's width. The
  * caller sizes the button with [modifier], for example `Modifier.width(240.dp)` to fit the
- * longest localized label. Use ActionButtonWidth.WidestLabel to reserve space across states.
+ * longest localized label. Use [ActionButtonWidth.WidestLabel] to reserve space across states.
  * The original overload wraps the current content. Labels wrap
  * at the available width. [onClick] always belongs to the same native button, so
  * animation never removes its focus or blocks input. The caller controls [enabled], including
  * whether a pending action can be invoked again, cancelled or retried. No work or timer is owned
- * here; success remains until [state] changes. [errorLabel] is the actionable retry label, not
+ * here; success remains until [state] changes. Pass localized strings for [label],
+ * [workingLabel], [successLabel], and [errorLabel]; `"Working"`, `"Done"`, and `"Retry"` are
+ * English fallbacks. [errorLabel] is the actionable retry label, not
  * an error explanation: show that explanation alongside the button.
  *
  * Optional [progress] is a normalized fraction read in draw/semantics; it does not complete the
@@ -131,7 +133,13 @@ private fun ActionGlyph(state: AsyncActionState, progress: (() -> Float)?) {
 }
 
 
-/** Wrap the current label by default, preserving the original positional progress argument. */
+/**
+ * Wrap the current label by default, preserving the original positional [progress] argument.
+ *
+ * Pass localized strings for [label], [workingLabel], [successLabel], and [errorLabel];
+ * `"Working"`, `"Done"`, and `"Retry"` are English fallbacks. Use the overload with
+ * [ActionButtonWidth.WidestLabel] to reserve a stable width across all four states.
+ */
 @Composable
 public fun AsyncActionButton(
     state: AsyncActionState,

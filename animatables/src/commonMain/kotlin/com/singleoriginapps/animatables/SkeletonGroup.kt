@@ -8,9 +8,10 @@ import androidx.compose.runtime.compositionLocalOf
 internal val LocalSkeletonPhase = compositionLocalOf<State<Float>?> { null }
 
 /**
- * Shares one pulse across related skeletons.
+ * Shares one pulse across related [Skeleton] placeholders.
  *
- * Set [active] to false to pause the entire group. Place loading semantics on the parent.
+ * Set [active] to `false` to pause the entire group. Place localized loading semantics on the
+ * parent container.
  */
 @Composable
 public fun SkeletonGroup(active: Boolean = true, content: @Composable () -> Unit) {

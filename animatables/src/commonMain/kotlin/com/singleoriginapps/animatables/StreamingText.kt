@@ -53,7 +53,14 @@ public fun StreamingText(
     StreamingText(AnnotatedString(text), modifier, streamKey, animate, style)
 }
 
-/** Preserves inline span and paragraph styles. Interactive link handling belongs to the host. */
+/**
+ * Displays real caller-supplied [AnnotatedString] text with overlapping ordered word fades while
+ * preserving inline span and paragraph styles.
+ *
+ * Shares the same queuing, [streamKey], [animate], and reduced-motion behavior as the `String`
+ * overload. Interactive link handling belongs to the host. Accessibility exposes the complete
+ * latest [AnnotatedString] without live-region announcements per token.
+ */
 @Composable
 public fun StreamingText(
     text: AnnotatedString,

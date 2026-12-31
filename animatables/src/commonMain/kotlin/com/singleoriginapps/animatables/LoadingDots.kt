@@ -11,6 +11,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -18,15 +19,18 @@ import androidx.compose.ui.unit.dp
 /**
  * Three dots that brighten in sequence while work is pending.
  *
- * Localize [label] or pass null beside an existing status. Pause with [active].
+ * Pass a localized [label] for accessibility services, or `null` when placed beside an existing
+ * status label; `"Loading"` is an English fallback. Pause the wave with [active] and customize
+ * dot tint with [color]. When paused or with motion disabled, all three dots remain visible and
+ * still.
  */
 @Composable
 public fun LoadingDots(
     modifier: Modifier = Modifier,
     active: Boolean = true,
     label: String? = "Loading",
+    color: Color = LocalContentColor.current,
 ) {
-    val color = LocalContentColor.current
     val phase = if (active && rememberMotionEnabled()) {
         rememberInfiniteTransition(label = "Dots").animateFloat(
             0f, 1f, infiniteRepeatable(tween(1050, easing = LinearEasing)), label = "Wave"

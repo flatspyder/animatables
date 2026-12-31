@@ -29,8 +29,9 @@ internal fun skeletonPhase(active: Boolean): State<Float> {
 /**
  * A rounded placeholder that pulses gently while loading.
  *
- * Supply the final content dimensions with [modifier]. A parent SkeletonGroup shares its
- * pulse across children. With motion disabled the shape remains visible at a fixed opacity.
+ * Supply the final content dimensions with [modifier]. A parent [SkeletonGroup] shares its
+ * pulse across children. Place localized loading semantics on the surrounding container. With
+ * [active] set to `false` or motion disabled, the shape remains visible at a fixed opacity.
  */
 @Composable
 public fun Skeleton(

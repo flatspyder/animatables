@@ -13,9 +13,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 
 /**
- * Interpolates a finite number while exposing only the target string to accessibility services.
+ * Interpolates a finite [value] while exposing only the target string to accessibility services.
  *
- * The default shows whole numbers. Supply a fast, pure [format] function for fractions. For exact decimal or large integer values use NumberPopIn.
+ * The default [format] renders whole integers (`toInt().toString()`). Supply a fast, pure,
+ * locale-aware [format] function for localized decimals, grouping separators, currency, or units.
+ * For exact decimal place-value rolling or large integers, use [NumberPopIn]. Shares timing with
+ * [animateMetricAsState].
  */
 @Composable
 public fun AnimatedNumber(
@@ -30,12 +33,15 @@ public fun AnimatedNumber(
 }
 
 /**
- * Interpolates a finite value using the theme's effects motion. Use the same state for a
- * progress arc and its label. Keep task completion and other business decisions in the host.
+ * Interpolates a finite [value] using the theme's default effects motion.
+ *
+ * Share one state across coordinated visuals such as a progress ring and its percentage label.
+ * Snaps immediately to [value] when motion is disabled. Keep task completion and other business
+ * decisions in the host.
  */
 @Composable
 public fun animateMetricAsState(value: Float): State<Float> {
-    require(value.isFinite())
+    require(value.isFinite()) { "value must be finite" }
     return if (rememberMotionEnabled()) {
         animateFloatAsState(value, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "Metric")
     } else rememberUpdatedState(value)

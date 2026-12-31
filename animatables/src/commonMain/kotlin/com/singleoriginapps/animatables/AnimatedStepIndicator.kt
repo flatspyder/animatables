@@ -15,9 +15,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
- * Tracks a zero-based current step in a short horizontal sequence.
+ * Tracks a zero-based [current] step in a short horizontal sequence of [count] steps.
  *
- * Pass a localized [label] describing the current position. Order follows layout direction.
+ * Pass a localized [label] describing the current position (for example `"Step 2 of 5"`).
+ * Segment fill uses the theme's critically damped fast effects spec rather than a spatial spring
+ * so overshoot never bleeds fill into the next unreached step, and snaps immediately when motion
+ * is disabled. Order mirrors automatically in right-to-left layouts.
  */
 @Composable
 public fun AnimatedStepIndicator(
@@ -26,7 +29,8 @@ public fun AnimatedStepIndicator(
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    require(current in 0 until count)
+    require(count > 0) { "count must be positive" }
+    require(current in 0 until count) { "current ($current) must be in 0 until $count" }
     val colors = MaterialTheme.colorScheme
     val position = if (rememberMotionEnabled()) {
         animateFloatAsState(current.toFloat(), MaterialTheme.motionScheme.fastEffectsSpec(), label = "step")
