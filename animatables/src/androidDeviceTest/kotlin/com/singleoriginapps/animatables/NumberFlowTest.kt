@@ -255,6 +255,51 @@ class NumberFlowTest {
     }
 
     @Test
+    fun startAnchorKeepsPrefixStationaryWhenWidthChanges() {
+        compose.mainClock.autoAdvance = false
+        val value = mutableStateOf("$990.00")
+        var prefixWidth = 0
+        compose.setContent {
+            prefixWidth = with(LocalDensity.current) { 24.dp.roundToPx() }
+            MaterialTheme {
+                Box(
+                    Modifier.size(300.dp, 96.dp).background(Color.White).testTag("stage"),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    NumberPopIn(
+                        value.value,
+                        Modifier.testTag("number"),
+                        style = FlowStyle,
+                        anchor = NumberFlowAnchor.Start,
+                    )
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(1600)
+        val before = compose.onNodeWithTag("stage").captureToImage()
+        assertTrue(
+            "The prefix crop must contain visible ink",
+            inkPixels(before, 0, prefixWidth) > 20,
+        )
+        for (next in listOf("$1,045.50", "$948.25")) {
+            compose.runOnIdle { value.value = next }
+            for (delta in listOf(32L, 64L, 96L, 1600L)) {
+                compose.mainClock.advanceTimeBy(delta)
+                assertEquals(
+                    "Leading currency prefix must not jitter during $next",
+                    0,
+                    pixelDifference(
+                        before,
+                        compose.onNodeWithTag("stage").captureToImage(),
+                        0,
+                        prefixWidth,
+                    ),
+                )
+            }
+        }
+    }
+
+    @Test
     fun constrainedViewportClipsInsteadOfPaintingOutsideItsBounds() {
         compose.mainClock.autoAdvance = false
         compose.setContent {

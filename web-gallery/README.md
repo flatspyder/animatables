@@ -74,7 +74,7 @@ To reuse an existing browser-tool installation, set `PLAYWRIGHT_MODULE` to its `
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to the Chromium executable instead of installing another copy.
 
 The renderer's standalone capture route is `playground.html?component=NumberPopIn&motion=false`.
-Capture at 432 × 300 CSS pixels and device scale 2, after
+The script captures light and dark previews at device scale 2. The standard viewport is 432 × 300 CSS pixels. A sample can specify a taller `height` in `gallery-samples.json`. For a manual capture, wait until
 `html[data-rendered-component="NumberPopIn"]` appears. Source fingerprints prevent capturing an
 outdated build; shared helper/dependency changes also require regeneration.
 
@@ -99,7 +99,9 @@ callbacks and custom icons belong to the host.
 
 ## Recipes and inspection
 
-The `#recipes` route filters the gallery to six shared Compose examples. Recipe entries in `gallery-samples.json` refer to functions in `Recipes.kt`. The generator extracts each function for the code panel. Keep one top-level `@Composable` function per recipe, with a unique name and `step: Int` argument.
+The `#recipes` route filters the gallery to six shared Compose examples. Recipe entries in `gallery-samples.json` refer to functions in `Recipes.kt`. The generator extracts each state-hoisted composable and its imports for both hosts. Put demo state in a matching `<Name>Sample` function in `RecipeScenarios.kt`. The optional **Simulation** view includes that function. Keep both functions self-contained so the copied example can run outside the catalog. List the action for each stage in `steps`. The Android build generates the same strings and action labels under `catalog/build/`.
+
+Card and detail actions advance the same recipe. Previous and next follow the current search and category. Select a resting preview to activate it without advancing, or use **Play** to advance immediately.
 
 Open **Inspect layout and motion** in a detail panel. The link includes component-specific selectors, layout direction and text size. The current action, operating system preferences and recording remain local. A link only works for people who can access the same host.
 
@@ -115,6 +117,7 @@ node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/
 node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/ action-audio
 node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/ everyday
 node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/ showcase
+node web-gallery/scripts/test-recipe-layout.mjs http://127.0.0.1:8080/
 ```
 
 These check source behavior and loading contracts. Assess motion performance on representative

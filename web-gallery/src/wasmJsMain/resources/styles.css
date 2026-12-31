@@ -249,7 +249,7 @@ main,footer {
   border-radius:54px;
   transform:rotate(7deg);
   font:700 59px/.95 var(--display);
-  letter-spacing:-4px;
+  letter-spacing:-1px;
   white-space:nowrap;
 }
 .art-number>span:first-child {
@@ -340,7 +340,7 @@ h2 {
   font-size:var(--small);
   font-weight:600;
   padding:11px 14px;
-  min-height:42px;
+  min-height:44px;
   border:1px solid var(--line);
   border-radius:22px;
   background:transparent;
@@ -412,7 +412,7 @@ h2 {
 .component-grid {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:27px 20px;
+  gap:24px 20px;
 }
 .component {
   padding:0;
@@ -431,7 +431,7 @@ h2 {
 }
 
 .card-visual {
-  aspect-ratio:432 / 300;
+  cursor:pointer;
   display:block;
   position:relative;
   background:var(--preview-bg);
@@ -443,7 +443,7 @@ h2 {
   height:100%;
   object-fit:contain;
   display:block;
-  mix-blend-mode:darken;
+
 }
 .tone-peach {
   --preview-bg:#f1e2db;
@@ -462,7 +462,7 @@ h2 {
   display:flex;
   flex-direction:column;
   flex:1;
-  padding:20px 21px 18px;
+  padding:20px;
 }
 .card-meta {
   display:flex;
@@ -590,8 +590,8 @@ pre {
   font:var(--small)/1.8 var(--mono);
   tab-size:4;
   margin:0;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+  white-space:pre;
+  overflow-x:auto;
 }
 .usage pre {
   padding:22px;
@@ -638,7 +638,8 @@ footer>a:last-child>span {
   margin-left:10px;
 }
 dialog {
-  width:min(1040px,calc(100% - 48px));
+  width:min(1080px,calc(100% - 48px));
+  margin:24px auto auto;
   max-height:calc(100dvh - 48px);
   padding:0;
   border:1px solid var(--line);
@@ -659,7 +660,7 @@ body:has(dialog[open]) {
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:15px 24px;
+  padding:12px 24px;
   border-bottom:1px solid var(--line);
   gap:10px;
 }
@@ -679,8 +680,8 @@ body:has(dialog[open]) {
   gap:6px;
 }
 .dialog-navigation .icon-button {
-  width:34px;
-  height:34px;
+  width:44px;
+  height:44px;
   font-size:16px;
 }
 .dialog-divider {
@@ -752,6 +753,7 @@ iframe {
 }
 .playback {
   display:flex;
+  flex-wrap:wrap;
   gap:8px;
   align-items:center;
   margin-top:18px;
@@ -993,7 +995,7 @@ details[open] summary>span {
   border-color:#6b786e40;
 }
 .dark .card-visual {
-  filter:brightness(.88);
+  background:var(--stage);
 }
 .dark .syntax-string {
   color:#b1cbb8;
@@ -1101,9 +1103,7 @@ details[open] summary>span {
     padding-left:24px;
     padding-right:24px;
   }
-  .section-heading>p {
-    display:none;
-  }
+  .section-heading>p { display:none; }
   .collection-toolbar {
     align-items:stretch;
     flex-direction:column-reverse;
@@ -1191,12 +1191,12 @@ details[open] summary>span {
     display:none;
   }
   .theme-button {
-    width:36px;
-    height:36px;
+    width:44px;
+    height:44px;
   }
   .hero {
-    margin:6px 14px 32px;
-    padding:30px 26px 25px;
+    margin:0 16px 24px;
+    padding:20px;
     grid-template-columns:1fr;
     border-radius:28px;
   }
@@ -1341,8 +1341,11 @@ details[open] summary>span {
     max-height:calc(100dvh - 24px);
     border-radius:23px;
   }
+}
+@media(max-width:860px) {
+  dialog { margin-top:12px; }
   .dialog-top {
-    padding:12px 17px;
+    padding:8px 12px;
     position:sticky;
     top:0;
     z-index:2;
@@ -1359,10 +1362,7 @@ details[open] summary>span {
   .dialog-navigation {
     gap:4px;
   }
-  .dialog-navigation .icon-button {
-    width:31px;
-    height:31px;
-  }
+  .dialog-navigation .icon-button { width:44px; height:44px; }
   .dialog-divider {
     margin:0 4px;
   }
@@ -1397,7 +1397,7 @@ details[open] summary>span {
     margin-bottom:21px;
   }
   .stage {
-    height:245px;
+    height:300px;
   }
   .stage-heading {
     font-size:var(--small);
@@ -1441,7 +1441,7 @@ details[open] summary>span {
 @media(max-width:360px) {
 
   .hero {
-    padding:27px 22px;
+    padding:16px;
   }
   .hero-art {
     margin-left:-30px;
@@ -1475,6 +1475,9 @@ details[open] summary>span {
 @media(prefers-reduced-motion:reduce) {
   * {
     scroll-behavior:auto!important;
+  }
+  .inline-preview {
+    transition:none!important;
   }
 }
 /* Keep the collection within reach on desktop; expression belongs alongside utility. */
@@ -1510,7 +1513,7 @@ details[open] summary>span {
   display:inline-flex; align-items:center; gap:6px;
 }
 .card-play {
-  padding:10px 18px; border-radius:22px; color:var(--accent); background:var(--tint);
+  padding:10px 14px; border-radius:22px; color:var(--accent); background:var(--tint);
 }
 .card-play:hover { filter:brightness(.95); }
 .card-details { color:var(--muted); background:none; padding:8px 0; }
@@ -1519,22 +1522,17 @@ details[open] summary>span {
 
 .component.playing .card-play { color:var(--accent-ink); background:var(--accent); }
 .inline-preview {
-  position:absolute; left:0; top:0; width:1px; height:1px;
+  position:absolute; left:0; top:0; width:min(432px,100vw); height:300px;
   /* Keep the canvas drawable during preparation; do not use display:none/alpha zero. */
-  opacity:.001; pointer-events:none; z-index:0; overflow:hidden; border-radius:25px;
-  background:var(--stage);
+  opacity:.001; pointer-events:none; z-index:-1; overflow:hidden; border-radius:25px;
+  background:var(--stage); transition:opacity 140ms ease-out;
 }
 .inline-preview iframe {
-  position:absolute; width:432px; height:300px; transform-origin:top left;
+  position:absolute; inset:0; width:100%; height:100%;
   pointer-events:none;
 }
 .inline-preview.live { opacity:1; z-index:1; }
 .inline-preview.live iframe { pointer-events:auto; }
-.inline-live-label {
-  position:absolute; left:19px; top:17px; font-size:var(--small); letter-spacing:1px;
-  font-weight:600; color:var(--ink); background:var(--paper); padding:4px 7px;
-  border-radius:9px; pointer-events:none;
-}
 .collection-options { display:flex; align-items:center; gap:20px; }
 .collection-options .switch-label { font-size:var(--small); }
 .collection-options>span { font-size:var(--small); }
@@ -1545,7 +1543,6 @@ details[open] summary>span {
   .collection-options .switch:before { width:8px; height:8px; top:3.5px; }
   .collection-options input:checked+.switch:before { left:14px; }
   .inline-preview { border-radius:19px; }
-  .inline-live-label { left:12px; top:10px; font-size:var(--small); padding:3px 5px; }
 }
 .preview-placeholder {
   display:flex;
@@ -1626,20 +1623,20 @@ details[open] summary>span {
 .hero-recipes { display:inline-block; font-size:var(--small); font-weight:600; padding:14px 18px; }
 .hero-recipes:hover { text-decoration:underline; }
 .hero-copy { min-width:0; }
-.hero h1 { letter-spacing:-.045em; }
+.hero h1 { letter-spacing:-.02em; }
 .section-heading>p { font-size:var(--body); }
 .filters button { gap:7px; padding:10px 14px; }
 .filters button>span { font-variant-numeric:tabular-nums; }
 .search input { min-width:0; font-size:var(--body); }
 .component h3 { line-height:1.2; overflow-wrap:anywhere; }
 .card-play svg { width:18px; height:18px; }
-.inline-live-label { letter-spacing:0; }
 .detail-panel h2 { font-size:var(--heading); overflow-wrap:anywhere; }
 .example-code,.api-content pre,.usage pre { font-size:var(--small); line-height:1.6; }
 .stage-heading { letter-spacing:0; }
 .code-heading h3,summary { font-size:var(--body); }
 .inspection { margin:18px 0 0; padding:0 0 12px; }
-.inspection summary { list-style:disclosure-closed; display:list-item; }
+.inspection summary { list-style:disclosure-closed inside; display:list-item; }
+.inspection[open] summary { list-style-type:disclosure-open; }
 .inspection[open] summary { list-style:disclosure-open; }
 #related { margin-bottom:18px; }
 @media(max-width:1150px) {
@@ -1649,19 +1646,69 @@ details[open] summary>span {
 }
 @media(max-width:680px) {
   .component-grid { grid-template-columns:minmax(0,1fr); }
-  .card-info { padding:20px; }
+  .card-info { padding:16px; }
   .hero { display:block; }
   .hero-art { display:none; }
-  .hero-cta { gap:12px; padding:12px 16px; }
+  .hero-cta { gap:8px; padding:10px 12px; }
+  .hero h1 { margin-bottom:12px; }
+  .hero .eyebrow { margin-bottom:12px; }
+  .hero-description { margin-bottom:12px; }
+  .collection-status { margin:8px 0 12px; }
   .hero-recipes { padding:14px 4px; }
   .site-header nav { display:none; }
   .site-header { justify-content:space-between; }
   .filters button { padding:9px 12px; }
   .collection-status { gap:8px; flex-wrap:wrap; }
   .dialog-top .eyebrow { letter-spacing:0; gap:6px; }
-  .stage { height:300px; }
+
   .stage-heading>span:last-child { display:none; }
   #related { order:2; margin:0 21px 14px; }
   .preview-panel { padding:16px 12px; }
   .inspection { margin-inline:0; }
+}
+
+/* Keep preview controls separate from the canvas, including the live status. */
+.card-visual picture { display:block; height:100%; }
+.live-label { color:var(--accent); visibility:hidden; }
+.component.playing:not([aria-busy]) .live-label { visibility:visible; }
+.card-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+.card-play { justify-content:center; width:min(100%, 12rem); }
+.card-details { justify-content:flex-end; }
+#recipe-options {
+  display:flex;
+  flex-wrap:wrap;
+  gap:0 20px;
+  margin-bottom:12px;
+  color:var(--muted);
+  font-size:var(--small);
+}
+#recipe-options label { display:flex; align-items:center; gap:6px; min-height:44px; }
+#recipe-options input { accent-color:var(--accent); }
+#copy { min-height:44px; }
+.dialog-top { position:sticky; top:0; background:var(--paper); z-index:2; }
+.dialog-navigation button:disabled { cursor:default; opacity:.45; }
+.stage { overflow:visible; }
+.stage iframe { border-radius:inherit; }
+.loading { border-radius:inherit; }
+.playback .primary { min-width:min(12rem,100%); }
+@media(max-width:860px) {
+  #recipe-options { order:2; margin-inline:21px; }
+  .detail-panel pre { max-width:calc(100% - 42px); }
+  #related { order:2; margin:0 21px 14px; }
+  .stage-heading>span:last-child { display:none; }
+  .filters {
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    padding:6px;
+    margin:-6px;
+    scroll-padding:6px;
+    scrollbar-width:thin;
+  }
+  .filters button { flex:none; }
+}
+@media(max-width:380px) {
+  .dialog-top { gap:4px; }
+  .dialog-top .eyebrow { font-size:0; gap:0; }
+  .card-play { padding:8px; }
+  .hero-recipes { margin-left:6px; }
 }

@@ -15,7 +15,8 @@
     "code": "RefreshableContent(\n    hasContent = hasData, loading = refreshing,\n    error = error, onRetry = ::refresh,\n    placeholder = { Skeleton() },\n    empty = { Text(\"Nothing here yet\") },\n) { Collection(items) }",
     "tone": "green",
     "replay": false,
-    "summary": "Keep saved content visible while checking for updates or retrying a failed request."
+    "summary": "Keep saved content visible while checking for updates or retrying a failed request.",
+    "height": 356
   },
   {
     "id": "AudioWaveform",
@@ -66,7 +67,7 @@
     "id": "IconSwap",
     "group": "Feedback",
     "action": "Swap icon",
-    "code": "IconSwap(targetState = saved) { isSaved ->\n    Icon(if (isSaved) savedIcon else saveIcon,\n        contentDescription = \"Save\")\n}",
+    "code": "IconSwap(targetState = expanded) { open ->\n    Icon(if (open) closeIcon else menuIcon,\n        contentDescription = if (open) \"Close\" else \"Menu\")\n}",
     "tone": "green",
     "replay": true,
     "summary": "Fade and scale one icon into another in the same space."
@@ -308,55 +309,84 @@
   {
     "id": "SaveDraft",
     "group": "Recipes",
-    "action": "Next state",
-    "code": "SaveDraft(step)",
+    "action": "Start simulation",
     "tone": "peach",
     "replay": false,
-    "summary": "Save a draft, recover from a connection failure and confirm success."
+    "summary": "Save a draft, recover from a connection failure and confirm success.",
+    "steps": [
+      "Start simulation",
+      "Simulate failure",
+      "Simulate retry",
+      "Finish saving",
+      "Start over"
+    ]
   },
   {
     "id": "StreamSummary",
     "group": "Recipes",
     "action": "Append text",
-    "code": "StreamSummary(step)",
     "tone": "lilac",
     "replay": false,
-    "summary": "Stream a travel summary with inline emphasis and a loading indicator."
+    "summary": "Stream a travel summary with inline emphasis and a loading indicator.",
+    "steps": [
+      "Append text",
+      "Finish summary",
+      "Start over"
+    ]
   },
   {
     "id": "VoiceNote",
     "group": "Recipes",
-    "action": "Advance recording",
-    "code": "VoiceNote(step)",
+    "action": "Advance 1 second",
     "tone": "green",
     "replay": false,
-    "summary": "Simulate a recording session with an audio meter, timer and pause state."
+    "summary": "Simulate a recording session with an audio meter, timer and pause state.",
+    "steps": [
+      "Advance 1 second",
+      "Advance 1 second",
+      "Pause",
+      "Restart sample"
+    ]
   },
   {
     "id": "AccountOverview",
     "group": "Recipes",
     "action": "Update account",
-    "code": "AccountOverview(step)",
     "tone": "yellow",
     "replay": false,
-    "summary": "Update a balance alongside the number of pending transfers."
+    "summary": "Update a balance alongside the number of pending transfers.",
+    "steps": [
+      "Update account"
+    ]
   },
   {
     "id": "RefreshInbox",
     "group": "Recipes",
-    "action": "Next sync state",
-    "code": "RefreshInbox(step)",
+    "action": "Refresh inbox",
     "tone": "peach",
     "replay": false,
-    "summary": "Keep cached messages visible through refresh, failure and retry."
+    "summary": "Keep cached messages visible through refresh, failure and retry.",
+    "steps": [
+      "Refresh inbox",
+      "Simulate failure",
+      "Simulate retry",
+      "Finish sync",
+      "Start over"
+    ]
   },
   {
     "id": "UploadReport",
     "group": "Recipes",
     "action": "Advance upload",
-    "code": "UploadReport(step)",
     "tone": "lilac",
     "replay": false,
-    "summary": "Keep the progress ring and percentage in sync, then confirm the upload."
+    "summary": "Keep the progress ring and percentage in sync, then confirm the upload.",
+    "steps": [
+      "Advance upload",
+      "Advance upload",
+      "Advance upload",
+      "Advance upload",
+      "Start over"
+    ]
   }
 ]

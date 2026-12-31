@@ -37,7 +37,7 @@
             <div class="hero-copy">
                 <p class="eyebrow">COMPOSE MULTIPLATFORM</p>
                 <h1 id="hero-title">Motion for<br><span>Compose.</span></h1>
-                <p class="hero-description">Preview text transitions, progress indicators and audio controls, then copy the Kotlin for your app.</p>
+                <p class="hero-description">Try live components and copy the Kotlin for your app.</p>
                 <a class="hero-cta" href="#gallery">Browse components <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></span></a>
                 <a class="hero-recipes" href="#recipes">View recipes</a>
             </div>
@@ -123,7 +123,7 @@
 <div aria-hidden="true" class="inline-preview" id="inline-preview">
     <iframe data-src="playground.html" id="inline-renderer" tabindex="-1"
             title="Interactive component card"></iframe>
-    <span aria-hidden="true" class="inline-live-label">Live</span></div>
+</div>
 <p class="sr-only" id="preview-status" role="status"></p>
 <dialog aria-describedby="selected-description" aria-labelledby="selected-name"
         id="component-dialog">
@@ -161,7 +161,7 @@
                 <legend>Number format</legend>
                 <label>Anchor
                     <select id="number-anchor">
-                        <option value="Center">Center</option><option value="Decimal">Decimal</option>
+                        <option value="Center">Center</option><option value="Decimal">Decimal</option><option value="Start">Start</option>
                     </select>
                 </label>
                 <label>Separators
@@ -230,6 +230,10 @@
             <p class="detail-description" id="selected-description"></p>
             <div class="code-heading"><h3>Kotlin</h3>
                 <button id="copy">Copy code</button>
+            </div>
+            <div id="recipe-options" hidden>
+                <label><input id="show-imports" type="checkbox"> Imports</label>
+                <label><input id="show-simulation" type="checkbox"> Simulation</label>
             </div>
             <pre class="example-code"><code id="code"></code></pre>
             <details id="api-details">

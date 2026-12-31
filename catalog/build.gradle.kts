@@ -6,12 +6,24 @@ val releaseVersion = providers.environmentVariable("RELEASE_VERSION")
     .orElse(providers.gradleProperty("version"))
     .getOrElse("0.1.0")
 
+val exampleDirectory = layout.buildDirectory.dir("generated/recipeExamples")
+val generateRecipeExamples = tasks.register<Exec>("generateRecipeExamples") {
+    val script = rootProject.file("web-gallery/scripts/generate-gallery.py")
+    val output = exampleDirectory.get().file("RecipeExamples.kt")
+    inputs.files(script, rootProject.file("web-gallery/gallery-samples.json"))
+    inputs.dir("src/shared/kotlin")
+    outputs.file(output)
+    commandLine("python3", script, "--android-examples", output.asFile)
+}
+
 android {
-    sourceSets.getByName("main").kotlin.srcDir("src/shared/kotlin")
+    sourceSets.getByName("main").kotlin.directories.add(exampleDirectory.get().asFile.path)
+    sourceSets.getByName("main").kotlin.directories.add("src/shared/kotlin")
     namespace = "com.singleoriginapps.animatables.catalog"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId = "com.singleoriginapps.animatables.catalog"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -54,6 +66,10 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.preview)
     debugImplementation(libs.compose.tooling)
+    debugImplementation(libs.compose.test.manifest)
+    androidTestImplementation(libs.compose.test)
+    androidTestImplementation(libs.test.runner)
+    androidTestImplementation(libs.test.junit)
 }
 
 val checkCatalogCoverage = tasks.register<Exec>("checkCatalogCoverage") {
@@ -73,4 +89,4 @@ val checkCatalogCoverage = tasks.register<Exec>("checkCatalogCoverage") {
     )
 }
 
-tasks.named("preBuild") { dependsOn(checkCatalogCoverage) }
+tasks.named("preBuild") { dependsOn(checkCatalogCoverage, generateRecipeExamples) }

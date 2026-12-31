@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.view.WindowCompat
 import com.singleoriginapps.animatables.catalog.screens.AnimatablesCatalog
 
 class MainActivity : ComponentActivity() {
@@ -16,8 +17,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        requestedEffect = intent.getStringExtra("effect")
-        setContent { AnimatablesCatalog(initialEffect = requestedEffect) }
+        if (savedInstanceState == null) requestedEffect = intent.getStringExtra("effect")
+        setContent {
+            AnimatablesCatalog(initialEffect = requestedEffect) { dark ->
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

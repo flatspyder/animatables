@@ -47,7 +47,7 @@ def check_coverage(samples):
     shared = "\n".join(path.read_text() for path in SHARED.glob("*.kt"))
     web = (GALLERY / "src/wasmJsMain/kotlin/Gallery.kt").read_text()
     dispatch = []
-    for match in re.finditer(r'\bfun\s+(?:DemoContent|MotionEffectDemo)\([^)]*\)\s*\{', android):
+    for match in re.finditer(r'\bfun\s+(?:DemoContent|MotionEffectDemo)\((?:[^()]|\([^()]*\))*\)\s*\{', android):
         depth, end = 1, match.end()
         while depth and end < len(android):
             depth += (android[end] == '{') - (android[end] == '}')
@@ -70,10 +70,12 @@ def check_coverage(samples):
             raise ValueError(f"{viewer} viewer must exercise the motion preference scope")
 
 
-def preview_hash(name):
+def preview_hash(sample):
+    name = sample["id"]
     files = [*sorted(SOURCE.glob(f"{name}.kt")), GALLERY / "src/wasmJsMain/kotlin/Gallery.kt", RESOURCES / "playground.html",
              *sorted(SHARED.glob("*.kt"))]
-    return hashlib.sha256(b''.join(file.read_bytes() for file in files)).hexdigest()
+    geometry = f"{sample['tone']}:{sample.get('height', 300)}".encode()
+    return hashlib.sha256(b''.join(file.read_bytes() for file in files) + geometry).hexdigest()
 
 
 def declaration(text, name):
@@ -109,19 +111,58 @@ def declaration(text, name):
     return signature, paragraphs
 
 
+def recipe_example(sample):
+    """Extract the same compilable, state-hoisted function and optional fixture for both hosts."""
+    name = sample["id"]
+    def extract(file, function):
+        text = (SHARED / file).read_text()
+        match = re.search(r"@Composable\ninternal fun " + function + r"\(.*?\n\}", text, re.S)
+        if not match:
+            raise ValueError(f"Missing recipe {function}")
+        return match.group().replace("internal fun ", "fun ", 1), re.findall(r"^import .*$", text, re.M)
+    code, imports = extract("Recipes.kt", name)
+    scenario, more = extract("RecipeScenarios.kt", name + "Sample")
+    # Both panels can be copied together. Keep imports used by either function,
+    # omitting explicit names already covered by a wildcard in the shared file.
+    candidates = set(imports + more)
+    names = set(re.findall(r"\w+", code + "\n" + scenario))
+    required = []
+    for statement in sorted(candidates):
+        package, symbol = statement.rsplit(".", 1)
+        if symbol == "*" or (symbol in names and package + ".*" not in candidates):
+            required.append(statement)
+    return dict(code=code, simulation=scenario, imports="\n".join(required))
+
+
+def android_examples(output):
+    samples = json.loads((GALLERY / "gallery-samples.json").read_text())
+    recipes = {s["id"]: dict(**recipe_example(s), steps=s["steps"]) for s in samples if s["group"] == "Recipes"}
+    lines = ["package com.singleoriginapps.animatables.catalog.model", ""]
+    for field in ("code", "simulation", "imports", "steps"):
+        lines.append(f"internal val recipe{field.title()} = mapOf(")
+        for name, example in recipes.items():
+            value = json.dumps(example[field], ensure_ascii=False).replace("$", "\\$")
+            if field == "steps":
+                value = "listOf(" + value[1:-1] + ")"
+            lines.append(f'    "{name}" to {value},')
+        lines.extend([")", ""])
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("\n".join(lines))
+
+
 def generate(output_dir=OUTPUT):
     samples = json.loads((GALLERY / "gallery-samples.json").read_text())
     check_coverage(samples)
     components, cards = [], []
+    component_names = {s["id"] for s in samples if s["group"] != "Recipes"}
     for i, sample in enumerate(samples):
         name = sample['id']
         source = SOURCE / f"{name}.kt"
         if sample['group'] == 'Recipes':
             source = SHARED / "Recipes.kt"
-            recipe = source.read_text().split(f"@Composable\ninternal fun {name}(", 1)[1].split("\n@Composable", 1)[0]
-            sample["code"] = f"@Composable\nfun {name}(" + recipe.strip()
-            signature = sample["code"].splitlines()[1].removesuffix(" {")
-            docs = [sample["summary"], "Advance the sample with the action button. Replace the demo steps with your application state."]
+            sample.update(recipe_example(sample))
+            signature = sample["code"].split(" {", 1)[0].removeprefix("@Composable\n")
+            docs = [sample["summary"], "Use your own state and callbacks. The separate simulation drives this example with sample data."]
         else:
             signature, docs = declaration(source.read_text(), name)
             if name == "StreamingText":
@@ -132,13 +173,20 @@ def generate(output_dir=OUTPUT):
                     source=str(source.relative_to(ROOT)))
         components.append(item)
         esc = html.escape
-        if (output_dir / f"previews/{name}.jpg").exists():
-            preview = f'<img src="previews/{esc(name)}.jpg" alt="{esc(title)} resting-state preview" loading="{"eager" if i < 3 else "lazy"}" width="864" height="600">'
+        height = sample.get("height", 300)
+        # Name the actual entry point used by the recipe.
+        api = name
+        if sample["group"] == "Recipes":
+            calls = re.findall(r"\b(\w+)\(", sample["code"])
+            api = next(call for call in calls if call in component_names)
+        if all((output_dir / f"previews/{name}{suffix}.jpg").exists() for suffix in ("", "-dark")):
+            preview = f'<img src="previews/{esc(name)}.jpg" alt="{esc(title)} resting-state preview" loading="{"eager" if i < 3 else "lazy"}" width="864" height="{height * 2}">'
+            preview = f'<picture><source media="(prefers-color-scheme: dark)" srcset="previews/{esc(name)}-dark.jpg">{preview}</picture>'
         else:
             preview = f'<span class="preview-placeholder">{esc(title)} preview</span>'
         cards.append(f'''<article class="component tone-{esc(sample['tone'])}" data-component="{esc(name)}">
-  <div class="card-visual">{preview}</div>
-  <div class="card-info"><span class="card-meta"><span>{esc(sample['group'])}</span></span><h3>{esc(title)}</h3><p class="component-description">{esc(item["description"])}</p><span class="component-api">{esc(name)}<span aria-hidden="true">()</span></span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="{esc(name)}" aria-label="Play {esc(title)} animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="{esc(name)}" aria-haspopup="dialog" aria-label="API and usage for {esc(title)}">API &amp; usage</button></div></div>
+  <div class="card-visual" style="aspect-ratio:432/{height}">{preview}</div>
+  <div class="card-info"><span class="card-meta"><span>{esc(sample['group'])}</span><span class="live-label">Live</span></span><h3>{esc(title)}</h3><p class="component-description">{esc(item["description"])}</p><span class="component-api">{esc(api)}()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="{esc(name)}" aria-label="Play {esc(title)} animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="{esc(name)}" aria-haspopup="dialog" aria-label="API and usage for {esc(title)}">API &amp; usage</button></div></div>
 </article>''')
     template = (GALLERY / "index.template.html").read_text()
     output = template.replace("<!-- COMPONENT_CARDS -->", "\n".join(cards)).replace("{{COMPONENT_COUNT}}", str(len(components)))
@@ -148,7 +196,7 @@ def generate(output_dir=OUTPUT):
     # Escape HTML-significant characters even though this JSON is an external script.
     payload = json.dumps(components, ensure_ascii=False, indent=2).replace("<", "\\u003c").replace(">", "\\u003e")
     return {output_dir / "index.html": output,
-            output_dir / "preview-sources.json": json.dumps({c['id']: preview_hash(c['id']) for c in components}, indent=2) + '\n',
+            output_dir / "preview-sources.json": json.dumps({c['id']: preview_hash(c) for c in components}, indent=2) + '\n',
             output_dir / "components-data.js": "// Generated by scripts/generate-gallery.py; edit Kotlin KDoc or gallery-samples.json.\nwindow.galleryComponents = " + payload + ";\n"}
 
 
@@ -158,7 +206,11 @@ if __name__ == "__main__":
     parser.add_argument("--check-previews", action="store_true", help="also check the source provenance of captured previews")
     parser.add_argument("--check-coverage", action="store_true", help="check Android/web component coverage without generating files")
     parser.add_argument("--output-dir", type=Path, default=OUTPUT, help="generated resource directory (default: build/generated/gallery)")
+    parser.add_argument("--android-examples", type=Path, help="write the Android recipe source strings")
     args = parser.parse_args()
+    if args.android_examples:
+        android_examples(args.android_examples)
+        raise SystemExit(0)
     if args.check_coverage:
         check_coverage(json.loads((GALLERY / "gallery-samples.json").read_text()))
         print("All public components are covered by Android and web viewers.")
@@ -174,6 +226,8 @@ if __name__ == "__main__":
         manifest = json.loads((args.output_dir / "previews/manifest.json").read_text())
         for sample in json.loads((GALLERY / "gallery-samples.json").read_text()):
             name = sample['id']
-            if manifest['components'].get(name) != preview_hash(name) or not (args.output_dir / f"previews/{name}.jpg").exists():
+            if manifest['components'].get(name) != preview_hash(sample) or not all(
+                (args.output_dir / f"previews/{name}{suffix}.jpg").exists() for suffix in ("", "-dark")
+            ):
                 raise SystemExit(f"Stale or missing component preview: {name}")
     print("Gallery content is current." if args.check else "Generated gallery from Kotlin KDoc and signatures.")

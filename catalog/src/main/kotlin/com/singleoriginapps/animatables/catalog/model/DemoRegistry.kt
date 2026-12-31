@@ -1,12 +1,12 @@
 package com.singleoriginapps.animatables.catalog.model
 
 internal val demos = listOf(
-    Demo("UploadReport", "Upload Report", "Show progress and completion for a file upload.", Collection.Recipes, "UploadReport"),
-    Demo("RefreshInbox", "Refresh Inbox", "Keep cached messages visible through refresh, failure and retry.", Collection.Recipes, "RefreshInbox"),
-    Demo("AccountOverview", "Account Overview", "Update a balance alongside the number of pending transfers.", Collection.Recipes, "AccountOverview"),
-    Demo("VoiceNote", "Voice Note", "Simulate a recording session with an audio meter, timer and pause state.", Collection.Recipes, "VoiceNote"),
-    Demo("StreamSummary", "Stream Summary", "Stream a travel summary with inline emphasis and a loading indicator.", Collection.Recipes, "StreamSummary"),
     Demo("SaveDraft", "Save Draft", "Save a draft, recover from a connection failure and confirm success.", Collection.Recipes, "SaveDraft"),
+    Demo("StreamSummary", "Stream Summary", "Stream a travel summary with inline emphasis and a loading indicator.", Collection.Recipes, "StreamSummary"),
+    Demo("VoiceNote", "Voice Note", "Simulate a recording session with an audio meter, timer and pause state.", Collection.Recipes, "VoiceNote"),
+    Demo("AccountOverview", "Account Overview", "Update a balance alongside the number of pending transfers.", Collection.Recipes, "AccountOverview"),
+    Demo("RefreshInbox", "Refresh Inbox", "Keep cached messages visible through refresh, failure and retry.", Collection.Recipes, "RefreshInbox"),
+    Demo("UploadReport", "Upload Report", "Show progress and completion for a file upload.", Collection.Recipes, "UploadReport"),
     Demo("TaskTimeline", "Task Timeline", "Follow an export through failure and recovery.", Collection.Feedback, "TaskTimeline"),
     Demo("LiveCaptionText", "Live Caption Text", "Highlight the current spoken word.", Collection.Text, "LiveCaptionText"),
     Demo("PlaybackWaveform", "Playback Waveform", "Drag to seek within the sample.", Collection.Audio, "PlaybackWaveform"),
@@ -28,14 +28,14 @@ internal val demos = listOf(
         "AnimatedNumber",
         "Animated Number",
         "Interpolate a metric between updates.",
-        Collection.Text,
+        Collection.Numbers,
         "AnimatedNumber"
     ),
     Demo(
         "AnimatedTimer",
         "Animated Timer",
         "Roll through a minute boundary.",
-        Collection.Text,
+        Collection.Numbers,
         "AnimatedTimer"
     ),
     Demo(
@@ -98,7 +98,7 @@ internal val demos = listOf(
         "refresh",
         "Refresh and recover",
         "Refresh saved places, simulate being offline, then retry without losing your selection.",
-        Collection.Loading,
+        Collection.Layout,
         "RefreshableContent"
     ),
     Demo(
@@ -126,7 +126,7 @@ internal val demos = listOf(
         "number",
         "Number pop-in",
         "Changed digits roll in stable place-value columns.",
-        Collection.Text,
+        Collection.Numbers,
         "NumberPopIn"
     ),
     Demo(
@@ -154,7 +154,7 @@ internal val demos = listOf(
         "spinner",
         "Completion spinner",
         "Material progress becomes a check when the task completes.",
-        Collection.Loading,
+        Collection.Feedback,
         "CompletionSpinner"
     ),
     Demo(
@@ -175,21 +175,21 @@ internal val demos = listOf(
         "thinking",
         "Thinking states",
         "Shimmering activity labels change with the task.",
-        Collection.Activity,
+        Collection.Text,
         "ThinkingStates"
     ),
     Demo(
         "reasoning",
         "Reasoning stream",
         "Recent activity moves through a fading viewport.",
-        Collection.Activity,
+        Collection.Text,
         "ReasoningStream"
     ),
     Demo(
         "streaming",
         "Streaming text",
         "New words resolve while earlier words stay still.",
-        Collection.Activity,
+        Collection.Text,
         "StreamingText"
     ),
     Demo(
@@ -210,14 +210,14 @@ internal val demos = listOf(
         "03",
         "Little things add up",
         "Counts roll as the badge grows and shrinks.",
-        Collection.Feedback,
+        Collection.Numbers,
         "AnimatedCountBadge"
     ),
     Demo(
         "04",
         "Worth the wait",
         "A structural placeholder, then the content.",
-        Collection.Loading,
+        Collection.Layout,
         "LoadingContent"
     ),
     Demo(
@@ -229,13 +229,12 @@ internal val demos = listOf(
     ),
 )
 
-internal fun apiSnippetFor(id: String): String = when (id) {
-    "UploadReport" -> "UploadReport(step)"
-    "RefreshInbox" -> "RefreshInbox(step)"
-    "AccountOverview" -> "AccountOverview(step)"
-    "VoiceNote" -> "VoiceNote(step)"
-    "StreamSummary" -> "StreamSummary(step)"
-    "SaveDraft" -> "SaveDraft(step)"
+internal fun apiSnippetFor(
+    id: String,
+    wavy: Boolean = false,
+    determinate: Boolean = true,
+    customIcon: Boolean = false,
+): String = recipeCode[id] ?: when (id) {
     "TaskTimeline" -> "TaskTimeline(tasks)"
     "LiveCaptionText" -> "LiveCaptionText(caption, spokenRange)"
     "PlaybackWaveform" -> "PlaybackWaveform(peaks, position, { position = it })"
@@ -258,8 +257,21 @@ internal fun apiSnippetFor(id: String): String = when (id) {
     "number" -> "NumberPopIn(value = formattedValue,\n  replayKey = replay)"
     "text-swap" -> "TextStateSwap(text = status)"
     "icon" -> "IconSwap(targetState = expanded) {\n  state -> IconFor(state)\n}"
-    "success" -> "SuccessCheck(complete = saved,\n  replayKey = replay)"
-    "spinner" -> "CompletionSpinner(\n  progress = { progress },\n  complete = complete,\n  style = CompletionSpinnerStyle.Wavy,\n)"
+    "success" -> buildString {
+        appendLine("SuccessCheck(")
+        appendLine("    complete = saved,")
+        appendLine("    replayKey = replay,")
+        if (customIcon) appendLine("    successIcon = { Icon(verifiedIcon, null) },")
+        append(")")
+    }
+    "spinner" -> buildString {
+        appendLine("CompletionSpinner(")
+        if (determinate) appendLine("    progress = { progress },")
+        appendLine("    complete = complete,")
+        appendLine("    style = CompletionSpinnerStyle." + (if (wavy) "Wavy," else "Standard,"))
+        if (customIcon) appendLine("    successIcon = { Icon(verifiedIcon, null) },")
+        append(")")
+    }
     "reveal" -> "TextReveal(lines = lines,\n  replayKey = replay)"
     "shimmer" -> "ShimmerText(text = status,\n  active = running, replayKey = replay)"
     "thinking" -> "ThinkingStates(text = taskStatus,\n  active = running)"

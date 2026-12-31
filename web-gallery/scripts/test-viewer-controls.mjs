@@ -300,6 +300,8 @@ try {
   }
   if (focus === 'transitions' || focus === 'all') {
     const preview = page.locator('#playground');
+    // The repeated-action pass leaves the upload at 50%. Start a fresh session.
+    await page.goto(new URL("?run=transitions", base).href);
     for (const id of ['ErrorMark', 'UploadReport']) {
       await open(id);
       if (await page.isChecked('#motion')) await page.click('.motion-preference .switch-label');
@@ -359,7 +361,27 @@ try {
     await page.click('[data-filter="Recipes"]');
     assert.equal(await page.locator('article[data-component]:visible').count(), 6);
     await open('StreamSummary');
+    assert.equal(await page.innerText('#selected-position'), '02 / 6');
     assert.match(await page.innerText('#code'), /fun StreamSummary/);
+    assert.doesNotMatch(await page.innerText('#code'), /StreamSummarySample/);
+    await page.check('#show-imports');
+    await page.check('#show-simulation');
+    assert.match(await page.innerText('#code'), /import androidx[\s\S]*fun StreamSummarySample/);
+    await page.click('#previous');
+    await page.locator('#runtime.ready').waitFor();
+    assert.equal(await page.innerText('#selected-position'), '01 / 6');
+    assert.equal(await page.innerText('#advance'), 'Simulate retry');
+    const live = page.frameLocator('#playground');
+    await live.getByText('Retry save', {exact:true}).click({force:true});
+    await page.locator('#advance', {hasText:'Finish saving'}).waitFor();
+    await page.click('#advance');
+    await live.getByText('New draft', {exact:true}).waitFor();
+    await close();
+    await open('RefreshInbox');
+    await live.getByText('Retry', {exact:true}).click({force:true});
+    await live.getByText('Refreshing', {exact:true}).waitFor();
+    await page.click('#advance');
+    await live.getByText('3 unread messages', {exact:true}).waitFor();
     await close();
     await page.click('[data-filter="All"]');
     await open('NumberPopIn');

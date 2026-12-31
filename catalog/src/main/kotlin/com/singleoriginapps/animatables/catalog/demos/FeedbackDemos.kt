@@ -164,9 +164,9 @@ internal fun BadgeDemo() {
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Your inbox", style = MaterialTheme.typography.titleLarge)
+            Text("Your inbox", Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleLarge)
             AnimatedCountBadge(count)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -54,6 +54,8 @@ internal fun CatalogHomeScreen(
     onDarkChange: (Boolean) -> Unit,
     motion: Boolean,
     onMotionChange: (Boolean) -> Unit,
+    steps: Map<String, Int> = emptyMap(),
+    changeStep: (String, Int) -> Unit = { _, _ -> },
     onInspect: (String) -> Unit = {}
 ) {
     var filter by rememberSaveable { mutableStateOf(Collection.All) }
@@ -92,14 +94,14 @@ internal fun CatalogHomeScreen(
                                 onMotionChange = onMotionChange,
                             )
                         }
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(16.dp))
                         Text(
                             "THE COMPOSE MOTION LIBRARY",
                             style = MaterialTheme.typography.labelSmall,
                             letterSpacing = 1.6.sp,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(
                             "Motion, made tangible.",
                             style = MaterialTheme.typography.headlineLarge.copy(
@@ -108,7 +110,7 @@ internal fun CatalogHomeScreen(
                             ),
                             modifier = Modifier.semantics { heading() }
                         )
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(
                             "Play, interrupt and replay each transition.",
                             style = MaterialTheme.typography.bodyLarge,
@@ -118,7 +120,7 @@ internal fun CatalogHomeScreen(
                             Spacer(Modifier.height(8.dp))
                             if (!motion) {
                                 Text(
-                                    "Library animations are turned off.",
+                                    "App motion off · Showing final states",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -127,7 +129,7 @@ internal fun CatalogHomeScreen(
                                 SystemMotionLabel()
                             }
                         }
-                        Spacer(Modifier.height(18.dp))
+                        Spacer(Modifier.height(24.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 "The collection",
@@ -135,7 +137,7 @@ internal fun CatalogHomeScreen(
                                 modifier = Modifier.semantics { heading() }
                             )
                             Text(
-                                "${demos.size} motion demos",
+                                if (filter == Collection.All) "${demos.size} examples" else "${filteredDemos.size} of ${demos.size} examples",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -173,6 +175,9 @@ internal fun CatalogHomeScreen(
                     )
                     DemoCard(
                         demo = demo,
+                        motion = motion,
+                        step = steps[demo.id] ?: 0,
+                        onStep = { changeStep(demo.id, it) },
                         onInspect = onInspect,
                         modifier = Modifier.padding(
                             start = cardPadding.start,
@@ -189,7 +194,7 @@ internal fun CatalogHomeScreen(
                     ) {
                         Text("Motion with purpose.", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Theme tokens · Hoisted state · System animation scale\nPrototype 0.1 · singleoriginapps.com",
+                            "Theme tokens · Hoisted state · System animation scale\nsingleoriginapps.com",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

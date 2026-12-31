@@ -22,6 +22,7 @@ kotlin {
             kotlin.srcDir(rootProject.file("catalog/src/shared/kotlin"))
             dependencies { implementation(project(":animatables")) }
             resources.srcDir(project.layout.buildDirectory.dir("generated/gallery"))
+            resources.exclude("verification/**")
         }
     }
 }
@@ -51,7 +52,10 @@ val generateGalleryContent = tasks.register<Exec>("generateGalleryContent") {
     )
 }
 
-tasks.named("wasmJsProcessResources") { dependsOn(generateGalleryContent) }
+tasks.named<Copy>("wasmJsProcessResources") {
+    dependsOn(generateGalleryContent)
+    exclude("verification/**")
+}
 
 val distribution = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
 tasks.register("assembleGallery") {

@@ -239,7 +239,7 @@ SuccessCheck(
 
 `NumberPopIn` starts with the exact value at rest. Subsequent changes roll changed digits in stable place-value columns, and unchanged places remain still. Repeated input retargets the current reels; replay requests a deliberate one-step roll/fade. The supplied string is not converted to floating point or reformatted. Scientific notation is displayed rather than interpreted.
 
-Its optional parameters after `style` are `decimalSeparator: Char = '.'` and `anchor: NumberFlowAnchor = NumberFlowAnchor.Center`. Pass the locale's actual decimal separator; grouping characters alone cannot establish it. `Center` keeps the complete run centered. `Decimal` anchors the fraction boundary (or units-column edge for integers), keeping unchanged place columns at exact horizontal positions as the number gains or loses digits. Give aligned numeric columns an adequate explicit width; values clip rather than automatically shrinking to fit.
+Its optional parameters after `style` are `decimalSeparator: Char = '.'` and `anchor: NumberFlowAnchor = NumberFlowAnchor.Center`. Pass the locale's actual decimal separator; grouping characters alone cannot establish it. `Center` keeps the complete run centered. `Decimal` anchors the fraction boundary (or units-column edge for integers), keeping unchanged place columns at exact horizontal positions as the number gains or loses digits. `Start` anchors the reading-start edge (`0` in LTR, trailing edge in RTL) so prefixes such as currency symbols stay fixed as width changes. Give aligned numeric columns an adequate explicit width; values clip rather than automatically shrinking to fit.
 
 ```kotlin
 NumberPopIn(

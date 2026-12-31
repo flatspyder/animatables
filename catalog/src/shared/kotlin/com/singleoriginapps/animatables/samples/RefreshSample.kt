@@ -1,11 +1,15 @@
 package com.singleoriginapps.animatables.samples
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,7 +20,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.singleoriginapps.animatables.RefreshableContent
 import kotlinx.coroutines.delay
@@ -36,10 +43,11 @@ internal fun RefreshSample(refreshKey: Int = 0) {
             loading = true
         }
     }
+    val failure = "You’re offline. Saved places are still available."
     LaunchedEffect(loading) {
         if (loading) {
             delay(1400)
-            if (offline) error = "You’re offline. Saved places are still available."
+            if (offline) error = failure
             else {
                 error = null; updates++
             }
@@ -47,32 +55,44 @@ internal fun RefreshSample(refreshKey: Int = 0) {
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            "Choose a place, then refresh or try offline. Your selection stays available.",
-            style = MaterialTheme.typography.bodySmall
-        )
-        RefreshableContent(
-            hasContent = true, loading = loading, error = error,
-            onRetry = { offline = false; loading = true },
-            refreshingLabel = "Checking for updates…", placeholder = {}, empty = {}) {
-            var selected by rememberSaveable { mutableStateOf("Kyoto") }
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Saved places", style = MaterialTheme.typography.titleLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Kyoto", "Lisbon", "Copenhagen").forEach { place ->
-                        FilterChip(
-                            selected == place,
-                            onClick = { selected = place },
-                            label = { Text(place) })
+        val type = MaterialTheme.typography
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+            Column {
+                Box(contentAlignment = Alignment.BottomStart) {
+                    Text(failure, Modifier.padding(bottom = 64.dp).alpha(0f).clearAndSetSemantics {},
+                        style = type.bodyMedium)
+                    if (!loading && error == null) {
+                        Text(
+                            if (updates > 0) "Updated just now" else "Showing saved information",
+                            Modifier.padding(bottom = 24.dp),
+                            style = type.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
-                Text("Exploring $selected", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    if (updates > 0) "Updated just now" else "Showing saved information",
-                    style = MaterialTheme.typography.bodySmall
+                Text("Saved places", Modifier.alpha(0f).clearAndSetSemantics {}, style = type.titleMedium)
+            }
+            RefreshableContent(
+                // Keep the notice spring from resizing the measured space.
+                modifier = Modifier.matchParentSize().wrapContentHeight(Alignment.Bottom, unbounded = true),
+                hasContent = true, loading = loading, error = error,
+                onRetry = { offline = false; loading = true },
+                refreshingLabel = "Checking for updates…", placeholder = {}, empty = {},
+            ) {
+                Text("Saved places", style = type.titleMedium)
+            }
+        }
+        var selected by rememberSaveable { mutableStateOf("Kyoto") }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Kyoto", "Lisbon", "Copenhagen").forEach { place ->
+                FilterChip(
+                    selected == place,
+                    onClick = { selected = place },
+                    label = { Text(place) },
+                    elevation = if (selected == place) FilterChipDefaults.filterChipElevation() else null,
                 )
             }
         }
+        Text("Exploring $selected", style = type.bodyLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = {
                 if (loading) loading = false else {

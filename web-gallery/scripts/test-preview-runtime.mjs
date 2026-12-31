@@ -102,4 +102,31 @@ const prepared = h=>h.receive({type:'animatables-prepared',component:h.runtime.c
   prepared(h);
   assert.equal(h.runtime.step, 1);
 }
+{
+  const h = harness();
+  const inbox = {component:'RefreshInbox', motion:true};
+  let saved = 2;
+  Object.assign(h.runtime.callbacks, {
+    active: () => true,
+    restore: () => saved,
+    changed: (_, step) => { saved = step; }
+  });
+  h.runtime.prepare(inbox); ready(h); prepared(h);
+  assert.equal(h.runtime.step, 2);
+  const retry = {type:'animatables-step', component:inbox.component, request:h.runtime.request, step:3};
+  h.receive({...retry, request:0});
+  h.receive({...retry, component:'SaveDraft'});
+  h.receive({...retry, step:-1});
+  assert.equal(saved, 2, 'stale and invalid callbacks cannot advance a recipe');
+  h.receive(retry);
+  assert.equal(saved, 3, 'Retry starts another refresh');
+  h.runtime.action(inbox);
+  assert.equal(saved, 4, 'the next external control finishes this refresh');
+  h.runtime.callbacks.active = () => false;
+  h.receive(retry);
+  assert.equal(saved, 4, 'a hidden preview cannot modify the active recipe');
+  saved = 0;
+  h.runtime.prepare(inbox);
+  assert.equal(h.messages.at(-1).step, 0, 'reopening picks up changes from the other renderer');
+}
 console.log('PASS queued/repeated input, stale responses, persistent renderer, reduced motion, theme/options state and retry');

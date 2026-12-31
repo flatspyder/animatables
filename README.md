@@ -28,7 +28,7 @@ Animatables is a Compose Multiplatform library providing theme-aware motion comp
 - **Changing label** — `TextStateSwap` lets the outgoing text clear before the next label enters. `AnimatedStatusText` uses it with Material body typography. Both expose one polite live region, so use them for meaningful changes such as “Saving” to “Saved”.
 - **Cycling phrases** — `RotatingText` uses the same text transition and wraps a caller-supplied index. It skips live announcements. The host controls when to advance or pause.
 
-For continuous progress, use `animateMetricAsState` to drive several views from the same value. The Upload Report recipe uses one animated fraction for the ring and percentage, reserving `AnimatedStatusText` for the transition to “Uploaded”.
+For continuous progress, use `animateMetricAsState` to drive several views from the same value. The Upload Report recipe uses one animated fraction for the ring and percentage, with a quiet status label that changes to “Uploaded” on completion.
 
 ## In review · source only
 
@@ -59,7 +59,7 @@ Advance `RotatingText` from the host. Supply seconds to `AnimatedTimer` from a c
 
 ## Interactive recipes
 
-Open [Recipes](http://localhost:8080/#recipes) in the local build. Try saving a draft offline, adding a styled sentence to a travel summary, pausing a voice note, updating a bank balance, refreshing an inbox and completing a file upload. Copy the Kotlin function from each example. The [shared recipe source](catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples/Recipes.kt) includes the imports.
+Open [Recipes](http://localhost:8080/#recipes) in the local build. Try saving a draft offline, adding a styled sentence to a travel summary, pausing a voice note, updating a bank balance, refreshing an inbox and completing a file upload. Both the gallery and Android catalog show the same [Compose functions](catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples/Recipes.kt). Select **Imports** to include dependencies in the copied code. Select **Simulation** to include the [sample data and actions](catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples/RecipeScenarios.kt).
 
 The examples use simulated events. Your app supplies real state, timestamps and audio samples. For inline styles use the new `StreamingText(AnnotatedString)` overload. The host handles link interactions.
 
