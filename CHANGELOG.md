@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased · Phase 4 readiness
+
+- Add Dokka v2 (`2.3.1`) HTML API reference generation (`./gradlew :animatables:dokkaGenerate`) and bundle generated documentation into all multiplatform Maven `-javadoc.jar` artifacts.
+- Add `TextHighlight` (plus `findHighlightRanges`), `AnimatedCurrency` (plus `CurrencyFormat`, `CurrencySymbolPlacement`, `CurrencyNegativeStyle`, `formatCurrency`), `AnimatedDelta` (plus `DeltaDirection`), and `AnimatedSparkline` with unit tests, device tests, and catalog/gallery demos.
+- Harden Phase 1–3 APIs for localization, binary compatibility, and motion consistency: add `style`/`color` to `ExpandableText`, `enabled` to `PlaybackWaveform`, `color` to `LoadingDots`, `stepLabel`/`taskContentDescription` to `TaskTimeline` (with immutable non-data-class `TimelineTask`), `fastSpatialSpec` dot motion on `AnimatedPageIndicator`, and `MotionDurationScale`-aware stagger delays on `StaggeredContent`.
+- Redesign `RefreshableContent` loading and recovery notices as tonal Material 3 banners and refresh the `RefreshInbox` / `RefreshSample` demos.
+- Add [COMPATIBILITY.md](COMPATIBILITY.md) and [MIGRATION.md](MIGRATION.md) covering the upgrade from `0.1.0-alpha02`, platform/toolchain requirements, and caller-owned localization.
+- Add Phase 4 performance stress harnesses (`PerformanceStressJvmTest`, `PerformanceStressTest`), `scripts/run-benchmarks.py`, and [BENCHMARKS.md](BENCHMARKS.md) covering long streams, simultaneous transitions, soft-focus blur, and high-frequency audio updates.
+- Sync `skills/animatables-compose` with the current Kotlin `2.5.0` / Compose `1.13.1` / Material 3 `1.5.0` / Compose Multiplatform `1.13.0` toolchain and all new components.
+- Align `:animatables` Android `compileSdk` with `37.2` (`minorApiLevel = 2`) for Compose `1.13.x` AAR metadata compatibility.
+
 ## Unreleased · Phase 3 review
 
 - Share transitions across layout changes, label changes and outcome marks. Give spoken words a padded, rounded highlight.

@@ -6,7 +6,7 @@
 
 Animatables is a Compose Multiplatform library providing theme-aware motion components based on Material 3 Expressive motion tokens.
 
-[Web gallery](https://flatspyder.github.io/animatables/) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[Web gallery](https://flatspyder.github.io/animatables/) · [Compatibility](COMPATIBILITY.md) · [Migration](MIGRATION.md) · [Benchmarks](BENCHMARKS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 | [Action feedback](https://flatspyder.github.io/animatables/#AsyncActionButton) | [Audio waveform](https://flatspyder.github.io/animatables/#AudioWaveform) | [Place-value numbers](https://flatspyder.github.io/animatables/#NumberPopIn) |
 | --- | --- | --- |
@@ -45,6 +45,8 @@ The following additions are unreleased. Build the [local gallery](#samples) from
 | Follow spoken words | [LiveCaptionText](http://localhost:8080/#LiveCaptionText) |
 | Track a multi-stage job | [TaskTimeline](http://localhost:8080/#TaskTimeline) |
 | Show position in a sequence | [AnimatedPageIndicator](http://localhost:8080/#AnimatedPageIndicator), [AnimatedStepIndicator](http://localhost:8080/#AnimatedStepIndicator) |
+| Highlight target text | [TextHighlight](http://localhost:8080/#TextHighlight) |
+| Display currency, deltas & trends | [AnimatedCurrency](http://localhost:8080/#AnimatedCurrency), [AnimatedDelta](http://localhost:8080/#AnimatedDelta), [AnimatedSparkline](http://localhost:8080/#AnimatedSparkline) |
 
 For localized actions, add `widthPolicy = ActionButtonWidth.WidestLabel` to `AsyncActionButton` and omit the fixed width. Use a changing event ID for one-shot feedback. The first composition stays still.
 
@@ -77,10 +79,12 @@ In a detail view, open **Inspect layout and motion** to test larger text, change
 
 | Platform | Target | Details |
 | :--- | :--- | :--- |
-| **Android** | API 24+ | Uses platform animation clock and ICU text handling. API 31+ uses native `RenderEffect` for soft-focus effects; API 24–30 falls back to travel and fade. |
+| **Android** | API 24+ (compile SDK 37.2) | Uses platform animation clock and ICU text handling. API 31+ uses native `RenderEffect` for soft-focus effects; API 24–30 falls back to travel and fade. |
 | **iOS** | `iosArm64`, `iosSimulatorArm64` | Skia blur and platform Unicode segmentation. Observes system reduced motion. |
 | **Desktop (JVM)** | Java 17+ (macOS, Linux, Windows) | Skia blur. Observes `AnimatablesMotion` preference. |
 | **Web** | Kotlin/Wasm (`wasmJs`) | Skia blur. Observes CSS `prefers-reduced-motion`. |
+
+See [COMPATIBILITY.md](COMPATIBILITY.md) for the full toolchain and dependency matrix (Kotlin 2.5.0, Compose 1.13.1, Material 3 1.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3), and [MIGRATION.md](MIGRATION.md) when upgrading from `0.1.0-alpha02`.
 
 ---
 
@@ -130,7 +134,7 @@ MaterialTheme {
 
 ### Action button with state feedback
 
-`AsyncActionButton` is a native Material button that coordinates `Idle`, `Working`, `Success`, and `Error` states. An anchored leading icon slot and vertical label transitions prevent button width shifts:
+`AsyncActionButton` is a native Material button that coordinates `Idle`, `Working`, `Success`, and `Error` states. An anchored leading icon slot and vertical label transitions prevent button width shifts (supply localized labels from your app's string resources; in the unreleased snapshot, pass `widthPolicy = ActionButtonWidth.WidestLabel` to size automatically for the widest localized label):
 
 ```kotlin
 var state by remember { mutableStateOf(AsyncActionState.Idle) }
@@ -255,6 +259,7 @@ AudioWaveform(
       AppContent()
   }
   ```
+* **Localization**: Every user-facing string, action label, error prompt, and semantic description exposed by library components is caller-overridable. Default English labels are intended for prototyping only—supply localized strings (for example via `stringResource(...)`) and explicit locale formatting parameters in consumer apps.
 * **Screen readers**: Accessibility semantics expose final meaningful states (such as full count badge values or complete streamed text) rather than intermediate animation frames.
 * **Input handling**: Controls remain interactive during transitions; gestures and taps are not blocked.
 
@@ -280,7 +285,16 @@ AudioWaveform(
 
 # Run unit and multiplatform tests
 ./gradlew :animatables:jvmTest :unicode-tests:wasmJsNodeTest
+
+# Generate HTML API reference (Dokka v2) to animatables/build/dokka/html/
+./gradlew :animatables:dokkaGenerate
+
+# Run automated JVM / Android stress harnesses (see BENCHMARKS.md)
+python3 scripts/run-benchmarks.py --mode jvm
+python3 scripts/run-benchmarks.py --mode android
 ```
+
+Maven publications bundle the generated Dokka HTML reference into each target's `-javadoc.jar`. See [BENCHMARKS.md](BENCHMARKS.md) for the full stress harness and physical-device R8 release profiling workflow.
 
 
 ---

@@ -1,3 +1,5 @@
+import java.net.URI
+import org.jetbrains.dokka.gradle.tasks.DokkaGenerateTask
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -6,6 +8,7 @@ plugins {
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.dokka)
     `maven-publish`
     signing
 }
@@ -18,7 +21,7 @@ version = providers.environmentVariable("RELEASE_VERSION")
 kotlin {
     android {
         namespace = "com.singleoriginapps.animatables"
-        compileSdk = 37
+        compileSdk { version = release(37) { minorApiLevel = 2 } }
         minSdk = 24
         androidResources { enable = true }
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
@@ -61,6 +64,19 @@ kotlin {
     }
 }
 
+dokka {
+    moduleName.set("Animatables")
+    dokkaSourceSets.configureEach {
+        sourceLink {
+            localDirectory.set(file("src"))
+            remoteUrl.set(URI("https://github.com/flatspyder/animatables/tree/main/animatables/src"))
+            remoteLineSuffix.set("#L")
+        }
+    }
+}
+
+val dokkaHtmlTask = tasks.named<DokkaGenerateTask>("dokkaGeneratePublicationHtml")
+
 publishing {
     repositories {
         maven {
@@ -70,6 +86,8 @@ publishing {
     }
     publications.withType<MavenPublication>().configureEach {
         val javadocTask = tasks.register("${name}JavadocJar", Jar::class) {
+            dependsOn(dokkaHtmlTask)
+            from(dokkaHtmlTask.flatMap { it.outputDirectory })
             archiveClassifier.set("javadoc")
             archiveBaseName.set(artifactId)
             destinationDirectory.set(layout.buildDirectory.dir("libs/javadoc/$name"))

@@ -41,11 +41,11 @@ Inspect a component with 130% text and a right-to-left layout. Copy the preview 
 
 ## Phase 4 · Production readiness
 
-Review public signatures, compatibility and localization. Publish Dokka reference pages, versioned guides, migration notes and an accessibility matrix. Benchmark long streams, simultaneous transitions, blur and audio updates. Revisit cross-platform verification and CI/CD separately after the current review.
+Review public signatures, compatibility, and localization across every component. Generate Dokka v2 HTML API reference pages (`./gradlew :animatables:dokkaGenerate`, also packaged into Maven `-javadoc.jar` artifacts), maintain [COMPATIBILITY.md](COMPATIBILITY.md) and [MIGRATION.md](MIGRATION.md), and keep the `animatables-compose` skill synced with source. Run the automated stress harnesses and physical-device R8 profiling workflow in [BENCHMARKS.md](BENCHMARKS.md) covering long streams, simultaneous transitions, blur, and high-frequency audio updates. Revisit cross-platform verification and CI/CD separately after the current review.
 
 ## Further candidates
 
-- Text and data — matching-character morphs, highlights, typewriter effects, currency formatting, deltas and sparklines.
+- Text and data — matching-character morphs and typewriter effects (`TextHighlight`, `AnimatedCurrency`, `AnimatedDelta`, and `AnimatedSparkline` are now implemented in source).
 - Feedback and layout — cancellation, warning and retry states, image loading, collapsible sections and coordinated transitions.
 - Foundations — motion intensity, lifecycle conventions, designer references, sample scaffolding and a machine-readable API index. Split specialist modules only if dependency or size measurements justify it.
 
