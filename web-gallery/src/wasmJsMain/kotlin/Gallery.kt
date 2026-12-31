@@ -61,6 +61,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
 import com.singleoriginapps.animatables.AnimatablesMotion
 import com.singleoriginapps.animatables.AnimatedCountBadge
+import com.singleoriginapps.animatables.AnimatedCurrency
+import com.singleoriginapps.animatables.AnimatedDelta
+import com.singleoriginapps.animatables.AnimatedSparkline
 import com.singleoriginapps.animatables.AnimatedStatusText
 import com.singleoriginapps.animatables.AsyncActionButton
 import com.singleoriginapps.animatables.AsyncActionState
@@ -69,6 +72,10 @@ import com.singleoriginapps.animatables.AudioLevelIcon
 import com.singleoriginapps.animatables.AudioWaveform
 import com.singleoriginapps.animatables.CompletionSpinner
 import com.singleoriginapps.animatables.CompletionSpinnerStyle
+import com.singleoriginapps.animatables.CurrencyFormat
+import com.singleoriginapps.animatables.CurrencyNegativeStyle
+import com.singleoriginapps.animatables.CurrencySymbolPlacement
+import com.singleoriginapps.animatables.DeltaDirection
 import com.singleoriginapps.animatables.ExpandableCard
 import com.singleoriginapps.animatables.IconSwap
 import com.singleoriginapps.animatables.LoadingContent
@@ -79,6 +86,7 @@ import com.singleoriginapps.animatables.ReasoningStream
 import com.singleoriginapps.animatables.ShimmerText
 import com.singleoriginapps.animatables.StreamingText
 import com.singleoriginapps.animatables.SuccessCheck
+import com.singleoriginapps.animatables.TextHighlight
 import com.singleoriginapps.animatables.TextReveal
 import com.singleoriginapps.animatables.TextStateSwap
 import com.singleoriginapps.animatables.ThinkingStates
@@ -321,6 +329,71 @@ private fun Demo(
             "SaveDraft" -> EverydaySample(component, step, onStep = onStep)
             "TaskTimeline" -> EverydaySample(component, step, onStep = onStep)
             "LiveCaptionText" -> EverydaySample(component, step, onStep = onStep)
+            "TextHighlight" -> {
+                val sentence = "Take the morning express to Kyoto and walk beside the quiet canal."
+                val queries = listOf("morning express", "Kyoto", "quiet canal")
+                TextHighlight(
+                    text = sentence,
+                    highlight = queries[step % queries.size],
+                    modifier = Modifier.fillMaxWidth(),
+                    replayKey = replay,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            }
+            "AnimatedCurrency" -> {
+                val amounts = listOf(124900L, 125050L, -4275L, 1000000L)
+                val eurFormat = CurrencyFormat(
+                    symbol = "€",
+                    symbolPlacement = CurrencySymbolPlacement.Suffix,
+                    symbolSeparator = "\u00A0",
+                    decimalSeparator = ',',
+                    groupingSeparator = '\u202F',
+                    negativeStyle = CurrencyNegativeStyle.SignBeforeSymbol,
+                )
+                Text("EXACT MINOR UNITS", style = MaterialTheme.typography.labelMedium)
+                AnimatedCurrency(
+                    minorUnits = amounts[step % amounts.size],
+                    modifier = Modifier.fillMaxWidth(),
+                    format = if (GalleryState.decimalComma) eurFormat else CurrencyFormat(),
+                    replayKey = replay,
+                    style = MaterialTheme.typography.displaySmall,
+                )
+            }
+            "AnimatedDelta" -> {
+                val states = listOf(
+                    Triple("4.2%", DeltaDirection.Positive, "Up 4.2 percent"),
+                    Triple("1.8%", DeltaDirection.Negative, "Down 1.8 percent"),
+                    Triple("0.0%", DeltaDirection.Neutral, "Unchanged at 0.0 percent"),
+                    Triple("12.6%", DeltaDirection.Positive, "Up 12.6 percent"),
+                )
+                val (text, direction, description) = states[step % states.size]
+                val prefix = when (direction) {
+                    DeltaDirection.Positive -> "+"
+                    DeltaDirection.Negative -> "−"
+                    DeltaDirection.Neutral -> null
+                }
+                AnimatedDelta(
+                    text = text,
+                    direction = direction,
+                    contentDescription = description,
+                    prefix = prefix,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            "AnimatedSparkline" -> {
+                val trends = listOf(
+                    listOf(12f, 15f, 13f, 19f, 22f, 20f, 28f, 31f) to "7-day activity trending upward",
+                    listOf(34f, 30f, 31f, 26f, 22f, 24f, 18f, 16f) to "7-day activity trending downward",
+                    listOf(18f, 21f, 19f, 24f, 20f, 23f, 21f, 22f) to "7-day activity holding steady",
+                )
+                val (samples, description) = trends[step % trends.size]
+                AnimatedSparkline(
+                    values = samples,
+                    contentDescription = description,
+                    modifier = Modifier.fillMaxWidth().height(72.dp),
+                    replayKey = replay,
+                )
+            }
             "PlaybackWaveform" -> EverydaySample(component, step, onStep = onStep)
             "AnimatedStepIndicator" -> EverydaySample(component, step, replay, GalleryState.count, onStep = onStep)
             "AnimatedPageIndicator" -> EverydaySample(component, step, replay, GalleryState.count, onStep = onStep)

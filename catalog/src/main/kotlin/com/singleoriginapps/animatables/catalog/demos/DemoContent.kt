@@ -43,7 +43,11 @@ internal fun DemoContent(
         "03" -> BadgeDemo()
 
         // Text
+        "TextHighlight" -> TextHighlightDemo()
         "number" -> NumberDemo()
+        "AnimatedCurrency" -> AnimatedCurrencyDemo()
+        "AnimatedDelta" -> AnimatedDeltaDemo()
+        "AnimatedSparkline" -> AnimatedSparklineDemo()
         "text-swap" -> TextSwapDemo()
         "reveal" -> RevealDemo()
         "shimmer" -> ShimmerDemo()

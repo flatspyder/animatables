@@ -9,6 +9,34 @@ internal val demos = listOf(
     Demo("UploadReport", "Upload Report", "Show progress and completion for a file upload.", Collection.Recipes, "UploadReport"),
     Demo("TaskTimeline", "Task Timeline", "Follow an export through failure and recovery.", Collection.Feedback, "TaskTimeline"),
     Demo("LiveCaptionText", "Live Caption Text", "Highlight the current spoken word.", Collection.Text, "LiveCaptionText"),
+    Demo(
+        "TextHighlight",
+        "Text Highlight",
+        "Sweep a marker highlight behind target words or ranges.",
+        Collection.Text,
+        "TextHighlight"
+    ),
+    Demo(
+        "AnimatedCurrency",
+        "Animated Currency",
+        "Format and roll exact minor-unit amounts without float drift.",
+        Collection.Numbers,
+        "AnimatedCurrency"
+    ),
+    Demo(
+        "AnimatedDelta",
+        "Animated Delta",
+        "Show positive, negative and neutral change with icon and color.",
+        Collection.Numbers,
+        "AnimatedDelta"
+    ),
+    Demo(
+        "AnimatedSparkline",
+        "Animated Sparkline",
+        "Reveal and morph a compact trend line from caller samples.",
+        Collection.Numbers,
+        "AnimatedSparkline"
+    ),
     Demo("PlaybackWaveform", "Playback Waveform", "Drag to seek within the sample.", Collection.Audio, "PlaybackWaveform"),
     Demo(
         "AnimatedStepIndicator",
@@ -237,6 +265,10 @@ internal fun apiSnippetFor(
 ): String = recipeCode[id] ?: when (id) {
     "TaskTimeline" -> "TaskTimeline(tasks)"
     "LiveCaptionText" -> "LiveCaptionText(caption, spokenRange)"
+    "TextHighlight" -> "TextHighlight(text = sentence, highlight = query)"
+    "AnimatedCurrency" -> "AnimatedCurrency(minorUnits = 125050L, format = CurrencyFormat())"
+    "AnimatedDelta" -> "AnimatedDelta(\n  text = \"4.2%\", direction = DeltaDirection.Positive,\n  prefix = \"+\", contentDescription = \"Up 4.2 percent\",\n)"
+    "AnimatedSparkline" -> "AnimatedSparkline(\n  values = samples,\n  contentDescription = \"7-day trend, up 12 percent\",\n)"
     "PlaybackWaveform" -> "PlaybackWaveform(peaks, position, { position = it })"
     "AnimatedStepIndicator" -> "AnimatedStepIndicator(current = index, count = 5, label = positionLabel)"
     "AnimatedPageIndicator" -> "AnimatedPageIndicator(current = index, count = 5, label = positionLabel)"

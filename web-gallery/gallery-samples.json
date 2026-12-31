@@ -298,6 +298,42 @@
     "summary": "Highlight spoken words as the audio plays without moving the surrounding text."
   },
   {
+    "id": "TextHighlight",
+    "group": "Text",
+    "action": "Next highlight",
+    "code": "TextHighlight(\n    text = sentence,\n    highlight = query,\n    replayKey = replay,\n)",
+    "tone": "yellow",
+    "replay": true,
+    "summary": "Sweep a theme-aware marker highlight behind target words or ranges without shifting layout."
+  },
+  {
+    "id": "AnimatedCurrency",
+    "group": "Numbers",
+    "action": "Change amount",
+    "code": "AnimatedCurrency(\n    minorUnits = 125050L,\n    format = CurrencyFormat(),\n)",
+    "tone": "peach",
+    "replay": true,
+    "summary": "Format exact minor-unit amounts and roll changed digits with place-value continuity."
+  },
+  {
+    "id": "AnimatedDelta",
+    "group": "Numbers",
+    "action": "Next delta",
+    "code": "AnimatedDelta(\n    text = \"4.2%\",\n    direction = DeltaDirection.Positive,\n    prefix = \"+\",\n    contentDescription = \"Up 4.2 percent\",\n)",
+    "tone": "green",
+    "replay": false,
+    "summary": "Indicate upward, downward or neutral change with a directional icon, label and theme color."
+  },
+  {
+    "id": "AnimatedSparkline",
+    "group": "Numbers",
+    "action": "Change trend",
+    "code": "AnimatedSparkline(\n    values = samples,\n    contentDescription = \"7-day activity trending upward\",\n)",
+    "tone": "lilac",
+    "replay": true,
+    "summary": "Reveal and morph a compact sparkline directly from caller-supplied values."
+  },
+  {
     "id": "TaskTimeline",
     "group": "Feedback",
     "action": "Next stage",
