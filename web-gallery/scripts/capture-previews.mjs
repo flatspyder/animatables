@@ -14,18 +14,18 @@ if (!['http:', 'https:'].includes(base.protocol)) throw new Error('Serve the bui
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
 const output = path.join(gallery, 'build/generated/gallery/previews');
-const manifest = { viewport: { width: 640, height: 360 }, motion: false, components: {} };
+const manifest = { viewport: { width: 432, height: 300 }, motion: false, components: {} };
 try {
   const provenance = await fetch(new URL('preview-sources.json', base));
   if (!provenance.ok) throw new Error('Build and serve the current gallery before capturing previews.');
   const builtSources = await provenance.json();
   await mkdir(output, { recursive: true });
-  const page = await browser.newPage({ viewport: manifest.viewport, deviceScaleFactor: 1,
+  const page = await browser.newPage({ viewport: manifest.viewport, deviceScaleFactor: 2,
     colorScheme: 'light', reducedMotion: 'reduce' });
-  for (const { id } of samples) {
+  for (const { id, group } of samples) {
     const hash = createHash('sha256');
     for (const file of [
-      path.join(root, `animatables/src/commonMain/kotlin/com/singleoriginapps/animatables/${id}.kt`),
+      ...(group === "Recipes" ? [] : [path.join(root, `animatables/src/commonMain/kotlin/com/singleoriginapps/animatables/${id}.kt`)]),
       path.join(gallery, 'src/wasmJsMain/kotlin/Gallery.kt'),
       path.join(resources, 'playground.html'),
       ...(await readdir(path.join(root, 'catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples')))

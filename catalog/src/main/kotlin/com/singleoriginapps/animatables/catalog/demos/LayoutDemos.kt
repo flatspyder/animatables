@@ -46,12 +46,12 @@ internal fun ContentDemo() {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    if (detail) "A quieter kind of focus" else "Find your focus",
+                    if (detail) "Out for delivery" else "Delivery details",
                     style = MaterialTheme.typography.titleMedium
                 )
                 if (detail) {
                     Text(
-                        "Make a little space for your next idea.",
+                        "Today, 2–4 pm · Leave at the front desk",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

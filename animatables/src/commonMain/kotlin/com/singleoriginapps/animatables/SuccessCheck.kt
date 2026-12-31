@@ -56,7 +56,7 @@ public fun SuccessCheck(
     successIcon: (@Composable () -> Unit)? = null,
 ) {
     val pending = MaterialTheme.colorScheme.outline
-    SuccessFeedback(
+    OutcomeFeedback(
         complete = complete, modifier = modifier, replayKey = replayKey,
         label = label, pendingLabel = pendingLabel, successIcon = successIcon,
         fill = MaterialTheme.colorScheme.primaryContainer,
@@ -74,9 +74,9 @@ public fun SuccessCheck(
     }
 }
 
-/** Shared entrance and semantics for completion with different pending content. */
+/** Shared entrance, replay and semantics for outcome marks and progress completion. */
 @Composable
-internal fun SuccessFeedback(
+internal fun OutcomeFeedback(
     complete: Boolean,
     modifier: Modifier,
     replayKey: Any = Unit,
@@ -85,6 +85,7 @@ internal fun SuccessFeedback(
     fill: Color,
     content: Color,
     successIcon: (@Composable () -> Unit)?,
+    glyph: OutcomeGlyph = OutcomeGlyph.Check,
     initialCompleteStatic: Boolean = false,
     enabled: Boolean = rememberMotionEnabled(),
     pendingSemantics: SemanticsPropertyReceiver.() -> Unit = {},
@@ -158,13 +159,16 @@ internal fun SuccessFeedback(
                 rotationZ = 80f * (1f - focusProgress)
                 motionBlur(10.dp.toPx() * (1f - focusProgress), SuccessCheckBlurOutsets)
             }.drawWithCache {
-                val mark = CompletionMark(size)
+                val mark = if (glyph == OutcomeGlyph.Check) CompletionMark(size) else null
                 onDrawBehind {
                     val drawn = if (!enabled) {
                         if (complete) 1f else 0f
                     } else pathProgress.value.coerceIn(0f, 1f)
-                    if (successIcon == null) with(mark) { draw(fill, content, drawn) }
-                    else drawCircle(fill)
+                    when {
+                        successIcon != null -> drawCircle(fill)
+                        mark != null -> with(mark) { draw(fill, content, drawn) }
+                        else -> drawErrorMark(fill, content, drawn)
+                    }
                 }
             },
         ) {

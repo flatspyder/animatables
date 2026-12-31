@@ -21,7 +21,12 @@ const cardContext = item => ({component:item.id, dark, tone:item.tone,
   spinnerWavy:false, spinnerDeterminate:true, customSuccessIcon:false,
   motion:!byId("motion").checked});
 const supportsSuccessIcon = id => ["SuccessCheck", "CompletionSpinner"].includes(id);
+const hasCount = id => ["AnimatedPageIndicator", "AnimatedStepIndicator"].includes(id);
 const modalContext = () => ({component:selected.id, dark, tone:"", initialStep:0,
+  decimalAnchor:selected.id === "NumberPopIn" && byId("number-anchor").value === "Decimal",
+  decimalComma:selected.id === "NumberPopIn" && byId("number-format").value === "comma",
+  rtl:byId("rtl").checked, largeText:byId("largeText").checked,
+  count:hasCount(selected.id) ? Number(byId("position-count").value) : 5,
   spinnerWavy:selected.id === "CompletionSpinner" && byId("spinner-style").value === "wavy",
   spinnerDeterminate:selected.id !== "CompletionSpinner" || byId("spinner-mode").value === "determinate",
   customSuccessIcon:supportsSuccessIcon(selected.id) && byId("custom-success-icon").checked,
@@ -43,12 +48,14 @@ const inlinePreview = new window.GalleryPreview(inlineFrame, {
     byId("preview-status").textContent = message;
   },
 });
+let startedAt;
 const modalPreview = new window.GalleryPreview(frame, {
   preparing() {
     byId("loading").hidden = false;
     byId("loading-message").textContent = "Preparing the Compose playground…";
     byId("retry").hidden = true;
     byId("runtime").textContent = "Preparing preview…";
+    startedAt = performance.now();
     byId("runtime").classList.remove("ready");
     byId("advance").disabled = true;
     byId("replay").disabled = true;
@@ -56,6 +63,7 @@ const modalPreview = new window.GalleryPreview(frame, {
   prepared() {
     byId("loading").hidden = true;
     byId("runtime").textContent = "Live Compose preview";
+    byId("render-time").textContent = `Preview prepared in ${Math.round(performance.now() - startedAt)} ms`;
     byId("runtime").classList.add("ready");
     byId("advance").disabled = false;
     byId("replay").disabled = false;
@@ -96,7 +104,34 @@ function configure() {
     inlinePreview.setMotion(!dialog.open && !byId("motion").checked);
   }
 }
-function choose(id, navigate = true) {
+function updateExample() {
+  const options = modalContext();
+  let code = selected.code;
+  if (selected.id === "NumberPopIn") {
+    const separator = options.decimalComma ? "," : ".";
+    const anchor = options.decimalAnchor ? "Decimal" : "Center";
+    code = `NumberPopIn(
+    value = formattedBalance,
+    decimalSeparator = '${separator}',
+    anchor = NumberFlowAnchor.${anchor},
+    modifier = Modifier.fillMaxWidth(),
+    style = MaterialTheme.typography.displaySmall,
+)`;
+  }
+  if (hasCount(selected.id)) code = code.replace("count = 5", `count = ${options.count}`);
+  if (selected.id === "CompletionSpinner") {
+    if (!options.spinnerWavy) code = code.replace("Style.Wavy", "Style.Standard");
+    if (!options.spinnerDeterminate) code = code.replace("    progress = { progress },\n", "");
+  }
+  if (options.customSuccessIcon) {
+    code = code.slice(0, -1) + '    successIcon = { Icon(verifiedIcon, contentDescription = null) },\n)';
+  }
+  byId("code").textContent = code;
+  byId("copy").textContent = "Copy code";
+}
+const settings = ["spinner-style", "spinner-mode", "custom-success-icon", "position-count",
+  "number-anchor", "number-format", "rtl", "largeText"];
+function choose(id, navigate = true, params = new URLSearchParams()) {
   const component = components.find(item => item.id === id);
   if (!component) return;
   selected = component;
@@ -106,9 +141,36 @@ function choose(id, navigate = true) {
   byId("selected-description").textContent = component.description;
   byId("selected-group").textContent = component.group;
   byId("selected-position").textContent = `${String(index + 1).padStart(2, "0")} / ${components.length}`;
-  byId("advance").textContent = `${component.action} ↗`;
-  byId("code").textContent = component.code;
+  byId("advance").textContent = component.action;
+  byId("number-options").hidden = id !== "NumberPopIn";
+  byId("number-anchor").value = "Center";
+  byId("number-format").value = "dot";
+  byId("position-options").hidden = !hasCount(id);
+  byId("position-count").value = "5";
+  byId("spinner-style").value = "standard";
+  byId("spinner-mode").value = "determinate";
+  for (const key of settings) {
+    const field = byId(key);
+    if (field.type === "checkbox") field.checked = params.get(key) === "1";
+    else if ([...field.options].some(option => option.value === params.get(key))) field.value = params.get(key);
+  }
+  byId("share-settings").textContent = "Copy preview link";
+  updateExample();
   byId("signature").textContent = component.signature;
+  const related = components.filter(item => item !== component && (
+    (component.group === "Recipes" && component.code.includes(item.id + "(")) ||
+    (item.group === "Recipes" && item.code.includes(component.id + "("))
+  ));
+  const suggestions = related.length ? related : components.filter(item =>
+    item !== component && item.group === component.group).slice(0, 3);
+  byId("related").replaceChildren(...suggestions.map(item => {
+    const link = document.createElement("a");
+    link.href = "#" + item.id;
+    link.textContent = item.title;
+    return link;
+  }));
+  document.querySelector(".generated-note").textContent =
+    component.group === "Recipes" ? "Shared catalog example" : "From the Kotlin declaration and KDoc";
   byId("guidance").replaceChildren(...component.guidance.map(text => {
     const paragraph = document.createElement("p"); paragraph.textContent = text; return paragraph;
   }));
@@ -139,7 +201,7 @@ function search() {
     button.hidden = !show;
     if (show) count++;
   });
-  byId("result-count").textContent = `${count} ${count === 1 ? "component" : "components"}${filter === "All" && !query ? " to make your own" : " found"}`;
+  byId("result-count").textContent = `${count} ${count === 1 ? "example" : "examples"}${filter === "All" && !query ? "" : " found"}`;
   byId("empty").hidden = count > 0;
 }
 function positionInline(immediate = false) {
@@ -147,13 +209,13 @@ function positionInline(immediate = false) {
   const place = () => {
     if (!inlineCard || inlineCard.hidden) return;
     const rect = inlineCard.querySelector(".card-visual").getBoundingClientRect();
-    const scale = Math.min(rect.width / 640, rect.height / 360);
+    const scale = Math.min(rect.width / 432, rect.height / 300);
     Object.assign(inlineHost.style, {left:`${rect.left + window.scrollX}px`, top:`${rect.top + window.scrollY}px`,
       width:`${rect.width}px`, height:`${rect.height}px`,
       backgroundColor:dark ? getComputedStyle(document.documentElement).getPropertyValue("--stage").trim() :
         getComputedStyle(inlineCard).getPropertyValue("--preview-bg").trim()});
-    Object.assign(inlineFrame.style, {left:`${(rect.width - 640 * scale) / 2}px`,
-      top:`${(rect.height - 360 * scale) / 2}px`, transform:`scale(${scale})`});
+    Object.assign(inlineFrame.style, {left:`${(rect.width - 432 * scale) / 2}px`,
+      top:`${(rect.height - 300 * scale) / 2}px`, transform:`scale(${scale})`});
   };
   if (immediate === true) place();
   else positionFrame = requestAnimationFrame(place);
@@ -245,9 +307,31 @@ byId("advance").addEventListener("click", () => {
   modalPreview.action(modalContext());
 });
 byId("replay").addEventListener("click", () => modalPreview.action(modalContext(), "replay"));
-for (const id of ["spinner-style", "spinner-mode", "custom-success-icon"]) {
+byId("share-settings").addEventListener("click", async () => {
+  const params = new URLSearchParams();
+  for (const key of settings) {
+    const field = byId(key);
+    if (field.closest("[hidden]")) continue;
+    if (field.type === "checkbox") {
+      if (field.checked) params.set(key, "1");
+    } else params.set(key, field.value);
+  }
+  const url = new URL(location.href);
+  url.hash = selected.id + (params.size ? "?" + params : "");
+  history.replaceState(null, "", url);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    byId("share-settings").textContent = "Link copied";
+  } catch {
+    byId("share-settings").textContent = "Copy from address bar";
+  }
+});
+for (const id of settings) {
   byId(id).addEventListener("change", () => {
-    if (dialog.open && supportsSuccessIcon(selected.id)) modalPreview.prepare(modalContext());
+    byId("share-settings").textContent = "Copy preview link";
+    history.replaceState(null, "", "#" + selected.id);
+    updateExample();
+    if (dialog.open) modalPreview.prepare(modalContext());
   });
 }
 byId("theme").addEventListener("click", () => {
@@ -262,7 +346,7 @@ prefersReduced.addEventListener("change", () => { syncMotionControl(); configure
 byId("copy").addEventListener("click", async () => {
   const copied = selected.id;
   try {
-    await navigator.clipboard.writeText(selected.code);
+    await navigator.clipboard.writeText(byId("code").textContent);
     if (selected.id !== copied) return;
     byId("copy").textContent = "Copied ✓";
     byId("copy-status").textContent = `${selected.id} example copied.`;
@@ -287,15 +371,20 @@ dialog.addEventListener("click", event => { if (event.target === dialog) {
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
 } });
 dialog.addEventListener("close", () => {
-  if (components.some(item => `#${item.id}` === location.hash)) history.replaceState(null, "", "#gallery");
+  if (components.some(item => `#${item.id}` === location.hash.split("?")[0])) history.replaceState(null, "", "#gallery");
   configure();
   if (opener?.isConnected) opener.focus({ preventScroll: true });
 });
 byId("previous").addEventListener("click", () => choose(components[(components.indexOf(selected) + components.length - 1) % components.length].id));
 byId("next").addEventListener("click", () => choose(components[(components.indexOf(selected) + 1) % components.length].id));
 function route() {
-  const id = location.hash.slice(1);
-  if (components.some(item => item.id === id)) choose(id, false);
+  const [id, query] = location.hash.slice(1).split("?");
+  if (id === "recipes") {
+    if (dialog.open) dialog.close();
+    byId("search").value = "";
+    document.querySelector('[data-filter="Recipes"]').click();
+    byId("gallery").scrollIntoView();
+  } else if (components.some(item => item.id === id)) choose(id, false, new URLSearchParams(query));
   else if (dialog.open) dialog.close();
 }
 window.addEventListener("hashchange", route);

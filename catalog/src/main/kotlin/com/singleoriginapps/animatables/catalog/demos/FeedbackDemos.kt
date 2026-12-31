@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +31,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.singleoriginapps.animatables.ActionButtonWidth
 import com.singleoriginapps.animatables.AnimatablesMotion
 import com.singleoriginapps.animatables.AnimatedCountBadge
 import com.singleoriginapps.animatables.AnimatedStatusText
@@ -44,8 +44,8 @@ import com.singleoriginapps.animatables.catalog.components.CustomSuccessIcon
 import com.singleoriginapps.animatables.catalog.components.DemoActions
 import com.singleoriginapps.animatables.catalog.components.DemoColumn
 import com.singleoriginapps.animatables.samples.MaterialSymbols
-import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun AsyncActionDemo() {
@@ -69,7 +69,7 @@ internal fun AsyncActionDemo() {
                     if (state == AsyncActionState.Working) AsyncActionState.Idle else AsyncActionState.Working
             },
             label = "Save changes",
-            modifier = Modifier.width(240.dp),
+            widthPolicy = ActionButtonWidth.WidestLabel,
             workingLabel = "Saving · cancel",
             successLabel = "Changes saved",
             errorLabel = "Retry save"
@@ -146,9 +146,9 @@ internal fun StatusDemo() {
     ) {
         AnimatedStatusText(
             listOf(
-                "Ready when you are",
-                "Finding your rhythm",
-                "Everything in its place"
+                "Ready to edit",
+                "Saving changes…",
+                "Changes saved"
             )[state]
         )
         FilledTonalButton(onClick = { state = (state + 1) % 3 }) { Text("Change status") }

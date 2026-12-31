@@ -58,7 +58,7 @@ public fun CompletionSpinner(
                 ?: .25f
         }
     }
-    SuccessFeedback(
+    OutcomeFeedback(
         complete = completed, modifier = modifier, label = completeLabel, pendingLabel = label,
         fill = completeColor, content = completeContentColor, successIcon = successIcon,
         initialCompleteStatic = true, enabled = enabled,

@@ -50,6 +50,18 @@ public fun StreamingText(
     animate: Boolean = true,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
 ) {
+    StreamingText(AnnotatedString(text), modifier, streamKey, animate, style)
+}
+
+/** Preserves inline span and paragraph styles. Interactive link handling belongs to the host. */
+@Composable
+public fun StreamingText(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    streamKey: Any = Unit,
+    animate: Boolean = true,
+    style: TextStyle = MaterialTheme.typography.bodyLarge,
+) {
     val enabled = rememberMotionEnabled() && animate
     // Match Material Text: an explicit style is authoritative, rather than inheriting
     // unspecified letter spacing/font attributes from the surrounding LocalTextStyle.
@@ -57,7 +69,7 @@ public fun StreamingText(
     val measurer = rememberTextMeasurer()
     val layoutDirection = LocalLayoutDirection.current
     val sequence = remember(streamKey) { WordSequence() }
-    val run = remember(text, streamKey) { sequence.accept(text, enabled) }
+    val run = remember(text, streamKey) { sequence.accept(text.text, enabled) }
     val paragraph = remember { StreamingParagraph() }
     LaunchedEffect(sequence, run.generation, enabled) {
         if (!enabled) {
@@ -78,10 +90,10 @@ public fun StreamingText(
     Layout(
         content = {},
         modifier = modifier
-            .clearAndSetSemantics { this.text = AnnotatedString(text) }
+            .clearAndSetSemantics { this.text = text }
             .drawWithContent {
                 val current = paragraph.layout
-                if (current != null && current.layoutInput.text.text == text) {
+                if (current != null && current.layoutInput.text == text) {
                     paragraph.words.forEach { word ->
                         val opacity =
                             if (enabled) word.motion.opacity.value.coerceIn(0f, 1f) else 1f

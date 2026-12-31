@@ -1,8 +1,9 @@
 # Animatables web gallery
 
 An HTML component gallery backed by the real `:animatables` Compose Multiplatform library. Play
-cards directly to change state or replay finite effects. API examples, signatures and usage notes
-are generated from Kotlin declarations and KDoc.
+cards directly to change state or replay finite effects. Short descriptions and example calls live in
+`gallery-samples.json`. The generator reads signatures and usage notes from Kotlin declarations
+and KDoc, and extracts the recipe bodies from the shared samples.
 
 ## Build and serve
 
@@ -73,7 +74,7 @@ To reuse an existing browser-tool installation, set `PLAYWRIGHT_MODULE` to its `
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to the Chromium executable instead of installing another copy.
 
 The renderer's standalone capture route is `playground.html?component=NumberPopIn&motion=false`.
-Capture at 640 × 360 CSS pixels and device scale 1, after
+Capture at 432 × 300 CSS pixels and device scale 2, after
 `html[data-rendered-component="NumberPopIn"]` appears. Source fingerprints prevent capturing an
 outdated build; shared helper/dependency changes also require regeneration.
 
@@ -88,6 +89,22 @@ Search and category filters combine. `/` focuses search. Component hashes such a
 open details; Escape dismisses the dialog and restores focus. Static descriptions, examples and
 setup links remain available if the live renderer cannot start.
 
+## Try the new controls
+
+Open `#NumberPopIn` and switch the decimal separator and anchor, then change the balance.
+Open `#AnimatedStepIndicator` or `#AnimatedPageIndicator` and choose a count from two to eight.
+The preview and Kotlin snippet follow these choices. The spinner and success icon options also
+update the copied code. Reopening a component restores the default controls. Example state,
+callbacks and custom icons belong to the host.
+
+## Recipes and inspection
+
+The `#recipes` route filters the gallery to six shared Compose examples. Recipe entries in `gallery-samples.json` refer to functions in `Recipes.kt`. The generator extracts each function for the code panel. Keep one top-level `@Composable` function per recipe, with a unique name and `step: Int` argument.
+
+Open **Inspect layout and motion** in a detail panel. The link includes component-specific selectors, layout direction and text size. The current action, operating system preferences and recording remain local. A link only works for people who can access the same host.
+
+The preparation measurement starts when the viewer requests a configuration and ends after the renderer reports drawn frames. A cold request includes startup. The two-second recorder uses the preview canvas and the browser's MediaRecorder. It never requests camera or microphone access. Closing or changing the example releases its recording.
+
 ## Checks
 
 ```sh
@@ -96,6 +113,8 @@ setup links remain available if the live renderer cannot start.
 python3 web-gallery/scripts/test-gallery-coverage.py
 node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/
 node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/ action-audio
+node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/ everyday
+node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/ showcase
 ```
 
 These check source behavior and loading contracts. Assess motion performance on representative

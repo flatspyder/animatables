@@ -6,9 +6,72 @@
 
 Animatables is a Compose Multiplatform library providing theme-aware motion components based on Material 3 Expressive motion tokens.
 
-An interactive preview of all components is available in the **[Web Gallery](https://flatspyder.github.io/animatables/)**.
+[Web gallery](https://flatspyder.github.io/animatables/) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
+| [Action feedback](https://flatspyder.github.io/animatables/#AsyncActionButton) | [Audio waveform](https://flatspyder.github.io/animatables/#AudioWaveform) | [Place-value numbers](https://flatspyder.github.io/animatables/#NumberPopIn) |
+| --- | --- | --- |
+| ![Save action](artwork/AsyncActionButton.png) | ![Audio energy bars](artwork/AudioWaveform.png) | ![Formatted balance](artwork/NumberPopIn.png) |
+
+## Choose a component
+
+| Task | Start with | When to choose another component |
+| --- | --- | --- |
+| Replace a status | `AnimatedStatusText` | Use `TextStateSwap` to customize typography or replay the same label. |
+| Show incoming words | `StreamingText` | Use `TextReveal` when the whole paragraph is already available. |
+| Update an amount | `NumberPopIn` | Use `AnimatedCountBadge` for a compact count. |
+| Load a screen | `LoadingContent` | Use `RefreshableContent` to keep existing content during refresh and retry. |
+| Confirm a task | `CompletionSpinner` | Use `AsyncActionButton` when the action and feedback belong in one control. |
+
+### Choosing a transition
+
+- **Changing layout** — `MotionContent` takes a state and a composable slot. Use it to replace a summary with details, for example. The fade, slide and size transition also drive `AsyncActionButton`.
+- **Changing label** — `TextStateSwap` lets the outgoing text clear before the next label enters. `AnimatedStatusText` uses it with Material body typography. Both expose one polite live region, so use them for meaningful changes such as “Saving” to “Saved”.
+- **Cycling phrases** — `RotatingText` uses the same text transition and wraps a caller-supplied index. It skips live announcements. The host controls when to advance or pause.
+
+For continuous progress, use `animateMetricAsState` to drive several views from the same value. The Upload Report recipe uses one animated fraction for the ring and percentage, reserving `AnimatedStatusText` for the transition to “Uploaded”.
+
+## In review · source only
+
+The following additions are unreleased. Build the [local gallery](#samples) from this checkout to try them. The links below assume port 8080. The dependency examples under Download refer to the published release.
+
+| Task | Local examples |
+| --- | --- |
+| Show pending work | [Skeleton](http://localhost:8080/#Skeleton), [SkeletonGroup](http://localhost:8080/#SkeletonGroup), [LoadingDots](http://localhost:8080/#LoadingDots) |
+| Indicate failure | [ErrorMark](http://localhost:8080/#ErrorMark) |
+| Change or disclose text | [RotatingText](http://localhost:8080/#RotatingText), [ExpandableText](http://localhost:8080/#ExpandableText) |
+| Reveal a short list | [StaggeredContent](http://localhost:8080/#StaggeredContent) |
+| Interpolate a metric or display host time | [AnimatedNumber](http://localhost:8080/#AnimatedNumber), [AnimatedTimer](http://localhost:8080/#AnimatedTimer) |
+| Seek through audio | [PlaybackWaveform](http://localhost:8080/#PlaybackWaveform) |
+| Follow spoken words | [LiveCaptionText](http://localhost:8080/#LiveCaptionText) |
+| Track a multi-stage job | [TaskTimeline](http://localhost:8080/#TaskTimeline) |
+| Show position in a sequence | [AnimatedPageIndicator](http://localhost:8080/#AnimatedPageIndicator), [AnimatedStepIndicator](http://localhost:8080/#AnimatedStepIndicator) |
+
+For localized actions, add `widthPolicy = ActionButtonWidth.WidestLabel` to `AsyncActionButton` and omit the fixed width. Use a changing event ID for one-shot feedback. The first composition stays still.
+
+```kotlin
+Text(message, modifier = Modifier.shake(validationAttempt))
+Text(total, modifier = Modifier.pulse(updateId))
+```
+
+Advance `RotatingText` from the host. Supply seconds to `AnimatedTimer` from a clock you control. Pass a zero-based index and a localized position label to either indicator. For exact formatted values, prefer `NumberPopIn` over floating-point interpolation.
 
 ---
+
+## Interactive recipes
+
+Open [Recipes](http://localhost:8080/#recipes) in the local build. Try saving a draft offline, adding a styled sentence to a travel summary, pausing a voice note, updating a bank balance, refreshing an inbox and completing a file upload. Copy the Kotlin function from each example. The [shared recipe source](catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples/Recipes.kt) includes the imports.
+
+The examples use simulated events. Your app supplies real state, timestamps and audio samples. For inline styles use the new `StreamingText(AnnotatedString)` overload. The host handles link interactions.
+
+```kotlin
+val summary = buildAnnotatedString {
+    append("Next stop ")
+    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(destination) }
+}
+StreamingText(text = summary, streamKey = tripId)
+```
+
+In a detail view, open **Inspect layout and motion** to test larger text, change the layout direction, or copy the current configuration. Where the browser supports canvas recording, capture an action and replay it at quarter, half or full speed. The clip stays in memory in that tab.
 
 ## Supported Platforms
 
@@ -159,26 +222,26 @@ AudioWaveform(
 
 | Component | Description |
 | :--- | :--- |
-| **`AsyncActionButton`** | Native Material button coordinating `Idle`, `Working`, `Success`, and `Error` states with an anchored icon slot. |
-| **`CompletionSpinner`** | Circular Material progress indicator (standard or wavy) that transitions into a completion mark. |
-| **`SuccessCheck`** | Standalone completion checkmark with animated stroke reveal and soft-focus accent. |
-| **`IconSwap`** | Scale and crossfade transition for replacing icons inside an existing control. |
-| **`AnimatedStatusText`** | Two-phase text transition for status string changes. |
-| **`StreamingText`** | Word-level opacity fades for streamed text on a single measured paragraph layout. |
-| **`ReasoningStream`** | Scrollable viewport for activity log entries with scroll-coordinated edge masking. |
-| **`ThinkingStates`** | Activity label with a bounded luminance sweep during background processing. |
-| **`ShimmerText`** | Text with an animated luminance sweep (continuous or finite two-sweep mode). |
-| **`TextReveal`** | Staggered entrance for multi-line text blocks. |
-| **`TextStateSwap`** | Two-phase text transition with vertical travel and soft focus. |
-| **`NumberPopIn`** | Place-value digit reels for numeric text with decimal or center anchoring. |
-| **`AnimatedCountBadge`** | Directional rolling digit badge with capsule width adjustment and full screen reader value. |
-| **`AudioWaveform`** | Anchored 24-bar audio energy display with fast attack and default release specs. |
-| **`AudioActivityRing`** | Level-reactive halo around a circular recording button that preserves host semantics. |
-| **`AudioLevelIcon`** | Compact 5-bar live audio indicator. |
-| **`RefreshableContent`** | Pull-to-refresh container that retains existing content, scroll state, and focus during reloads. |
-| **`LoadingContent`** | Placeholder container with minimum visible hold and appearance delay to prevent layout flicker. |
-| **`ExpandableCard`** | Disclosure card with animated height expansion and accessible header controls. |
-| **`MotionContent`** | In-place content replacement with vertical slide, fade, and size adjustment. |
+| [`AsyncActionButton`](https://flatspyder.github.io/animatables/#AsyncActionButton) | Native Material button coordinating `Idle`, `Working`, `Success`, and `Error` states with an anchored icon slot. |
+| [`CompletionSpinner`](https://flatspyder.github.io/animatables/#CompletionSpinner) | Circular Material progress indicator (standard or wavy) that transitions into a completion mark. |
+| [`SuccessCheck`](https://flatspyder.github.io/animatables/#SuccessCheck) | Standalone completion checkmark with animated stroke reveal and soft-focus accent. |
+| [`IconSwap`](https://flatspyder.github.io/animatables/#IconSwap) | Scale and crossfade transition for replacing icons inside an existing control. |
+| [`AnimatedStatusText`](https://flatspyder.github.io/animatables/#AnimatedStatusText) | Two-phase text transition for status string changes. |
+| [`StreamingText`](https://flatspyder.github.io/animatables/#StreamingText) | Word-level opacity fades for streamed text on a single measured paragraph layout. |
+| [`ReasoningStream`](https://flatspyder.github.io/animatables/#ReasoningStream) | Scrollable viewport for activity log entries with scroll-coordinated edge masking. |
+| [`ThinkingStates`](https://flatspyder.github.io/animatables/#ThinkingStates) | Activity label with a bounded luminance sweep during background processing. |
+| [`ShimmerText`](https://flatspyder.github.io/animatables/#ShimmerText) | Text with an animated luminance sweep (continuous or finite two-sweep mode). |
+| [`TextReveal`](https://flatspyder.github.io/animatables/#TextReveal) | Staggered entrance for multi-line text blocks. |
+| [`TextStateSwap`](https://flatspyder.github.io/animatables/#TextStateSwap) | Two-phase text transition with vertical travel and soft focus. |
+| [`NumberPopIn`](https://flatspyder.github.io/animatables/#NumberPopIn) | Place-value digit reels for numeric text with decimal or center anchoring. |
+| [`AnimatedCountBadge`](https://flatspyder.github.io/animatables/#AnimatedCountBadge) | Directional rolling digit badge with capsule width adjustment and full screen reader value. |
+| [`AudioWaveform`](https://flatspyder.github.io/animatables/#AudioWaveform) | Anchored 24-bar audio energy display with fast attack and default release specs. |
+| [`AudioActivityRing`](https://flatspyder.github.io/animatables/#AudioActivityRing) | Level-reactive halo around a circular recording button that preserves host semantics. |
+| [`AudioLevelIcon`](https://flatspyder.github.io/animatables/#AudioLevelIcon) | Compact 5-bar live audio indicator. |
+| [`RefreshableContent`](https://flatspyder.github.io/animatables/#RefreshableContent) | Pull-to-refresh container that retains existing content, scroll state, and focus during reloads. |
+| [`LoadingContent`](https://flatspyder.github.io/animatables/#LoadingContent) | Placeholder container with minimum visible hold and appearance delay to prevent layout flicker. |
+| [`ExpandableCard`](https://flatspyder.github.io/animatables/#ExpandableCard) | Disclosure card with animated height expansion and accessible header controls. |
+| [`MotionContent`](https://flatspyder.github.io/animatables/#MotionContent) | In-place content replacement with vertical slide, fade, and size adjustment. |
 | **`AnimatablesMotion`** | CompositionLocal provider to inspect or toggle motion app-wide. |
 
 ---

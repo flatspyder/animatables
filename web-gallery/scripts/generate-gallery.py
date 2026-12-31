@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the HTML collection and browser data from public Kotlin declarations.
 
-Only demo configuration belongs in gallery-samples.json. KDoc and signatures come
+Demo configuration and short card summaries belongs in gallery-samples.json. KDoc and signatures come
 from commonMain. This intentionally small extractor fails on missing declarations;
 it is not a general-purpose Kotlin parser or a replacement for Dokka.
 """
@@ -25,13 +25,16 @@ def check_coverage(samples):
     """Keep both viewers exhaustive as the public component surface grows.
 
     AnimatablesMotion is a scope, exercised by each viewer's global motion control,
-    rather than an individual visual sample. Every other public composable needs a
+    and animateMetricAsState drives the number and upload demos. Each visual composable needs a
     registered sample and reachable dispatch in both viewers.
     """
     public = set()
     for source in SOURCE.glob("*.kt"):
         public.update(re.findall(r"@Composable\s+public fun\s+(?:<[^>]+>\s*)?(\w+)\(", source.read_text()))
-    expected = public - {"AnimatablesMotion"}
+    recipes = {s["id"] for s in samples if s.get("group") == "Recipes"}
+    if recipes & public:
+        raise ValueError("Library components cannot be registered as recipes")
+    expected = (public - {"AnimatablesMotion", "animateMetricAsState"}) | recipes
     registered = {sample['id'] for sample in samples}
     if len(registered) != len(samples):
         raise ValueError("Duplicate gallery component")
@@ -68,7 +71,7 @@ def check_coverage(samples):
 
 
 def preview_hash(name):
-    files = [SOURCE / f"{name}.kt", GALLERY / "src/wasmJsMain/kotlin/Gallery.kt", RESOURCES / "playground.html",
+    files = [*sorted(SOURCE.glob(f"{name}.kt")), GALLERY / "src/wasmJsMain/kotlin/Gallery.kt", RESOURCES / "playground.html",
              *sorted(SHARED.glob("*.kt"))]
     return hashlib.sha256(b''.join(file.read_bytes() for file in files)).hexdigest()
 
@@ -113,22 +116,33 @@ def generate(output_dir=OUTPUT):
     for i, sample in enumerate(samples):
         name = sample['id']
         source = SOURCE / f"{name}.kt"
-        signature, docs = declaration(source.read_text(), name)
+        if sample['group'] == 'Recipes':
+            source = SHARED / "Recipes.kt"
+            recipe = source.read_text().split(f"@Composable\ninternal fun {name}(", 1)[1].split("\n@Composable", 1)[0]
+            sample["code"] = f"@Composable\nfun {name}(" + recipe.strip()
+            signature = sample["code"].splitlines()[1].removesuffix(" {")
+            docs = [sample["summary"], "Advance the sample with the action button. Replace the demo steps with your application state."]
+        else:
+            signature, docs = declaration(source.read_text(), name)
+            if name == "StreamingText":
+                docs.append("Pass an AnnotatedString to preserve inline styling. See Stream Summary for an example.")
         title = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)
-        item = dict(sample, title=title, description=docs[0], guidance=docs[1:], signature=signature,
-                    source=f"animatables/src/commonMain/kotlin/com/singleoriginapps/animatables/{name}.kt")
+        item = dict(sample, title=title, description=sample.get("summary", docs[0]),
+                    guidance=docs if sample.get("summary", docs[0]) != docs[0] else docs[1:], signature=signature,
+                    source=str(source.relative_to(ROOT)))
         components.append(item)
         esc = html.escape
         if (output_dir / f"previews/{name}.jpg").exists():
-            preview = f'<img src="previews/{esc(name)}.jpg" alt="{esc(title)} resting-state preview" loading="{"eager" if i < 3 else "lazy"}" width="640" height="360">'
+            preview = f'<img src="previews/{esc(name)}.jpg" alt="{esc(title)} resting-state preview" loading="{"eager" if i < 3 else "lazy"}" width="864" height="600">'
         else:
             preview = f'<span class="preview-placeholder">{esc(title)} preview</span>'
         cards.append(f'''<article class="component tone-{esc(sample['tone'])}" data-component="{esc(name)}">
-  <div class="card-visual">{preview}<span class="preview-label" aria-hidden="true">COMPOSE PREVIEW</span></div>
-  <div class="card-info"><span class="card-meta"><span>{esc(sample['group'])}</span><span class="component-index">{i+1:02d}</span></span><h3>{esc(title)}</h3><p class="component-description">{esc(docs[0])}</p><span class="component-api">{esc(name)}<span aria-hidden="true">()</span></span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="{esc(name)}" aria-label="Play {esc(title)} animation"><span aria-hidden="true" class="material-symbols-rounded">play_arrow</span> Play</button><button class="card-details" data-details="{esc(name)}" aria-haspopup="dialog" aria-label="API and usage for {esc(title)}">API &amp; usage <span aria-hidden="true" class="material-symbols-rounded">north_east</span></button></div></div>
+  <div class="card-visual">{preview}</div>
+  <div class="card-info"><span class="card-meta"><span>{esc(sample['group'])}</span></span><h3>{esc(title)}</h3><p class="component-description">{esc(item["description"])}</p><span class="component-api">{esc(name)}<span aria-hidden="true">()</span></span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="{esc(name)}" aria-label="Play {esc(title)} animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="{esc(name)}" aria-haspopup="dialog" aria-label="API and usage for {esc(title)}">API &amp; usage</button></div></div>
 </article>''')
     template = (GALLERY / "index.template.html").read_text()
     output = template.replace("<!-- COMPONENT_CARDS -->", "\n".join(cards)).replace("{{COMPONENT_COUNT}}", str(len(components)))
+    output = output.replace("{{LIBRARY_COUNT}}", str(sum(c["group"] != "Recipes" for c in components)))
     for group in {c['group'] for c in components}:
         output = output.replace("{{COUNT_" + group + "}}", str(sum(c['group'] == group for c in components)))
     # Escape HTML-significant characters even though this JSON is an external script.

@@ -92,4 +92,14 @@ const prepared = h=>h.receive({type:'animatables-prepared',component:h.runtime.c
   prepared(h);
   assert.equal(h.runtime.step,1,'changing the success icon preserves completion state');
 }
+{
+  const context = {component:'AnimatedStepIndicator', count:5, motion:true};
+  const h = harness();
+  h.runtime.action(context); ready(h); prepared(h);
+  h.runtime.prepare({...context, count:3});
+  assert.equal(h.runtime.prepared, false);
+  assert.equal(h.messages.at(-1).count, 3);
+  prepared(h);
+  assert.equal(h.runtime.step, 1);
+}
 console.log('PASS queued/repeated input, stale responses, persistent renderer, reduced motion, theme/options state and retry');

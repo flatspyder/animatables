@@ -27,6 +27,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -60,6 +65,7 @@ import com.singleoriginapps.animatables.ExpandableCard
 import com.singleoriginapps.animatables.IconSwap
 import com.singleoriginapps.animatables.LoadingContent
 import com.singleoriginapps.animatables.MotionContent
+import com.singleoriginapps.animatables.NumberFlowAnchor
 import com.singleoriginapps.animatables.NumberPopIn
 import com.singleoriginapps.animatables.ReasoningStream
 import com.singleoriginapps.animatables.ShimmerText
@@ -68,6 +74,7 @@ import com.singleoriginapps.animatables.SuccessCheck
 import com.singleoriginapps.animatables.TextReveal
 import com.singleoriginapps.animatables.TextStateSwap
 import com.singleoriginapps.animatables.ThinkingStates
+import com.singleoriginapps.animatables.samples.EverydaySample
 import com.singleoriginapps.animatables.samples.MaterialSymbols
 import com.singleoriginapps.animatables.samples.RefreshSample
 import com.singleoriginapps.animatables.samples.SpeechSamples
@@ -75,6 +82,11 @@ import com.singleoriginapps.animatables.samples.SpeechWaveformSamples
 import kotlinx.coroutines.delay
 
 private object GalleryState {
+    var rtl by mutableStateOf(false)
+    var largeText by mutableStateOf(false)
+    var decimalAnchor by mutableStateOf(false)
+    var decimalComma by mutableStateOf(false)
+    var count by mutableIntStateOf(5)
     var component by mutableStateOf("NumberPopIn")
     var dark by mutableStateOf(false)
     var motion by mutableStateOf(true)
@@ -88,7 +100,7 @@ private object GalleryState {
     var customSuccessIcon by mutableStateOf(false)
 }
 
-private fun connect(update: (String, Boolean, Boolean, Int, Int, Boolean, Int, String, Boolean, Boolean, Boolean) -> Unit): Unit =
+private fun connect(update: (String, Boolean, Boolean, Int, Int, Boolean, Int, String, Boolean, Boolean, Boolean, Int, Boolean, Boolean, Boolean, Boolean) -> Unit): Unit =
     js(
         """{
     window.addEventListener('message', event => {
@@ -97,7 +109,8 @@ private fun connect(update: (String, Boolean, Boolean, Int, Int, Boolean, Int, S
         if (data?.type !== 'animatables-config') return;
         update(String(data.component), Boolean(data.dark), Boolean(data.motion), Number(data.replay), Number(data.step),
             Boolean(data.prepare), Number(data.request) || 0, String(data.tone || ''),
-            Boolean(data.spinnerWavy), data.spinnerDeterminate !== false, Boolean(data.customSuccessIcon));
+            Boolean(data.spinnerWavy), data.spinnerDeterminate !== false, Boolean(data.customSuccessIcon), Number(data.count) || 5,
+            Boolean(data.decimalAnchor), Boolean(data.decimalComma), Boolean(data.rtl), Boolean(data.largeText));
     });
     window.parent.postMessage({type: 'animatables-ready'}, window.location.origin);
 }"""
@@ -112,7 +125,12 @@ private fun reportRendered(component: String, request: Int, prepared: Boolean): 
 )
 
 fun main() {
-    connect { component, dark, motion, replay, step, prepare, request, tone, spinnerWavy, spinnerDeterminate, customSuccessIcon ->
+    connect { component, dark, motion, replay, step, prepare, request, tone, spinnerWavy, spinnerDeterminate, customSuccessIcon, count, decimalAnchor, decimalComma, rtl, largeText ->
+        GalleryState.rtl = rtl
+        GalleryState.largeText = largeText
+        GalleryState.decimalAnchor = decimalAnchor
+        GalleryState.decimalComma = decimalComma
+        GalleryState.count = count.coerceIn(2, 8)
         GalleryState.component = component
         GalleryState.dark = dark
         GalleryState.motion = motion
@@ -183,17 +201,22 @@ fun main() {
                             val radius = if (variant == 0) 2.dp.toPx() else 10.dp.toPx()
                             renderEffect = BlurEffect(radius, radius, TileMode.Decal)
                         } else Modifier
-                        Box(warmLayer) {
-                            key(component, if (warming) variant else -1) {
-                                Demo(
-                                    component,
-                                    if (warming) variant else GalleryState.step,
-                                    GalleryState.replay,
-                                    preparing = warming,
-                                    spinnerWavy = GalleryState.spinnerWavy,
-                                    spinnerDeterminate = GalleryState.spinnerDeterminate,
-                                    customSuccessIcon = GalleryState.customSuccessIcon,
-                                )
+                        CompositionLocalProvider(
+                            LocalLayoutDirection provides if (GalleryState.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                            LocalDensity provides Density(LocalDensity.current.density, if (GalleryState.largeText) 1.3f else 1f)
+                        ) {
+                            Box(warmLayer) {
+                                key(component, if (warming) variant else -1) {
+                                    Demo(
+                                        component,
+                                        if (warming) variant else GalleryState.step,
+                                        GalleryState.replay,
+                                        preparing = warming,
+                                        spinnerWavy = GalleryState.spinnerWavy,
+                                        spinnerDeterminate = GalleryState.spinnerDeterminate,
+                                        customSuccessIcon = GalleryState.customSuccessIcon,
+                                    )
+                                }
                             }
                         }
                     }
@@ -214,16 +237,36 @@ private fun Demo(
     customSuccessIcon: Boolean = false,
 ) {
     val alternate = step % 2 != 0
-    val labels = listOf("Ready when you are", "A little more expressive", "Made to feel considered")
+    val labels = listOf("Order received", "Out for delivery", "Delivered")
     val label = labels[step % labels.size]
     val body =
-        "Small details make an interface feel considered. Keep settled words still, preserve the reader’s place, and let new ideas arrive gently."
+        "The train leaves Kyoto at nine tomorrow. You can pick up your tickets at the station. Bring the card you used to book and your confirmation number."
     Column(
         Modifier.widthIn(max = 460.dp).fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         when (component) {
+            "UploadReport" -> EverydaySample(component, step)
+            "RefreshInbox" -> EverydaySample(component, step)
+            "AccountOverview" -> EverydaySample(component, step)
+            "VoiceNote" -> EverydaySample(component, step)
+            "StreamSummary" -> EverydaySample(component, step)
+            "SaveDraft" -> EverydaySample(component, step)
+            "TaskTimeline" -> EverydaySample(component, step)
+            "LiveCaptionText" -> EverydaySample(component, step)
+            "PlaybackWaveform" -> EverydaySample(component, step)
+            "AnimatedStepIndicator" -> EverydaySample(component, step, replay, GalleryState.count)
+            "AnimatedPageIndicator" -> EverydaySample(component, step, replay, GalleryState.count)
+            "AnimatedNumber" -> EverydaySample(component, step, replay, GalleryState.count)
+            "AnimatedTimer" -> EverydaySample(component, step, replay, GalleryState.count)
+            "StaggeredContent" -> EverydaySample(component, step, replay, GalleryState.count)
+            "ExpandableText" -> EverydaySample(component, step, replay, GalleryState.count)
+            "RotatingText" -> EverydaySample(component, step, replay, GalleryState.count)
+            "SkeletonGroup" -> EverydaySample(component, step, replay, GalleryState.count)
+            "Skeleton" -> EverydaySample(component, step, replay, GalleryState.count)
+            "LoadingDots" -> EverydaySample(component, step, replay, GalleryState.count)
+            "ErrorMark" -> EverydaySample(component, step, replay, GalleryState.count)
             "AsyncActionButton" -> {
                 var localStep by remember { mutableIntStateOf(step) }
                 LaunchedEffect(step) { localStep = step }
@@ -232,7 +275,7 @@ private fun Demo(
                     state,
                     onClick = { localStep++ },
                     label = "Save changes",
-                    modifier = Modifier.width(240.dp),
+                    widthPolicy = com.singleoriginapps.animatables.ActionButtonWidth.WidestLabel,
                     workingLabel = "Saving",
                     successLabel = "Changes saved",
                     errorLabel = "Retry save"
@@ -250,8 +293,13 @@ private fun Demo(
             "AudioActivityRing" -> AudioSampleDemo("ring", step, preparing)
             "NumberPopIn" -> {
                 Text("TOTAL BALANCE", style = MaterialTheme.typography.labelMedium)
+                val values = if (GalleryState.decimalComma) {
+                    listOf("$1.249,00", "$1.250,50", "$999,99", "$10.000,00")
+                } else listOf("$1,249.00", "$1,250.50", "$999.99", "$10,000.00")
                 NumberPopIn(
-                    listOf("$1,249.00", "$1,250.50", "$999.99", "$10,000.00")[step % 4],
+                    values[step % values.size],
+                    decimalSeparator = if (GalleryState.decimalComma) ',' else '.',
+                    anchor = if (GalleryState.decimalAnchor) NumberFlowAnchor.Decimal else NumberFlowAnchor.Center,
                     replayKey = replay,
                     modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.displaySmall
@@ -283,7 +331,7 @@ private fun Demo(
                     successIcon = if (customSuccessIcon) ({ CustomSuccessIcon() }) else null
                 )
                 Text(
-                    if (alternate) "Ready for your next idea" else "All changes saved",
+                    if (alternate) "Unsaved changes" else "All changes saved",
                     style = MaterialTheme.typography.titleLarge
                 )
             }
@@ -297,9 +345,9 @@ private fun Demo(
 
             "TextReveal" -> TextReveal(
                 listOf(
-                    "A thoughtful entrance.",
-                    "A readable resting state.",
-                    "Motion with a purpose."
+                    "Day one in Kyoto",
+                    "Walk along the river.",
+                    "Visit Nishiki Market."
                 ),
                 replayKey = replay, style = MaterialTheme.typography.headlineSmall
             )
@@ -308,7 +356,7 @@ private fun Demo(
                 var continuous by remember { mutableStateOf(true) }
                 var active by remember { mutableStateOf(true) }
                 ShimmerText(
-                    "A moment of clarity", replayKey = replay, active = active,
+                    "Finding trains…", replayKey = replay, active = active,
                     continuous = continuous, style = MaterialTheme.typography.headlineMedium
                 )
                 androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
@@ -322,9 +370,9 @@ private fun Demo(
 
             "ThinkingStates" -> ThinkingStates(
                 listOf(
-                    "Gathering your ideas",
-                    "Finding the connections",
-                    "Ready to share"
+                    "Checking routes",
+                    "Comparing fares",
+                    "Found six trains"
                 )[step % 3], replayKey = replay
             )
 
@@ -365,10 +413,17 @@ private fun Demo(
             }
 
             "MotionContent" -> MotionContent(targetState = alternate) {
-                Text(
-                    if (it) "Your next chapter starts here" else "Make room for a new idea",
-                    style = MaterialTheme.typography.headlineSmall
-                )
+                if (it) {
+                    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
+                        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Out for delivery", style = MaterialTheme.typography.titleLarge)
+                            Text("Today, 2–4 pm")
+                            Text("Leave at the front desk")
+                        }
+                    }
+                } else {
+                    Text("Arriving today", style = MaterialTheme.typography.titleLarge)
+                }
             }
 
             "AnimatedStatusText" -> AnimatedStatusText(if (alternate) "Changes saved" else "Ready to edit")

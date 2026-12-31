@@ -1,6 +1,7 @@
 package com.singleoriginapps.animatables.catalog.demos
 
 import androidx.compose.runtime.Composable
+import com.singleoriginapps.animatables.samples.EverydayCard
 
 @Composable
 internal fun DemoContent(
@@ -11,6 +12,26 @@ internal fun DemoContent(
     customSuccessIcon: Boolean = false,
 ) {
     when (id) {
+        "UploadReport" -> EverydayCard(id, "Advance upload")
+        "RefreshInbox" -> EverydayCard(id, "Next sync state")
+        "AccountOverview" -> EverydayCard(id, "Update account")
+        "VoiceNote" -> EverydayCard(id, "Advance recording")
+        "StreamSummary" -> EverydayCard(id, "Append text")
+        "SaveDraft" -> EverydayCard(id, "Next state")
+        "TaskTimeline" -> EverydayCard(id, "Next stage")
+        "LiveCaptionText" -> EverydayCard(id, "Next word")
+        "PlaybackWaveform" -> EverydayCard(id, "Seek forward")
+        "AnimatedStepIndicator" -> EverydayCard(id, "Next step")
+        "AnimatedPageIndicator" -> EverydayCard(id, "Next page")
+        "AnimatedNumber" -> EverydayCard(id, "Change value")
+        "AnimatedTimer" -> EverydayCard(id, "Advance second")
+        "StaggeredContent" -> EverydayCard(id, "Replay entrance")
+        "ExpandableText" -> EverydayCard(id, "Toggle paragraph")
+        "RotatingText" -> EverydayCard(id, "Next phrase")
+        "SkeletonGroup" -> EverydayCard(id, "Toggle pulse")
+        "Skeleton" -> EverydayCard(id, "Toggle pulse")
+        "LoadingDots" -> EverydayCard(id, "Toggle activity")
+        "ErrorMark" -> EverydayCard(id, "Replay error")
         // Feedback
         "async-action" -> AsyncActionDemo()
         "icon" -> IconDemo()

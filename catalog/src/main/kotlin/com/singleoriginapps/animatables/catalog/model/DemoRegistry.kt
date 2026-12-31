@@ -1,6 +1,92 @@
 package com.singleoriginapps.animatables.catalog.model
 
 internal val demos = listOf(
+    Demo("UploadReport", "Upload Report", "Show progress and completion for a file upload.", Collection.Recipes, "UploadReport"),
+    Demo("RefreshInbox", "Refresh Inbox", "Keep cached messages visible through refresh, failure and retry.", Collection.Recipes, "RefreshInbox"),
+    Demo("AccountOverview", "Account Overview", "Update a balance alongside the number of pending transfers.", Collection.Recipes, "AccountOverview"),
+    Demo("VoiceNote", "Voice Note", "Simulate a recording session with an audio meter, timer and pause state.", Collection.Recipes, "VoiceNote"),
+    Demo("StreamSummary", "Stream Summary", "Stream a travel summary with inline emphasis and a loading indicator.", Collection.Recipes, "StreamSummary"),
+    Demo("SaveDraft", "Save Draft", "Save a draft, recover from a connection failure and confirm success.", Collection.Recipes, "SaveDraft"),
+    Demo("TaskTimeline", "Task Timeline", "Follow an export through failure and recovery.", Collection.Feedback, "TaskTimeline"),
+    Demo("LiveCaptionText", "Live Caption Text", "Highlight the current spoken word.", Collection.Text, "LiveCaptionText"),
+    Demo("PlaybackWaveform", "Playback Waveform", "Drag to seek within the sample.", Collection.Audio, "PlaybackWaveform"),
+    Demo(
+        "AnimatedStepIndicator",
+        "Animated Step Indicator",
+        "Track a position in a short sequence.",
+        Collection.Layout,
+        "AnimatedStepIndicator"
+    ),
+    Demo(
+        "AnimatedPageIndicator",
+        "Animated Page Indicator",
+        "Track a position in a short sequence.",
+        Collection.Layout,
+        "AnimatedPageIndicator"
+    ),
+    Demo(
+        "AnimatedNumber",
+        "Animated Number",
+        "Interpolate a metric between updates.",
+        Collection.Text,
+        "AnimatedNumber"
+    ),
+    Demo(
+        "AnimatedTimer",
+        "Animated Timer",
+        "Roll through a minute boundary.",
+        Collection.Text,
+        "AnimatedTimer"
+    ),
+    Demo(
+        "StaggeredContent",
+        "Staggered Content",
+        "Reveal a short itinerary in order.",
+        Collection.Layout,
+        "StaggeredContent"
+    ),
+    Demo(
+        "ExpandableText",
+        "Expandable Text",
+        "Reveal the rest of a short note.",
+        Collection.Text,
+        "ExpandableText"
+    ),
+    Demo(
+        "RotatingText",
+        "Rotating Text",
+        "Cycle through three short prompts.",
+        Collection.Text,
+        "RotatingText"
+    ),
+    Demo(
+        "SkeletonGroup",
+        "Skeleton Group",
+        "A profile placeholder with a shared rhythm.",
+        Collection.Layout,
+        "SkeletonGroup"
+    ),
+    Demo(
+        "Skeleton",
+        "Skeleton",
+        "Reserve space for a short title.",
+        Collection.Layout,
+        "Skeleton"
+    ),
+    Demo(
+        "LoadingDots",
+        "Loading Dots",
+        "Three dots signal pending work.",
+        Collection.Feedback,
+        "LoadingDots"
+    ),
+    Demo(
+        "ErrorMark",
+        "Error Mark",
+        "Draw the failure mark again.",
+        Collection.Feedback,
+        "ErrorMark"
+    ),
     Demo(
         "async-action",
         "Action feedback",
@@ -144,7 +230,27 @@ internal val demos = listOf(
 )
 
 internal fun apiSnippetFor(id: String): String = when (id) {
-    "async-action" -> "AsyncActionButton(\n  state = saveState, onClick = ::save,\n  modifier = Modifier.width(240.dp),\n  label = \"Save\", workingLabel = \"Saving\",\n  successLabel = \"Saved\", errorLabel = \"Retry\",\n)"
+    "UploadReport" -> "UploadReport(step)"
+    "RefreshInbox" -> "RefreshInbox(step)"
+    "AccountOverview" -> "AccountOverview(step)"
+    "VoiceNote" -> "VoiceNote(step)"
+    "StreamSummary" -> "StreamSummary(step)"
+    "SaveDraft" -> "SaveDraft(step)"
+    "TaskTimeline" -> "TaskTimeline(tasks)"
+    "LiveCaptionText" -> "LiveCaptionText(caption, spokenRange)"
+    "PlaybackWaveform" -> "PlaybackWaveform(peaks, position, { position = it })"
+    "AnimatedStepIndicator" -> "AnimatedStepIndicator(current = index, count = 5, label = positionLabel)"
+    "AnimatedPageIndicator" -> "AnimatedPageIndicator(current = index, count = 5, label = positionLabel)"
+    "AnimatedNumber" -> "AnimatedNumber(value = score)"
+    "AnimatedTimer" -> "AnimatedTimer(seconds = elapsedSeconds)"
+    "StaggeredContent" -> "StaggeredContent(count = 3) { index ->\n    Text(stops[index])\n}"
+    "ExpandableText" -> "ExpandableText(note, expanded, { expanded = it })"
+    "RotatingText" -> "RotatingText(listOf(\"Explore\", \"Create\", \"Share\"), index)"
+    "SkeletonGroup" -> "SkeletonGroup {\n    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {\n        Skeleton(Modifier.width(180.dp))\n        Skeleton(Modifier.width(112.dp))\n    }\n}"
+    "Skeleton" -> "Skeleton(Modifier.width(180.dp))"
+    "LoadingDots" -> "LoadingDots(active = loading)"
+    "ErrorMark" -> "ErrorMark(replayKey = attempt)"
+    "async-action" -> "AsyncActionButton(\n  state = saveState, onClick = ::save,\n  widthPolicy = ActionButtonWidth.WidestLabel,\n  label = \"Save\", workingLabel = \"Saving\",\n  successLabel = \"Saved\", errorLabel = \"Retry\",\n)"
     "refresh" -> "RefreshableContent(\n  hasContent = items.isNotEmpty(), loading = loading,\n  error = error, onRetry = ::refresh,\n  placeholder = { Skeleton() }, empty = { EmptyState() },\n) { Collection(items) }"
     "waveform" -> "AudioWaveform(levels = sampledLevels, active = recording,\n  label = \"Recording\")"
     "audio-icon" -> "AudioLevelIcon(level = audioLevel, active = recording,\n  label = \"Recording\")"
