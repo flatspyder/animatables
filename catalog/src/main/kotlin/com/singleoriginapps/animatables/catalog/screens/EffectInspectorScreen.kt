@@ -6,11 +6,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,6 +46,7 @@ import com.singleoriginapps.animatables.catalog.CatalogTheme
 import com.singleoriginapps.animatables.catalog.components.CatalogTopBarToggles
 import com.singleoriginapps.animatables.catalog.components.DemoStage
 import com.singleoriginapps.animatables.catalog.components.ExampleCode
+import com.singleoriginapps.animatables.catalog.components.StatusBarScrollScrim
 import com.singleoriginapps.animatables.catalog.components.SystemMotionLabel
 import com.singleoriginapps.animatables.catalog.components.readingExamples
 import com.singleoriginapps.animatables.catalog.model.Collection
@@ -61,12 +71,27 @@ internal fun EffectInspectorScreen(
     var spinnerDeterminate by rememberSaveable(demo.id) { mutableStateOf(true) }
     var customSuccessIcon by rememberSaveable(demo.id) { mutableStateOf(false) }
 
+    val scrollState = rememberScrollState()
+    val statusBarPadding = WindowInsets.statusBars.asPaddingValues()
+    val navigationBarPadding = WindowInsets.navigationBars.asPaddingValues()
+    val horizontalSafePadding = WindowInsets.safeDrawing
+        .only(WindowInsetsSides.Horizontal)
+        .asPaddingValues()
+    val layoutDirection = LocalLayoutDirection.current
+
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = 720.dp).fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+                Modifier
+                    .widthIn(max = 720.dp)
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .padding(
+                        start = horizontalSafePadding.calculateStartPadding(layoutDirection) + 16.dp,
+                        top = statusBarPadding.calculateTopPadding() + 16.dp,
+                        end = horizontalSafePadding.calculateEndPadding(layoutDirection) + 16.dp,
+                        bottom = navigationBarPadding.calculateBottomPadding() + 16.dp,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(
@@ -138,6 +163,10 @@ internal fun EffectInspectorScreen(
                 }
                 ExampleCode(demo.id, spinnerWavy, spinnerDeterminate, customSuccessIcon)
             }
+            StatusBarScrollScrim(
+                scrollState = scrollState,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
         }
     }
 }
