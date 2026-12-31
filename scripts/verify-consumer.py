@@ -21,6 +21,10 @@ def main():
                 shutil.copy2(source, consumer / name)
         shutil.copytree(root / "gradle", consumer / "gradle")
         shutil.copytree(root / "catalog" / "src" / "main", consumer / "catalog" / "src" / "main")
+        shutil.copytree(root / "catalog" / "src" / "shared", consumer / "catalog" / "src" / "shared")
+        (consumer / "web-gallery" / "scripts").mkdir(parents=True)
+        shutil.copy2(root / "web-gallery" / "gallery-samples.json", consumer / "web-gallery" / "gallery-samples.json")
+        shutil.copy2(root / "web-gallery" / "scripts" / "generate-gallery.py", consumer / "web-gallery" / "scripts" / "generate-gallery.py")
         module = (root / "catalog" / "build.gradle.kts").read_text()
         module = module.replace('implementation(project(":animatables"))',
                                 'implementation("com.singleoriginapps:animatables:0.1.0-SNAPSHOT")')
@@ -40,7 +44,8 @@ include(":catalog")
 ''' % repo_uri)
         # This app has no project dependency or access to library sources. Its compilation
         # verifies all sample API calls and the artifact's transitive dependency metadata.
-        subprocess.run([str(consumer / "gradlew"), ":catalog:compileDebugKotlin", "--console=plain"],
+        subprocess.run([str(consumer / "gradlew"), ":catalog:compileDebugKotlin",
+                        "-x", ":catalog:checkCatalogCoverage", "--console=plain"],
                        cwd=consumer, check=True)
     print("Independent Maven consumer compiled successfully.")
 

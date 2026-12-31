@@ -9,27 +9,44 @@ try {
   const frame = page.frameLocator('#playground');
   const text = label => frame.getByText(label, {exact:true});
   const advance = page.locator('#advance');
-  const position = async node => {
+  const bounds = async node => {
     // A web semantics node follows the current Compose layout on the next draw.
     await node.waitFor();
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
-    const {x, y} = await node.boundingBox();
-    return {x, y};
+    const box = await node.boundingBox();
+    return {...box, bottom: box.y + box.height, right: box.x + box.width};
   };
   for (const width of [320, 390, 660, 768, 860, 861, 1024, 1440]) {
     await page.setViewportSize({width, height:960});
     await page.goto(new URL('?width=' + width + '#RefreshInbox?largeText=1', base).href, {waitUntil:'domcontentloaded'});
     await page.locator('#runtime.ready').waitFor({timeout:45000});
-    const title = await position(text('Inbox'));
-    const action = await position(advance);
+    const title = await bounds(text('Inbox'));
+    const initialSubtitle = await bounds(text('Showing saved messages'));
+    const initialSubject = await bounds(text('Travel receipt · Lisbon'));
+    assert.ok(initialSubtitle.y >= title.bottom - 1, width + 'px overlapped header subtitle');
+    assert.ok(initialSubject.y > initialSubtitle.bottom, width + 'px did not place messages below header');
     for (const label of ['Refreshing', 'Couldn’t sync inbox', 'Refreshing', 'Updated just now']) {
       await advance.click();
-      const notice = await position(text(label));
-      const heading = await position(text('Inbox'));
-      assert.ok(Math.abs(heading.x - title.x) <= 1 && Math.abs(heading.y - title.y) <= 1,
-        width + 'px moved the inbox during ' + label);
-      assert.ok(Math.abs(notice.x - title.x) <= 1, width + 'px misaligned ' + label);
-      assert.ok(Math.abs((await position(advance)).y - action.y) <= 1, width + 'px moved the action');
+      const notice = await bounds(text(label));
+      const heading = await bounds(text('Inbox'));
+      const subject = await bounds(text('Travel receipt · Lisbon'));
+      assert.ok(Math.abs(heading.x - title.x) <= 1, width + 'px shifted inbox heading horizontally during ' + label);
+      assert.ok(Math.abs(subject.x - initialSubject.x) <= 1, width + 'px shifted messages horizontally during ' + label);
+      assert.ok(notice.y >= heading.bottom - 1, width + 'px placed ' + label + ' above header');
+      assert.ok(notice.bottom <= subject.y + 1, width + 'px did not keep ' + label + ' above messages');
+      assert.ok(notice.x >= heading.x - 1, width + 'px overflowed ' + label + ' before header reading edge');
+      if (label === 'Couldn’t sync inbox') {
+        const retry = await bounds(text('Retry'));
+        assert.ok(retry.y >= heading.bottom - 1 && retry.bottom <= subject.y + 1,
+          width + 'px placed Retry outside inline recovery notice');
+      }
+      if (label === 'Updated just now') {
+        assert.ok(Math.abs(notice.x - title.x) <= 1, width + 'px misaligned synced subtitle');
+        await bounds(text('3 unread'));
+        const arrived = await bounds(text('Boarding pass · Gate B12'));
+        assert.ok(arrived.y >= notice.bottom - 1 && arrived.bottom <= subject.y + 1,
+          width + 'px did not place new synced message above existing messages');
+      }
     }
     assert.ok(await page.locator('dialog').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
       width + 'px overflowed the dialog');
