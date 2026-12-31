@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT_DIR = ROOT / "animatables" / "build" / "reports" / "benchmarks"
@@ -132,7 +133,53 @@ def run_jvm(output_dir: Path, scenario: str) -> Path:
     return report_path
 
 
-def pull_android_reports(adb_path: str, serial: str | None, output_dir: Path) -> Path | None:
+def collect_agp_android_reports(output_dir: Path, since_epoch: float) -> Path | None:
+    agp_roots = (
+        ROOT
+        / "animatables"
+        / "build"
+        / "outputs"
+        / "connected_android_test_additional_output"
+        / "androidDeviceTest"
+        / "connected",
+        ROOT
+        / "animatables"
+        / "build"
+        / "outputs"
+        / "connected_android_test_additional_output"
+        / "debugAndroidTest"
+        / "connected",
+    )
+    candidates: list[Path] = []
+    for base in agp_roots:
+        if base.is_dir():
+            candidates.extend(base.glob("*/animatables-benchmarks/android-stress-report.json"))
+    if not candidates:
+        return None
+
+    fresh = [p for p in candidates if p.stat().st_mtime >= since_epoch - 2.0]
+    chosen = max(fresh or candidates, key=lambda p: p.stat().st_mtime)
+    local_json = output_dir / "android-stress-report.json"
+    local_md = output_dir / "android-stress-report.md"
+    if chosen.resolve() != local_json.resolve():
+        shutil.copy2(chosen, local_json)
+    src_md = chosen.with_name("android-stress-report.md")
+    if src_md.is_file() and src_md.resolve() != local_md.resolve():
+        shutil.copy2(src_md, local_md)
+    print(f"[android] Collected AGP additional test output from {chosen.parent} into {output_dir}")
+    return local_json
+
+
+def pull_android_reports(
+    adb_path: str,
+    serial: str | None,
+    output_dir: Path,
+    since_epoch: float,
+) -> Path | None:
+    agp_report = collect_agp_android_reports(output_dir, since_epoch)
+    if agp_report is not None:
+        return agp_report
+
     adb_cmd = [adb_path] + (["-s", serial] if serial else [])
     logcat = subprocess.run(
         adb_cmd + ["logcat", "-d", "-s", "AnimatablesBench:I"],
@@ -219,8 +266,9 @@ def run_android(output_dir: Path, scenario: str, serial: str | None, required: b
         "--console=plain",
     ]
     print(f"[android] Running: {' '.join(cmd)}")
+    started_at = time.time()
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)
-    report_path = pull_android_reports(adb_path, target_serial, output_dir)
+    report_path = pull_android_reports(adb_path, target_serial, output_dir, started_at)
     if report_path:
         print_summary(report_path)
     return report_path

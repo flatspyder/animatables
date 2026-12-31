@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
@@ -188,10 +189,11 @@ class NumberFlowTest {
                 "Full localized value must survive animation unchanged: $formatted", 0,
                 pixelDifference(settled, compose.onNodeWithTag("stage").captureToImage())
             )
-            val bounds = compose.onNodeWithTag("number").getUnclippedBoundsInRoot()
+            val nodeWidthPx = compose.onNodeWithTag("number").fetchSemanticsNode().size.width
+            val stageWidthPx = compose.onNodeWithTag("stage").fetchSemanticsNode().size.width
             assertTrue(
-                "Long values must obey available width",
-                (bounds.right - bounds.left) <= 300.dp
+                "Long values must obey available width ($nodeWidthPx px <= $stageWidthPx px)",
+                nodeWidthPx <= stageWidthPx,
             )
         }
     }
@@ -260,7 +262,13 @@ class NumberFlowTest {
         val value = mutableStateOf("$990.00")
         var prefixWidth = 0
         compose.setContent {
-            prefixWidth = with(LocalDensity.current) { 24.dp.roundToPx() }
+            val measurer = rememberTextMeasurer()
+            prefixWidth = measurer.measure(
+                "$",
+                FlowStyle.copy(fontFeatureSettings = "tnum"),
+                maxLines = 1,
+                softWrap = false,
+            ).size.width
             MaterialTheme {
                 Box(
                     Modifier.size(300.dp, 96.dp).background(Color.White).testTag("stage"),
@@ -302,7 +310,9 @@ class NumberFlowTest {
     @Test
     fun constrainedViewportClipsInsteadOfPaintingOutsideItsBounds() {
         compose.mainClock.autoAdvance = false
+        var expectedWidthPx = 0
         compose.setContent {
+            expectedWidthPx = with(LocalDensity.current) { 100.dp.roundToPx() }
             FlowStage {
                 AnimatablesMotion(false) {
                     NumberPopIn(
@@ -314,8 +324,10 @@ class NumberFlowTest {
             }
         }
         val bitmap = compose.onNodeWithTag("stage").captureToImage()
-        val bounds = compose.onNodeWithTag("number").getUnclippedBoundsInRoot()
-        assertEquals(100.dp, bounds.right - bounds.left)
+        assertEquals(
+            expectedWidthPx,
+            compose.onNodeWithTag("number").fetchSemanticsNode().size.width,
+        )
         // The viewport is centred, with at least80dp of blank stage on either side.
         val map = bitmap.toPixelMap()
         for (y in 0 until bitmap.height) {

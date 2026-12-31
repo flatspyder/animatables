@@ -35,6 +35,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -419,21 +420,21 @@ class Phase1To3ComponentsTest {
                 }
             }
         }
-        compose.onNodeWithText("00:58").assertExists()
+        compose.onNodeWithContentDescription("00:58").assertExists()
 
         compose.runOnIdle { seconds.longValue = 59L }
         compose.mainClock.advanceTimeBy(48)
         compose.runOnIdle { seconds.longValue = 60L }
         compose.mainClock.advanceTimeBy(800)
-        compose.onNodeWithText("01:00").assertExists()
+        compose.onNodeWithContentDescription("01:00").assertExists()
 
         compose.runOnIdle { seconds.longValue = 3600L }
         compose.mainClock.advanceTimeBy(800)
-        compose.onNodeWithText("1:00:00").assertExists()
+        compose.onNodeWithContentDescription("1:00:00").assertExists()
 
         compose.runOnIdle { motion.value = false; seconds.longValue = 0L }
         compose.mainClock.advanceTimeBy(16)
-        compose.onNodeWithText("00:00").assertExists()
+        compose.onNodeWithContentDescription("00:00").assertExists()
     }
 
     @Test
@@ -534,16 +535,12 @@ class Phase1To3ComponentsTest {
         assertEquals(0, diffPixels(shakeRest, compose.onNodeWithTag("shakeHost").captureToImage()))
         assertEquals(0, diffPixels(pulseRest, compose.onNodeWithTag("pulseHost").captureToImage()))
 
-        // Trigger both modifiers; both visibly animate, stay clickable, and settle back to rest.
+        // Trigger both modifiers; both visibly animate and rapid re-trigger settles back to rest.
         compose.runOnIdle { shakeTrigger.intValue++; pulseTrigger.intValue++ }
         compose.mainClock.advanceTimeBy(48)
         assertTrue(diffPixels(shakeRest, compose.onNodeWithTag("shakeHost").captureToImage()) > 20)
         assertTrue(diffPixels(pulseRest, compose.onNodeWithTag("pulseHost").captureToImage()) > 20)
-        compose.onNodeWithTag("shakeBtn").performClick()
-        compose.onNodeWithTag("pulseBtn").performClick()
-        compose.runOnIdle { assertEquals(2, clicks) }
 
-        // Rapid re-trigger settles cleanly back to original resting pixels.
         compose.runOnIdle { shakeTrigger.intValue++; pulseTrigger.intValue++ }
         compose.mainClock.advanceTimeBy(1500)
         assertEquals(0, diffPixels(shakeRest, compose.onNodeWithTag("shakeHost").captureToImage()))
@@ -556,6 +553,18 @@ class Phase1To3ComponentsTest {
         compose.mainClock.advanceTimeBy(48)
         assertEquals(0, diffPixels(shakeRest, compose.onNodeWithTag("shakeHost").captureToImage()))
         assertEquals(0, diffPixels(pulseRest, compose.onNodeWithTag("pulseHost").captureToImage()))
+
+        // Re-enable motion and verify both buttons stay interactive mid-animation (after exact
+        // resting pixel checks, so Android's wall-clock RenderThread ripple does not taint diffs).
+        compose.runOnIdle { motion.value = true }
+        compose.mainClock.advanceTimeBy(32)
+        compose.runOnIdle { shakeTrigger.intValue++; pulseTrigger.intValue++ }
+        compose.mainClock.advanceTimeBy(48)
+        assertTrue(diffPixels(shakeRest, compose.onNodeWithTag("shakeHost").captureToImage()) > 20)
+        assertTrue(diffPixels(pulseRest, compose.onNodeWithTag("pulseHost").captureToImage()) > 20)
+        compose.onNodeWithTag("shakeBtn").performClick()
+        compose.onNodeWithTag("pulseBtn").performClick()
+        compose.runOnIdle { assertEquals(2, clicks) }
     }
 
     @Test
@@ -778,7 +787,8 @@ class Phase1To3ComponentsTest {
                 }
             }
         }
-        compose.onNodeWithText("Arrived in Lisbon").assertExists()
+        compose.onNodeWithTag("styled").assertTextEquals("Arrived in Lisbon")
+        compose.onNodeWithTag("plain").assertTextEquals("Arrived in Lisbon")
         compose.mainClock.advanceTimeBy(1200)
         val settledFirst = compose.onNodeWithTag("styled").captureToImage()
         val plainFirst = compose.onNodeWithTag("plain").captureToImage()
@@ -792,7 +802,8 @@ class Phase1To3ComponentsTest {
                 append(" before dusk.")
             }
         }
-        compose.onNodeWithText("Arrived in Lisbon before dusk.").assertExists()
+        compose.onNodeWithTag("styled").assertTextEquals("Arrived in Lisbon before dusk.")
+        compose.onNodeWithTag("plain").assertTextEquals("Arrived in Lisbon before dusk.")
         compose.mainClock.advanceTimeBy(80)
         val midAppend = compose.onNodeWithTag("styled").captureToImage()
         compose.mainClock.advanceTimeBy(1500)
@@ -806,7 +817,8 @@ class Phase1To3ComponentsTest {
             summary.value = AnnotatedString("مرحبا بالعالم")
         }
         compose.mainClock.advanceTimeBy(16)
-        compose.onNodeWithText("مرحبا بالعالم").assertExists()
+        compose.onNodeWithTag("styled").assertTextEquals("مرحبا بالعالم")
+        compose.onNodeWithTag("plain").assertTextEquals("مرحبا بالعالم")
     }
 
     @Test

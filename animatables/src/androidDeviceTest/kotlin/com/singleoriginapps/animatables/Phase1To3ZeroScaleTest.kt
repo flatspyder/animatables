@@ -137,7 +137,7 @@ class Phase1To3ZeroScaleTest {
         compose.onNodeWithText("One").assertExists()
         compose.onNodeWithText("Stagger 0").assertExists()
         compose.onNodeWithText("Stagger 1").assertExists()
-        compose.onNodeWithText("00:59").assertExists()
+        compose.onNodeWithContentDescription("00:59").assertExists()
 
         val collapsedHeight = compose.onNodeWithTag("exp").fetchSemanticsNode().boundsInRoot.height
         val modsRest = compose.onNodeWithTag("mods").captureToImage()
@@ -160,7 +160,7 @@ class Phase1To3ZeroScaleTest {
         assertTrue(compose.onNodeWithTag("exp").fetchSemanticsNode().boundsInRoot.height > collapsedHeight)
         compose.onNodeWithContentDescription("250").assertExists()
         compose.onNodeWithText("Shared:250").assertExists()
-        compose.onNodeWithText("01:00").assertExists()
+        compose.onNodeWithContentDescription("01:00").assertExists()
         compose.onNodeWithContentDescription("Page 4 of 4").assertExists()
         compose.onNodeWithContentDescription("Step 4 of 4").assertExists()
         assertTrue(zeroScaleDiffPixels(page0, compose.onNodeWithTag("pg").captureToImage()) > 10)

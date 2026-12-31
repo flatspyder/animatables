@@ -88,6 +88,8 @@ import kotlin.math.sin
  * R8 release frame-timing measurements.
  */
 class PerformanceStressTest {
+    private enum class LongStreamStage { StreamingText, ReasoningStream }
+
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -107,11 +109,21 @@ class PerformanceStressTest {
         val totalChunks = words.size / chunkSize
         assertTrue("Corpus must exceed 400 words", words.size >= 400)
 
+        val allEntries = List(56) { index ->
+            "Step ${index + 1}: Inspecting localized state layout and verifying wrapped activity entry alignment"
+        }
+
+        val stage = mutableStateOf(LongStreamStage.StreamingText)
         val annotatedState = mutableStateOf(buildStyledStream(words.take(chunkSize)))
         val plainState = mutableStateOf(words.take(chunkSize).joinToString(" "))
         val animateStream = mutableStateOf(true)
         val streamRecompositions = AtomicInteger(0)
         val streamDraws = AtomicInteger(0)
+
+        val entriesState = mutableStateOf(allEntries.take(2))
+        val activeReasoning = mutableStateOf(true)
+        val reasoningRecompositions = AtomicInteger(0)
+        val reasoningDraws = AtomicInteger(0)
 
         val streamFrameCollector = AndroidFrameMetricsCollector(compose.activity)
         val streamStepsMs = mutableListOf<Double>()
@@ -122,30 +134,50 @@ class PerformanceStressTest {
         compose.setContent {
             MaterialTheme {
                 Surface(color = Color.White) {
-                    SideEffect { streamRecompositions.incrementAndGet() }
-                    Column(
-                        modifier = Modifier
-                            .width(340.dp)
-                            .drawWithContent {
-                                streamDraws.incrementAndGet()
-                                drawContent()
-                            },
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        StreamingText(
-                            text = annotatedState.value,
-                            modifier = Modifier.fillMaxWidth().testTag("stream-styled"),
-                            streamKey = "styled-420",
-                            animate = animateStream.value,
-                            style = bodyStyle,
-                        )
-                        StreamingText(
-                            text = plainState.value,
-                            modifier = Modifier.fillMaxWidth().testTag("stream-plain"),
-                            streamKey = "plain-420",
-                            animate = animateStream.value,
-                            style = bodyStyle,
-                        )
+                    when (stage.value) {
+                        LongStreamStage.StreamingText -> {
+                            SideEffect { streamRecompositions.incrementAndGet() }
+                            Column(
+                                modifier = Modifier
+                                    .width(340.dp)
+                                    .drawWithContent {
+                                        streamDraws.incrementAndGet()
+                                        drawContent()
+                                    },
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                StreamingText(
+                                    text = annotatedState.value,
+                                    modifier = Modifier.fillMaxWidth().testTag("stream-styled"),
+                                    streamKey = "styled-420",
+                                    animate = animateStream.value,
+                                    style = bodyStyle,
+                                )
+                                StreamingText(
+                                    text = plainState.value,
+                                    modifier = Modifier.fillMaxWidth().testTag("stream-plain"),
+                                    streamKey = "plain-420",
+                                    animate = animateStream.value,
+                                    style = bodyStyle,
+                                )
+                            }
+                        }
+                        LongStreamStage.ReasoningStream -> {
+                            SideEffect { reasoningRecompositions.incrementAndGet() }
+                            ReasoningStream(
+                                entries = entriesState.value,
+                                modifier = Modifier
+                                    .width(240.dp)
+                                    .testTag("reasoning-stream")
+                                    .drawWithContent {
+                                        reasoningDraws.incrementAndGet()
+                                        drawContent()
+                                    },
+                                maxVisibleEntries = 3,
+                                active = activeReasoning.value,
+                                style = bodyStyle,
+                            )
+                        }
                     }
                 }
             }
@@ -210,40 +242,13 @@ class PerformanceStressTest {
         )
 
         // Part B: ReasoningStream with 56 wrapped entries scrolling inside a 240dp viewport.
-        val allEntries = List(56) { index ->
-            "Step ${index + 1}: Inspecting localized state layout and verifying wrapped activity entry alignment"
-        }
-        val entriesState = mutableStateOf(allEntries.take(2))
-        val activeReasoning = mutableStateOf(true)
-        val reasoningRecompositions = AtomicInteger(0)
-        val reasoningDraws = AtomicInteger(0)
-
         val reasoningCollector = AndroidFrameMetricsCollector(compose.activity)
         val reasoningStepsMs = mutableListOf<Double>()
         val heapBeforeReasoning = usedHeapKb()
         val reasoningWallStart = System.nanoTime()
 
         compose.runOnUiThread { reasoningCollector.start() }
-        compose.setContent {
-            MaterialTheme {
-                Surface(color = Color.White) {
-                    SideEffect { reasoningRecompositions.incrementAndGet() }
-                    ReasoningStream(
-                        entries = entriesState.value,
-                        modifier = Modifier
-                            .width(240.dp)
-                            .testTag("reasoning-stream")
-                            .drawWithContent {
-                                reasoningDraws.incrementAndGet()
-                                drawContent()
-                            },
-                        maxVisibleEntries = 3,
-                        active = activeReasoning.value,
-                        style = bodyStyle,
-                    )
-                }
-            }
-        }
+        compose.runOnIdle { stage.value = LongStreamStage.ReasoningStream }
         reasoningStepsMs += measureMs { compose.mainClock.advanceTimeByFrame() }
 
         for (count in 3..allEntries.size) {
