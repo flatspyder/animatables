@@ -5,6 +5,8 @@
 
 package com.singleoriginapps.animatables.gallery
 
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -64,6 +66,7 @@ import com.singleoriginapps.animatables.AnimatedCountBadge
 import com.singleoriginapps.animatables.AnimatedCurrency
 import com.singleoriginapps.animatables.AnimatedDelta
 import com.singleoriginapps.animatables.AnimatedSparkline
+import com.singleoriginapps.animatables.SparklineDefaults
 import com.singleoriginapps.animatables.AnimatedStatusText
 import com.singleoriginapps.animatables.AsyncActionButton
 import com.singleoriginapps.animatables.AsyncActionState
@@ -98,6 +101,7 @@ import com.singleoriginapps.animatables.samples.SpeechWaveformSamples
 import kotlinx.coroutines.delay
 
 private object GalleryState {
+    var trendMotion by mutableStateOf("spring")
     var rtl by mutableStateOf(false)
     var largeText by mutableStateOf(false)
     var numberAnchor by mutableStateOf("Center")
@@ -116,7 +120,7 @@ private object GalleryState {
     var customSuccessIcon by mutableStateOf(false)
 }
 
-private fun connect(update: (String, Boolean, Boolean, Int, Int, Boolean, Int, String, Boolean, Boolean, Boolean, Int, String, Boolean, Boolean, Boolean) -> Unit): Unit =
+private fun connect(update: (String, Boolean, Boolean, Int, Int, Boolean, Int, String, Boolean, Boolean, Boolean, Int, String, Boolean, Boolean, Boolean, String) -> Unit): Unit =
     js(
         """{
     window.addEventListener('message', event => {
@@ -126,7 +130,8 @@ private fun connect(update: (String, Boolean, Boolean, Int, Int, Boolean, Int, S
         update(String(data.component), Boolean(data.dark), Boolean(data.motion), Number(data.replay), Number(data.step),
             Boolean(data.prepare), Number(data.request) || 0, String(data.tone || ''),
             Boolean(data.spinnerWavy), data.spinnerDeterminate !== false, Boolean(data.customSuccessIcon), Number(data.count) || 5,
-            String(data.numberAnchor || 'Center'), Boolean(data.decimalComma), Boolean(data.rtl), Boolean(data.largeText));
+            String(data.numberAnchor || 'Center'), Boolean(data.decimalComma), Boolean(data.rtl), Boolean(data.largeText),
+            String(data.trendMotion || 'spring'));
     });
     window.parent.postMessage({type: 'animatables-ready'}, window.location.origin);
 }"""
@@ -153,7 +158,8 @@ private fun reportHeight(component: String, request: Int, height: Int): Unit = j
 )
 
 fun main() {
-    connect { component, dark, motion, replay, step, prepare, request, tone, spinnerWavy, spinnerDeterminate, customSuccessIcon, count, numberAnchor, decimalComma, rtl, largeText ->
+    connect { component, dark, motion, replay, step, prepare, request, tone, spinnerWavy, spinnerDeterminate, customSuccessIcon, count, numberAnchor, decimalComma, rtl, largeText, trendMotion ->
+        GalleryState.trendMotion = trendMotion
         GalleryState.rtl = rtl
         GalleryState.largeText = largeText
         GalleryState.numberAnchor = numberAnchor
@@ -391,12 +397,17 @@ private fun Demo(
                 val trends = listOf(
                     listOf(12f, 15f, 13f, 19f, 22f, 20f, 28f, 31f) to "7-day activity trending upward",
                     listOf(34f, 30f, 31f, 26f, 22f, 24f, 18f, 16f) to "7-day activity trending downward",
-                    listOf(18f, 21f, 19f, 24f, 20f, 23f, 21f, 22f) to "7-day activity holding steady",
+                    listOf(18f, 21f, 19f, 24f, 20f, 23f) to "Activity fluctuating",
                 )
                 val (samples, description) = trends[step % trends.size]
                 AnimatedSparkline(
                     values = samples,
                     contentDescription = description,
+                    animationSpec = when (GalleryState.trendMotion) {
+                        "smooth" -> tween(650)
+                        "instant" -> snap()
+                        else -> SparklineDefaults.animationSpec
+                    },
                     modifier = Modifier.fillMaxWidth().height(72.dp),
                     replayKey = replay,
                 )

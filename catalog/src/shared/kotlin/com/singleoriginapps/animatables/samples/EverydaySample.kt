@@ -4,6 +4,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilledTonalButton
@@ -69,7 +70,7 @@ internal fun EverydaySample(id: String, step: Int, replay: Int = 0, count: Int =
                 }
                 TimelineTask(name, status, status.name)
             }
-            TaskTimeline(tasks)
+            TaskTimeline(tasks, taskKey = { it.name })
         }
         "LiveCaptionText" -> {
             val caption = "Meet me by the river"
@@ -98,8 +99,16 @@ internal fun EverydaySample(id: String, step: Int, replay: Int = 0, count: Int =
                 step % 2 == 1, { advance() }, Modifier.width(280.dp)
             )
         }
-        "StaggeredContent" -> StaggeredContent(count = 3, staggerMillis = 75, replayKey = step + replay) {
-            Text(listOf("09:00   Coffee", "10:30   Museum", "12:00   Lunch")[it], Modifier.padding(4.dp))
+        "StaggeredContent" -> Column(Modifier.heightIn(min = 148.dp)) {
+            val stops = listOf("09:00   Coffee", "10:30   Museum", "12:00   Lunch")
+            Text("Saturday in Porto", style = MaterialTheme.typography.titleMedium)
+            StaggeredContent(
+                count = stops.size,
+                visible = step % 2 == 0,
+                replayKey = replay,
+                staggerMillis = 75,
+                animateExit = true,
+            ) { Text(stops[it], Modifier.padding(4.dp)) }
         }
         "AnimatedTimer" -> AnimatedTimer(58L + step)
         "AnimatedNumber" -> AnimatedNumber(if (step % 2 == 0) 125f else 840f, style = MaterialTheme.typography.displayMedium)

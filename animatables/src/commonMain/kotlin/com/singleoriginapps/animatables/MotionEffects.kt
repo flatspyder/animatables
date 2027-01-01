@@ -6,13 +6,7 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.MotionDurationScale
 
 /** Bounded decorative timing, separate from the theme's spatial and effects springs. */
@@ -38,22 +32,12 @@ internal object ReferenceRevealTokens {
 }
 
 /**
- * Includes a synchronous first-frame read and a live effect-context observer. This also lets
- * finite effects cancel their pending work as soon as the system's animation scale becomes zero.
+ * Read the effect context in composition. Compose tracks changes to snapshot-backed
+ * duration scales, including a change to zero during a delay. No per-component collector.
  */
 @Composable
 internal fun rememberMotionEnabled(): Boolean {
-    val appEnabled = LocalAnimatablesMotionEnabled.current && rememberPlatformMotionEnabled()
-    val scope = rememberCoroutineScope()
-    val synchronousScale = scope.coroutineContext[MotionDurationScale]
-    var effectScaleEnabled by remember {
-        mutableStateOf((synchronousScale?.scaleFactor ?: 1f) > 0f)
-    }
-    LaunchedEffect(Unit) {
-        val durationScale = coroutineContext[MotionDurationScale]
-        snapshotFlow { durationScale?.scaleFactor ?: 1f }.collect {
-            effectScaleEnabled = it > 0f
-        }
-    }
-    return appEnabled && (synchronousScale?.scaleFactor?.let { it > 0f } ?: effectScaleEnabled)
+    if (!LocalAnimatablesMotionEnabled.current || !rememberPlatformMotionEnabled()) return false
+    val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]
+    return (scale?.scaleFactor ?: 1f) > 0f
 }

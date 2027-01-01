@@ -601,8 +601,8 @@ class PerformanceStressJvmTest {
         var checksum = 0f
         repeat(1000) { frame ->
             val raw = syntheticSpeechLevels(frame)
-            val resampled24 = audioSamples(raw, 24)
-            val resampled48 = audioSamples(raw, 48)
+            val resampled24 = List(24) { audioSampleAt(raw, 24, it) }
+            val resampled48 = List(48) { audioSampleAt(raw, 48, it) }
             checksum += resampled24[frame % 24] + resampled48[frame % 48]
         }
         val resampleElapsedMs = (System.nanoTime() - resampleStart) / 1_000_000.0
@@ -706,7 +706,7 @@ class PerformanceStressJvmTest {
                 recompositionCount = recompositions,
                 drawCount = draws,
                 heapDeltaKb = heapDeltaKb,
-                notes = "120 frames at 32ms cadence + 60 rapid seeks + RTL flip; 1,000 audioSamples() bursts took ${format2(resampleElapsedMs)}ms",
+                notes = "120 frames at 32ms cadence + 60 rapid seeks + RTL flip; 1,000 resampling bursts took ${format2(resampleElapsedMs)}ms",
             ),
         )
     }

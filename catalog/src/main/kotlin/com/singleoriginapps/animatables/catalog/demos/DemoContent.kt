@@ -98,7 +98,7 @@ internal fun actionFor(id: String, step: Int): String? {
         "AnimatedPageIndicator" -> "Next page"
         "AnimatedNumber" -> "Change value"
         "AnimatedTimer" -> "Advance second"
-        "StaggeredContent" -> "Replay entrance"
+        "StaggeredContent" -> "Toggle itinerary"
         "ExpandableText" -> "Toggle paragraph"
         "RotatingText" -> "Next phrase"
         "SkeletonGroup" -> "Toggle pulse"

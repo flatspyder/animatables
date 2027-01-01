@@ -20,12 +20,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import javax.imageio.ImageIO
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertFalse
@@ -33,9 +36,12 @@ import kotlin.test.assertTrue
 
 @OptIn(InternalComposeUiApi::class)
 class MotionComponentsJvmTest {
-    private class Frames(content: @Composable () -> Unit) : AutoCloseable {
+    private class Frames(
+        context: CoroutineContext = EmptyCoroutineContext,
+        content: @Composable () -> Unit,
+    ) : AutoCloseable {
         private val clock = VirtualClockDispatcher()
-        private val scene = ImageComposeScene(width = 240, height = 200, coroutineContext = clock) {
+        private val scene = ImageComposeScene(width = 240, height = 200, coroutineContext = clock + context) {
             MaterialTheme { Box { content() } }
         }
 
@@ -45,6 +51,137 @@ class MotionComponentsJvmTest {
         }
 
         override fun close() = scene.close()
+    }
+
+    @Test
+    fun zeroSystemScaleSettlesPendingDelaysAndSuppressesFutureMotion() {
+        val scale = object : MotionDurationScale {
+            override var scaleFactor by mutableStateOf(1f)
+        }
+        var replay by mutableIntStateOf(0)
+        Frames(scale) {
+            StaggeredContent(3, replayKey = replay, staggerMillis = 500) {
+                Box(Modifier.size(28.dp).breathe().background(Color.Black))
+            }
+        }.use { frames ->
+            val entering = frames.advance(6)
+            scale.scaleFactor = 0f
+            val settled = frames.advance(3)
+            assertFalse(entering.contentEquals(settled))
+            val image = ImageIO.read(settled.inputStream())
+            assertTrue((image.getRGB(10, 80) ushr 24) == 255)
+            replay++
+            assertContentEquals(settled, frames.advance(2))
+            assertContentEquals(settled, frames.advance(90))
+        }
+    }
+
+    @Test
+    fun defaultSparklineReboundsInsidePlotEvenAfterSampleCountChanges() {
+        var samples by mutableStateOf(listOf(0f, 1f))
+        Frames {
+            AnimatedSparkline(
+                samples, "Trend", Modifier.size(200.dp, 120.dp),
+                endDotRadius = 4.dp, showAreaFill = false, revealSpec = snap(),
+            )
+        }.use { frames ->
+            fun tip(framesToDraw: Int = 1): Int {
+                val image = ImageIO.read(frames.advance(framesToDraw).inputStream())
+                return (0 until 120).first { image.getRGB(195, it) ushr 24 > 200 }
+            }
+            var start = tip(4)
+            for (series in listOf(listOf(1f, 0f), listOf(0f, .2f, .4f, 1f))) {
+                samples = series
+                val positions = List(36) { tip() }
+                val end = tip(60)
+                val rebound = if (end > start) positions.max() - end else end - positions.min()
+                assertTrue(rebound in 8..12, "Expected one visible rebound, got $positions")
+                assertTrue(positions.min() >= 1 && positions.max() <= 111)
+                assertTrue(kotlin.math.abs(positions.last() - end) <= 1)
+                start = end
+            }
+        }
+    }
+
+    @Test
+    fun keyedTasksKeepSettledMarksWhenReordered() {
+        var tasks by mutableStateOf(listOf(
+            TimelineTask("Send", TaskStatus.Failed, "Retry"),
+            TimelineTask("Store", TaskStatus.Complete, "Saved"),
+        ))
+        Frames { TaskTimeline(tasks, taskKey = { it.name }) }.use { frames ->
+            val before = frames.advance(80)
+            tasks = tasks.reversed()
+            val moved = frames.advance(3)
+            assertFalse(before.contentEquals(moved))
+            assertContentEquals(moved, frames.advance(80))
+        }
+    }
+
+    @Test
+    fun staggerExitsCanReverseAndOptOutRemovesRowsImmediately() {
+        var shown by mutableStateOf(false)
+        var motion by mutableStateOf(true)
+        Frames {
+            AnimatablesMotion(motion) {
+                StaggeredContent(3, visible = shown, animateExit = true) {
+                    Box(Modifier.size(30.dp).background(Color.Black))
+                }
+            }
+        }.use { frames ->
+            val empty = frames.advance(4)
+            shown = true
+            val full = frames.advance(80)
+            assertFalse(full.contentEquals(empty))
+            shown = false
+            val leaving = frames.advance(7)
+            assertFalse(leaving.contentEquals(empty))
+            assertFalse(leaving.contentEquals(full))
+            shown = true
+            assertContentEquals(full, frames.advance(80))
+            shown = false
+            assertContentEquals(empty, frames.advance(80))
+            shown = true
+            frames.advance(80)
+            shown = false
+            frames.advance(5)
+            motion = false
+            assertContentEquals(empty, frames.advance(2))
+        }
+    }
+
+    @Test
+    fun originalStaggerCallsStillRemoveImmediately() {
+        var shown by mutableStateOf(true)
+        Frames {
+            Column {
+                StaggeredContent(1, visible = shown) { Text("One") }
+                StaggeredContent(1, Modifier, shown, Unit, { Text("Two") })
+            }
+        }.use { frames ->
+            val full = frames.advance(80)
+            shown = false
+            val empty = frames.advance(2)
+            assertFalse(full.contentEquals(empty))
+            assertContentEquals(empty, frames.advance(80))
+        }
+    }
+
+    @Test
+    fun reducedWaveformNeverReadsIncomingSamples() {
+        var active by mutableStateOf(true)
+        val levels = object : AbstractList<Float>() {
+            override val size = 64
+            override fun get(index: Int): Float = error("Unexpected audio read")
+        }
+        Frames {
+            AnimatablesMotion(false) { AudioWaveform(levels, active, barCount = 96) }
+        }.use { frames ->
+            val profile = frames.advance(2)
+            assertContentEquals(profile, frames.advance(8))
+            active = false
+            assertFalse(profile.contentEquals(frames.advance(2)))
+        }
     }
 
     @Test

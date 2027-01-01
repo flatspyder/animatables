@@ -76,7 +76,7 @@ internal val demos = listOf(
     Demo(
         "StaggeredContent",
         "Staggered Content",
-        "Reveal a short itinerary in order.",
+        "Reveal an itinerary and hide it in reverse order.",
         Collection.Layout,
         "StaggeredContent"
     ),
@@ -275,7 +275,7 @@ internal fun apiSnippetFor(
     "WarningMark" -> "WarningMark(label = \"Check details\", replayKey = attempt)"
     "StatusCheck" -> "StatusCheck(status, label = outcomeLabel)"
     "Shake" -> "Shake(attempt) {\n    Text(message, Modifier.highlightOnChange(attempt).padding(8.dp))\n}"
-    "TaskTimeline" -> "TaskTimeline(tasks)"
+    "TaskTimeline" -> "TaskTimeline(tasks, taskKey = { it.name })"
     "LiveCaptionText" -> "LiveCaptionText(caption, spokenRange)"
     "TextHighlight" -> "TextHighlight(text = sentence, highlight = query)"
     "AnimatedCurrency" -> "AnimatedCurrency(minorUnits = 125050L, format = CurrencyFormat())"
@@ -286,7 +286,7 @@ internal fun apiSnippetFor(
     "AnimatedPageIndicator" -> "AnimatedPageIndicator(current = index, count = 5, label = positionLabel)"
     "AnimatedNumber" -> "AnimatedNumber(value = score)"
     "AnimatedTimer" -> "AnimatedTimer(seconds = elapsedSeconds)"
-    "StaggeredContent" -> "StaggeredContent(count = 3, staggerMillis = 75, replayKey = replay) { index ->\n    Text(stops[index])\n}"
+    "StaggeredContent" -> "StaggeredContent(count = stops.size, visible = expanded, staggerMillis = 75, animateExit = true) { index ->\n    Text(stops[index])\n}"
     "ExpandableText" -> "ExpandableText(note, expanded, { expanded = it })"
     "RotatingText" -> "RotatingText(listOf(\"Explore\", \"Create\", \"Share\"), index)"
     "SkeletonGroup" -> "SkeletonGroup {\n    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {\n        Skeleton(Modifier.width(180.dp))\n        Skeleton(Modifier.width(112.dp))\n    }\n}"

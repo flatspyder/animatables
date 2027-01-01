@@ -6,6 +6,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -29,7 +32,8 @@ public fun AnimatedNumber(
 ) {
     val current = animateMetricAsState(value)
     val target = format(value)
-    Text(format(current.value), modifier.clearAndSetSemantics { contentDescription = target }, style = style)
+    val display by remember(current, format) { derivedStateOf { format(current.value) } }
+    Text(display, modifier.clearAndSetSemantics { contentDescription = target }, style = style)
 }
 
 /**

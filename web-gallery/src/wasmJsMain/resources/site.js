@@ -42,6 +42,7 @@ const cardContext = item => ({component:item.id, dark, tone:item.tone,
 const supportsSuccessIcon = id => ["SuccessCheck", "CompletionSpinner"].includes(id);
 const hasCount = id => ["AnimatedPageIndicator", "AnimatedStepIndicator"].includes(id);
 const modalContext = () => ({component:selected.id, dark, tone:"", initialStep:0,
+  trendMotion:selected.id === "AnimatedSparkline" ? byId("trend-motion").value : "spring",
   numberAnchor:selected.id === "NumberPopIn" ? byId("number-anchor").value : "Center",
   decimalComma:selected.id === "NumberPopIn" && byId("number-format").value === "comma",
   rtl:byId("rtl").checked, largeText:byId("largeText").checked,
@@ -170,6 +171,10 @@ function updateExample() {
     style = MaterialTheme.typography.displaySmall,
 )`;
   }
+  if (selected.id === "AnimatedSparkline") {
+    const spec = {spring:"SparklineDefaults.animationSpec", smooth:"tween(650)", instant:"snap()"};
+    code = code.replace("SparklineDefaults.animationSpec", spec[options.trendMotion]);
+  }
   if (hasCount(selected.id)) code = code.replace("count = 5", `count = ${options.count}`);
   if (selected.id === "CompletionSpinner") {
     if (!options.spinnerWavy) code = code.replace("Style.Wavy", "Style.Standard");
@@ -182,7 +187,7 @@ function updateExample() {
   byId("copy").textContent = "Copy code";
 }
 const settings = ["spinner-style", "spinner-mode", "custom-success-icon", "position-count",
-  "number-anchor", "number-format", "rtl", "largeText"];
+  "trend-motion", "number-anchor", "number-format", "rtl", "largeText"];
 function choose(id, navigate = true, params = new URLSearchParams()) {
   const component = components.find(item => item.id === id);
   if (!component) return;
@@ -199,6 +204,8 @@ function choose(id, navigate = true, params = new URLSearchParams()) {
   byId("selected-group").textContent = component.group;
   byId("selected-position").textContent = `${String(index + 1).padStart(2, "0")} / ${browsing.length}`;
   byId("advance").textContent = actionLabel(component);
+  byId("trend-options").hidden = id !== "AnimatedSparkline";
+  byId("trend-motion").value = "spring";
   byId("number-options").hidden = id !== "NumberPopIn";
   byId("number-anchor").value = "Center";
   byId("number-format").value = "dot";

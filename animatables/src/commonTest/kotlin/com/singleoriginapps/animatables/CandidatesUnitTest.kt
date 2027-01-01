@@ -156,23 +156,27 @@ class CandidatesUnitTest {
     }
 
     @Test
-    fun sparklineResamplingAndInterpolationPreserveEndpointsAndLengths() {
-        assertEquals(emptyList(), resampleSparklineSeries(emptyList(), 5))
-        assertEquals(listOf(0.5f, 0.5f, 0.5f), resampleSparklineSeries(listOf(0.5f), 3))
-        assertEquals(listOf(0f, 0.25f, 0.5f, 0.75f, 1f), resampleSparklineSeries(listOf(0f, 1f), 5))
+    fun sparklineSubdivisionPreservesTheCubicAndSharesTheFrameBuffer() {
+        val source = SparklineCurve(listOf(0f, 1f))
+        val split = source.expanded(2)
+        assertEquals(listOf(0f, .25f, .375f, .5f, .625f, .75f, 1f), split.x.toList())
+        assertEquals(listOf(0f, 0f, .25f, .5f, .75f, 1f, 1f), split.y.toList())
+        val target = SparklineCurve(listOf(1f, .5f, 0f))
+        val morph = SparklineMorph(source, target)
+        val frame = morph.at(.5f)
+        assertTrue(frame === morph.at(.6f))
+        assertTrue(morph.at(1f) === target)
+        assertEquals(0f, morph.at(Float.NaN).y.first())
+    }
 
-        val overshoot = interpolateSparklineSeries(listOf(1f, 0f, 0f), listOf(0f, .5f, 1f), 1.05f)
-        assertEquals(0f, overshoot.first())
-        assertEquals(.525f, overshoot[1], 1e-4f)
-        assertEquals(1f, overshoot.last())
-
-        val mid = interpolateSparklineSeries(listOf(0f, 0f), listOf(1f, 0.5f, 1f), 0.5f)
-        assertEquals(3, mid.size)
-        assertEquals(0.5f, mid[0], 1e-4f)
-        assertEquals(0.25f, mid[1], 1e-4f)
-        assertEquals(0.5f, mid[2], 1e-4f)
-
-        assertEquals(listOf(0f, 1f), interpolateSparklineSeries(listOf(0f, 1f), listOf(1f, 0f), Float.NaN))
-        assertTrue(interpolateSparklineSeries(emptyList(), emptyList(), 0.5f).isEmpty())
+    @Test
+    fun springOvershootSurvivesLengthChangesAndStaysWithinThePlot() {
+        val morph = SparklineMorph(SparklineCurve(listOf(1f, 0f, 0f)), SparklineCurve(listOf(0f, 1f)))
+        val frame = morph.at(1.05f)
+        assertEquals(-.05f, frame.y.first(), 1e-4f)
+        assertEquals(1.05f, frame.y.last(), 1e-4f)
+        val extreme = morph.at(2f)
+        assertTrue(extreme.y.all { it in -SparklineHeadroom..(1f + SparklineHeadroom) })
+        assertTrue(extreme.x.asList().zipWithNext().all { (a, b) -> a <= b })
     }
 }

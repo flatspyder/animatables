@@ -121,7 +121,9 @@ public fun Modifier.breathe(
     val settle = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     LaunchedEffect(active, halfCycleMillis) {
         if (active) {
-            amount.animateTo(1f, infiniteRepeatable(tween(halfCycleMillis), RepeatMode.Reverse))
+            // A restart during release must still reach the original baseline on each cycle.
+            amount.animateTo(1f, tween(halfCycleMillis))
+            amount.animateTo(0f, infiniteRepeatable(tween(halfCycleMillis), RepeatMode.Reverse))
         } else {
             amount.animateTo(0f, settle)
         }

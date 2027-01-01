@@ -237,11 +237,11 @@
   {
     "id": "StaggeredContent",
     "group": "Layout",
-    "action": "Replay entrance",
-    "code": "StaggeredContent(count = 3, staggerMillis = 75, replayKey = replay) { index ->\n    Text(stops[index])\n}",
+    "action": "Toggle itinerary",
+    "code": "StaggeredContent(count = stops.size, visible = expanded, staggerMillis = 75, animateExit = true) { index ->\n    Text(stops[index])\n}",
     "tone": "green",
     "replay": false,
-    "summary": "Reveal a short list one item at a time."
+    "summary": "Reveal an itinerary and hide it in reverse order."
   },
   {
     "id": "AnimatedTimer",
@@ -328,7 +328,7 @@
     "id": "AnimatedSparkline",
     "group": "Numbers",
     "action": "Change trend",
-    "code": "AnimatedSparkline(\n    values = samples,\n    contentDescription = \"7-day activity trending upward\",\n    animationSpec = MotionScheme.expressive().defaultSpatialSpec(),\n)",
+    "code": "AnimatedSparkline(\n    values = samples,\n    contentDescription = \"7-day activity trending upward\",\n    animationSpec = SparklineDefaults.animationSpec,\n)",
     "tone": "lilac",
     "replay": true,
     "summary": "Trace the curve with a moving dot and spring between trends."
@@ -382,7 +382,7 @@
     "id": "TaskTimeline",
     "group": "Feedback",
     "action": "Next stage",
-    "code": "TaskTimeline(tasks)",
+    "code": "TaskTimeline(tasks, taskKey = { it.name })",
     "tone": "yellow",
     "replay": false,
     "summary": "Show completed, current and upcoming stages of a task."

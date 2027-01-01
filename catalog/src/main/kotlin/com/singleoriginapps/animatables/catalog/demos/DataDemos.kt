@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import com.singleoriginapps.animatables.CurrencyFormat
 import com.singleoriginapps.animatables.CurrencyNegativeStyle
 import com.singleoriginapps.animatables.CurrencySymbolPlacement
 import com.singleoriginapps.animatables.DeltaDirection
+import com.singleoriginapps.animatables.SparklineDefaults
 import com.singleoriginapps.animatables.TextHighlight
 import com.singleoriginapps.animatables.catalog.CatalogTheme
 import com.singleoriginapps.animatables.catalog.components.DemoActions
@@ -165,7 +165,7 @@ internal fun AnimatedSparklineDemo() {
     val series = listOf(
         listOf(12f, 15f, 13f, 19f, 22f, 20f, 28f, 31f) to "7-day activity trending upward",
         listOf(34f, 30f, 31f, 26f, 22f, 24f, 18f, 16f) to "7-day activity trending downward",
-        listOf(18f, 21f, 19f, 24f, 20f, 23f, 21f, 22f) to "7-day activity holding steady",
+        listOf(18f, 21f, 19f, 24f, 20f, 23f) to "Activity fluctuating",
     )
     val (values, description) = series[index]
     DemoColumn {
@@ -176,7 +176,7 @@ internal fun AnimatedSparklineDemo() {
                 .fillMaxWidth()
                 .height(64.dp),
             showAreaFill = showArea,
-            animationSpec = if (spring) MotionScheme.expressive().defaultSpatialSpec() else tween(650),
+            animationSpec = if (spring) SparklineDefaults.animationSpec else tween(650),
             replayKey = replay,
         )
         FlowRow {

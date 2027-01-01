@@ -160,7 +160,17 @@ try {
   }
 
   if (focus === 'everyday' || focus === 'all') {
+    await open('AnimatedSparkline');
+    for (const [motion, spec] of [['smooth', 'tween(650)'], ['instant', 'snap()'], ['spring', 'SparklineDefaults.animationSpec']]) {
+      await page.selectOption('#trend-motion', motion);
+      await page.locator('#runtime.ready').waitFor();
+      assert.ok((await page.innerText('#code')).includes('animationSpec = ' + spec));
+      await page.click('#advance');
+      await settled(page.locator('#playground'), 'sparkline-' + motion);
+    }
+    await close();
     await open('AnimatedStepIndicator');
+    assert.equal(await page.locator('#trend-options').isVisible(), false);
     await page.selectOption('#position-count','3');
     await page.locator('#runtime.ready').waitFor();
     assert.match(await page.innerText('#code'), /count = 3/);
