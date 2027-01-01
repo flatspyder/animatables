@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.singleoriginapps.animatables.*
@@ -352,6 +353,104 @@ internal fun UploadReport(fileName: String, fraction: Float) {
             if (fraction >= 1f) "Uploaded" else "Uploading",
             style = type.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+internal fun AiConversation(
+    prompt: String,
+    reply: String,
+    turnId: Long,
+    complete: Boolean,
+    waitingLabel: String = "Checking departures",
+    writingLabel: String = "Replying",
+    doneLabel: String = "Reply complete",
+    reservedReply: String = reply,
+) {
+    val messageStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content)
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Surface(
+            modifier = Modifier.align(Alignment.End),
+            shape = MaterialTheme.shapes.large,
+            color = colors.primaryContainer,
+            contentColor = colors.onPrimaryContainer,
+        ) {
+            Text(prompt, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = messageStyle)
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Keep both the icon slot and label origin fixed across differently sized labels.
+            Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                if (complete) {
+                    SuccessCheck(true, Modifier.size(20.dp).clearAndSetSemantics {})
+                } else {
+                    LoadingDots(Modifier.width(28.dp), label = null)
+                }
+            }
+            ThinkingStates(
+                text = when {
+                    complete -> doneLabel
+                    reply.isEmpty() -> waitingLabel
+                    else -> writingLabel
+                },
+                fromStart = true,
+                modifier = Modifier.weight(1f),
+                active = !complete && reply.isEmpty(),
+                replayKey = turnId,
+            )
+        }
+        Box(Modifier.fillMaxWidth()) {
+            // A known sample response can reserve space. Live replies grow with the stream.
+            if (reservedReply != reply) {
+                Text(reservedReply, Modifier.alpha(0f).clearAndSetSemantics {}, style = messageStyle)
+            }
+            StreamingText(reply, Modifier.fillMaxWidth(), streamKey = turnId, style = messageStyle)
+        }
+    }
+}
+
+@Composable
+internal fun VoiceAssistant(
+    status: String,
+    caption: String,
+    spokenWord: IntRange?,
+    level: Float,
+    audioActive: Boolean,
+    processing: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AudioActivityRing(level, active = audioActive, modifier = Modifier.breathe(active = processing)) {
+            Surface(
+                shape = CircleShape,
+                color = colors.primary,
+                contentColor = colors.onPrimary,
+            ) {
+                Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                    if (processing) {
+                        LoadingDots(Modifier.width(32.dp), color = colors.onPrimary, label = null)
+                    } else {
+                        AudioLevelIcon(level, audioActive, Modifier.size(32.dp), label = null)
+                    }
+                }
+            }
+        }
+        AnimatedStatusText(status)
+        LiveCaptionText(
+            caption, spokenWord,
+            style = MaterialTheme.typography.titleMedium.copy(textAlign = TextAlign.Center),
         )
     }
 }

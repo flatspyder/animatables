@@ -8,6 +8,7 @@ import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.LayerOutsets
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /** Choreography verified against the reference: the exit finishes before the next label enters. */
@@ -93,6 +96,7 @@ internal fun TextSwapContent(
     announce: Boolean = true,
     travelDp: Dp = TextSwapMotionTokens.Travel,
     incomingDelayMillis: Int = TextSwapMotionTokens.IncomingDelayMillis,
+    fromStart: Boolean = false,
     content: @Composable (String) -> Unit,
 ) {
     require(incomingDelayMillis >= 0) { "incomingDelayMillis must be nonnegative" }
@@ -108,21 +112,28 @@ internal fun TextSwapContent(
         if (enabled) TextSwapMotionTokens.phase<Float>(incomingDelayMillis) else snap()
     val outgoingEffects = if (enabled) TextSwapMotionTokens.phase<Float>() else snap()
     val target = TextSwapTarget(text, replayKey)
+    val alignment = if (fromStart) Alignment.CenterStart else Alignment.Center
+    val start = if (LocalLayoutDirection.current == LayoutDirection.Ltr) -travel else travel
     Box(
         modifier = modifier.clearAndSetSemantics {
             this.text = AnnotatedString(text)
             if (announce) liveRegion = LiveRegionMode.Polite
         },
-        contentAlignment = Alignment.Center,
-        propagateMinConstraints = true,
+        contentAlignment = alignment,
+        // A leading label measures to its own width. The row owns the remaining space.
+        propagateMinConstraints = !fromStart,
     ) {
         AnimatedContent(
             targetState = target,
-            contentAlignment = Alignment.Center,
+            contentAlignment = alignment,
             transitionSpec = {
-                (slideInVertically(incomingMovement) { if (enabled) travel else 0 }
-                        togetherWith slideOutVertically(outgoingMovement) { if (enabled) -travel else 0 })
-                    .using(SizeTransform(clip = false) { _, _ -> size })
+                val enter = if (fromStart) {
+                    slideInHorizontally(incomingMovement) { if (enabled) start else 0 }
+                } else {
+                    slideInVertically(incomingMovement) { if (enabled) travel else 0 }
+                }
+                val exit = slideOutVertically(outgoingMovement) { if (enabled && !fromStart) -travel else 0 }
+                (enter togetherWith exit).using(SizeTransform(clip = false) { _, _ -> size })
             },
             label = "Text state handoff",
         ) { state ->
@@ -138,7 +149,7 @@ internal fun TextSwapContent(
                 // the softened edges back to the unblurred text bounds.
                 alpha = 1f - focus
                 motionBlur(focus * blur, TextSwapMotionTokens.BlurOutsets)
-            }, contentAlignment = Alignment.Center) { content(state.text) }
+            }, contentAlignment = alignment) { content(state.text) }
         }
     }
 }

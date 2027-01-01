@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
  * Highlights the spoken range in a caption without shifting neighboring words.
  *
  * Map player timestamps to an inclusive UTF-16 [spokenRange] in [caption].
+ * The spoken words use the theme’s primary fill and on-primary ink.
  * Null and stale ranges show plain text. Screen readers receive the entire caption.
  */
 @Composable
@@ -36,7 +37,7 @@ public fun LiveCaptionText(
     val range = validSpokenRange(caption, spokenRange)
     val annotated = buildAnnotatedString {
         append(caption)
-        if (range != null) addStyle(SpanStyle(color = colors.onPrimaryContainer), range.first, range.last + 1)
+        if (range != null) addStyle(SpanStyle(color = colors.onPrimary), range.first, range.last + 1)
     }
     val inset = 3.dp
     // Reserve the outer inset once. Drawing on the native paragraph preserves shaping and wrapping.
@@ -54,7 +55,7 @@ public fun LiveCaptionText(
                     val bounds = result.getPathForRange(start, end).getBounds()
                     if (!bounds.isEmpty) {
                         val padded = bounds.inflate(inset.toPx())
-                        drawRoundRect(colors.primaryContainer, padded.topLeft, padded.size, radius)
+                        drawRoundRect(colors.primary, padded.topLeft, padded.size, radius)
                     }
                 }
             },

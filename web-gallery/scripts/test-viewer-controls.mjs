@@ -16,6 +16,7 @@ const showcase = new Set(['LiveCaptionText', 'TaskTimeline', 'PlaybackWaveform',
   ...samples.filter(item => item.group === 'Recipes').map(item => item.id)]);
 const everyday = new Set([
   'AsyncActionButton', 'ErrorMark', 'LoadingDots', 'Skeleton', 'SkeletonGroup', 'RotatingText',
+  'FadeOverflowText', 'AnimatedFraction', 'StatusCheck', 'WarningMark', 'Shake', 'AnimatedSparkline',
   'ExpandableText', 'StaggeredContent', 'AnimatedNumber', 'AnimatedTimer',
   'AnimatedPageIndicator', 'AnimatedStepIndicator'
 ]);
@@ -55,7 +56,22 @@ try {
           for (let c=0;c<3;c++) hash=Math.imul(hash^data[i+c],16777619)>>>0;
         }
       }
-      return {ink,hash,width,height};
+      // Find the lowest solid primary band, below the voice icon. A foreground
+      // color change alone cannot satisfy this check for a filled caption.
+      let captionX = null;
+      for (let y = height - 1; y >= height / 2 && captionX == null; y--) {
+        let run = 0;
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          const primary = data[i + 1] - data[i] > 12 && Math.abs(data[i] - data[bg]) > 85;
+          run = primary ? run + 1 : 0;
+          if (run > 12) {
+            captionX = x - run + 1;
+            break;
+          }
+        }
+      }
+      return {ink,hash,width,height,captionX};
     }, 'data:image/png;base64,'+bytes.toString('base64'));
   }
   async function shot(frame, name) {
@@ -80,19 +96,25 @@ try {
   for (const {id} of focus === 'all' ? samples : samples.filter(({id}) =>
     focus === 'transitions' ? transitions.has(id) : focus === 'showcase' ? showcase.has(id) : focus === 'everyday' ? everyday.has(id) : focus === 'action-audio' && actionAudio.has(id))) {
     await open(id);
-    await settled(page.locator('#playground'),`${id}-initial`);
+    const initial = await settled(page.locator('#playground'),`${id}-initial`);
+    if (id === 'StatusCheck') assert.ok(await page.isHidden('#replay'));
     if (focus==='action-audio' && id==='RefreshableContent') {
       // Compose's accessibility div describes the hit bounds; its canvas owns pointer input.
       await page.frameLocator('#playground').getByText('Lisbon',{exact:true}).click({force:true});
     }
-    for (let action=1;action<=(focus==='action-audio' && id!=='RefreshableContent'?6:2);action++) {
+    const actions = id === 'StatusCheck' ? 4 : focus === 'action-audio' && id !== 'RefreshableContent' ? 6 : 2;
+    for (let action=1;action<=actions;action++) {
       await page.locator('#advance').click();
       if (id==='RefreshableContent') {
         await page.frameLocator('#playground').getByText('Checking for updates…',{exact:true}).waitFor();
         await page.frameLocator('#playground').getByText('Checking for updates…',{exact:true}).waitFor({state:'hidden'});
         await page.frameLocator('#playground').getByText('Updated just now',{exact:true}).waitFor();
       }
-      await settled(page.locator('#playground'),`${id}-action-${action}`);
+      const result = await settled(page.locator('#playground'),`${id}-action-${action}`);
+      if (id === 'StatusCheck') {
+        assert.equal(await page.isHidden('#replay'), action === 4);
+        assert.equal(result.hash === initial.hash, action === 4, 'Only clearing returns to pending');
+      }
       if (focus==='action-audio' && id==='RefreshableContent') {
         await page.frameLocator('#playground').getByText('Exploring Lisbon',{exact:true}).waitFor();
       }
@@ -159,7 +181,17 @@ try {
   }
 
   if (focus === 'everyday' || focus === 'all') {
+    await open('AnimatedSparkline');
+    for (const [motion, spec] of [['smooth', 'tween(650)'], ['instant', 'snap()'], ['spring', 'SparklineDefaults.animationSpec']]) {
+      await page.selectOption('#trend-motion', motion);
+      await page.locator('#runtime.ready').waitFor();
+      assert.ok((await page.innerText('#code')).includes('animationSpec = ' + spec));
+      await page.click('#advance');
+      await settled(page.locator('#playground'), 'sparkline-' + motion);
+    }
+    await close();
     await open('AnimatedStepIndicator');
+    assert.equal(await page.locator('#trend-options').isVisible(), false);
     await page.selectOption('#position-count','3');
     await page.locator('#runtime.ready').waitFor();
     assert.match(await page.innerText('#code'), /count = 3/);
@@ -358,10 +390,18 @@ try {
     }
   }
   if (focus === 'showcase' || focus === 'all') {
+    await open('LiveCaptionText');
+    const word = (await shot(page.locator('#playground'))).captionX;
+    await page.click('#advance');
+    const nextWord = (await settled(page.locator('#playground'), 'caption-next')).captionX;
+    assert.ok(word != null && nextWord != null && nextWord > word, 'Caption highlight must advance');
+    await close();
     await page.click('[data-filter="Recipes"]');
-    assert.equal(await page.locator('article[data-component]:visible').count(), 6);
+    const recipes = samples.filter(sample => sample.group === 'Recipes').map(sample => sample.id);
+    const position = id => String(recipes.indexOf(id) + 1).padStart(2, '0') + ' / ' + recipes.length;
+    assert.equal(await page.locator('article[data-component]:visible').count(), recipes.length);
     await open('StreamSummary');
-    assert.equal(await page.innerText('#selected-position'), '02 / 6');
+    assert.equal(await page.innerText('#selected-position'), position('StreamSummary'));
     assert.match(await page.innerText('#code'), /fun StreamSummary/);
     assert.doesNotMatch(await page.innerText('#code'), /StreamSummarySample/);
     await page.check('#show-imports');
@@ -369,7 +409,7 @@ try {
     assert.match(await page.innerText('#code'), /import androidx[\s\S]*fun StreamSummarySample/);
     await page.click('#previous');
     await page.locator('#runtime.ready').waitFor();
-    assert.equal(await page.innerText('#selected-position'), '01 / 6');
+    assert.equal(await page.innerText('#selected-position'), position('SaveDraft'));
     assert.equal(await page.innerText('#advance'), 'Simulate retry');
     const live = page.frameLocator('#playground');
     await live.getByText('Retry save', {exact:true}).click({force:true});
@@ -381,7 +421,26 @@ try {
     await live.getByText('Retry', {exact:true}).click({force:true});
     await live.getByText('Refreshing', {exact:true}).waitFor();
     await page.click('#advance');
-    await live.getByText('3 unread messages', {exact:true}).waitFor();
+    await live.getByText('3 unread', {exact:true}).waitFor();
+    await close();
+    await open('AiConversation');
+    assert.match(await page.innerText('#code'), /ThinkingStates\([\s\S]*fromStart = true/);
+    await page.click('#advance');
+    await live.getByText('Reply complete', {exact:true}).waitFor();
+    await live.getByText('Take the 09:30 express. You’ll reach Porto at 12:20.', {exact:true}).waitFor();
+    await page.click('#advance');
+    await live.getByText('And the return trip?', {exact:true}).waitFor();
+    await close();
+    await open('VoiceAssistant');
+    await live.getByText('Speaking', {exact:true}).waitFor();
+    const alarm = (await shot(page.locator('#playground'))).captionX;
+    await page.click('#advance');
+    const set = (await settled(page.locator('#playground'), 'voice-next')).captionX;
+    assert.ok(alarm != null && set != null && set > alarm, 'Spoken highlight must advance');
+    for (let i = 0; i < 3; i++) await page.click('#advance');
+    await live.getByText('Done', {exact:true}).waitFor();
+    await page.click('#advance');
+    await live.getByText('Listening', {exact:true}).waitFor();
     await close();
     await page.click('[data-filter="All"]');
     await open('NumberPopIn');

@@ -15,6 +15,13 @@ internal fun DemoContent(
     customSuccessIcon: Boolean = false,
 ) {
     when (id) {
+        "FadeOverflowText" -> EverydaySample(id, step, onStep = onStep)
+        "AnimatedFraction" -> EverydaySample(id, step, onStep = onStep)
+        "WarningMark" -> EverydaySample(id, step, onStep = onStep)
+        "StatusCheck" -> EverydaySample(id, step, onStep = onStep)
+        "Shake" -> EverydaySample(id, step, onStep = onStep)
+        "AiConversation" -> EverydaySample(id, step, onStep = onStep)
+        "VoiceAssistant" -> EverydaySample(id, step, onStep = onStep)
         "UploadReport" -> EverydaySample(id, step, onStep = onStep)
         "RefreshInbox" -> EverydaySample(id, step, onStep = onStep)
         "AccountOverview" -> EverydaySample(id, step, onStep = onStep)
@@ -79,6 +86,11 @@ internal fun DemoContent(
 internal fun actionFor(id: String, step: Int): String? {
     recipeSteps[id]?.let { return it[step % it.size] }
     return when (id) {
+        "FadeOverflowText" -> "Toggle length"
+        "AnimatedFraction" -> "Change fraction"
+        "WarningMark" -> "Replay warning"
+        "StatusCheck" -> listOf("Show success", "Show warning", "Show error", "Clear outcome")[step % 4]
+        "Shake" -> "Reject code"
         "TaskTimeline" -> "Next stage"
         "LiveCaptionText" -> "Next word"
         "PlaybackWaveform" -> "Seek forward"
@@ -86,7 +98,7 @@ internal fun actionFor(id: String, step: Int): String? {
         "AnimatedPageIndicator" -> "Next page"
         "AnimatedNumber" -> "Change value"
         "AnimatedTimer" -> "Advance second"
-        "StaggeredContent" -> "Replay entrance"
+        "StaggeredContent" -> "Toggle itinerary"
         "ExpandableText" -> "Toggle paragraph"
         "RotatingText" -> "Next phrase"
         "SkeletonGroup" -> "Toggle pulse"

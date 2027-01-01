@@ -1,12 +1,19 @@
 package com.singleoriginapps.animatables.catalog.model
 
 internal val demos = listOf(
+    Demo("AiConversation", "AI Conversation", "Follow a question through a streamed answer and a follow-up.", Collection.Recipes, "AiConversation"),
+    Demo("VoiceAssistant", "Voice Assistant", "Follow a voice command from listening to a word-by-word response.", Collection.Recipes, "VoiceAssistant"),
     Demo("SaveDraft", "Save Draft", "Save a draft, recover from a connection failure and confirm success.", Collection.Recipes, "SaveDraft"),
     Demo("StreamSummary", "Stream Summary", "Stream a travel summary with inline emphasis and a loading indicator.", Collection.Recipes, "StreamSummary"),
     Demo("VoiceNote", "Voice Note", "Simulate a recording session with an audio meter, timer and pause state.", Collection.Recipes, "VoiceNote"),
     Demo("AccountOverview", "Account Overview", "Update a balance alongside the number of pending transfers.", Collection.Recipes, "AccountOverview"),
     Demo("RefreshInbox", "Refresh Inbox", "Keep cached messages visible through refresh, failure and retry.", Collection.Recipes, "RefreshInbox"),
     Demo("UploadReport", "Upload Report", "Show progress and completion for a file upload.", Collection.Recipes, "UploadReport"),
+    Demo("FadeOverflowText", "Fade Overflow Text", "Fade the last visible line only when the label overflows.", Collection.Text, "FadeOverflowText"),
+    Demo("AnimatedFraction", "Animated Fraction", "Roll each side of a fraction independently as counts change.", Collection.Numbers, "AnimatedFraction"),
+    Demo("WarningMark", "Warning Mark", "Draw a warning with a rounded stem and a finishing dot.", Collection.Feedback, "WarningMark"),
+    Demo("StatusCheck", "Status Check", "Reveal, change and clear an outcome in one circle.", Collection.Feedback, "StatusCheck"),
+    Demo("Shake", "Shake", "Shake a validation message and highlight it on each attempt.", Collection.Feedback, "Shake"),
     Demo("TaskTimeline", "Task Timeline", "Follow an export through failure and recovery.", Collection.Feedback, "TaskTimeline"),
     Demo("LiveCaptionText", "Live Caption Text", "Highlight the current spoken word.", Collection.Text, "LiveCaptionText"),
     Demo(
@@ -69,7 +76,7 @@ internal val demos = listOf(
     Demo(
         "StaggeredContent",
         "Staggered Content",
-        "Reveal a short itinerary in order.",
+        "Reveal an itinerary and hide it in reverse order.",
         Collection.Layout,
         "StaggeredContent"
     ),
@@ -263,7 +270,12 @@ internal fun apiSnippetFor(
     determinate: Boolean = true,
     customIcon: Boolean = false,
 ): String = recipeCode[id] ?: when (id) {
-    "TaskTimeline" -> "TaskTimeline(tasks)"
+    "FadeOverflowText" -> "FadeOverflowText(title, Modifier.width(216.dp))"
+    "AnimatedFraction" -> "AnimatedFraction(done, total, label = \"\$done of \$total tasks\")"
+    "WarningMark" -> "WarningMark(label = \"Check details\", replayKey = attempt)"
+    "StatusCheck" -> "StatusCheck(status, label = outcomeLabel)"
+    "Shake" -> "Shake(attempt) {\n    Text(message, Modifier.highlightOnChange(attempt).padding(8.dp))\n}"
+    "TaskTimeline" -> "TaskTimeline(tasks, taskKey = { it.name })"
     "LiveCaptionText" -> "LiveCaptionText(caption, spokenRange)"
     "TextHighlight" -> "TextHighlight(text = sentence, highlight = query)"
     "AnimatedCurrency" -> "AnimatedCurrency(minorUnits = 125050L, format = CurrencyFormat())"
@@ -274,7 +286,7 @@ internal fun apiSnippetFor(
     "AnimatedPageIndicator" -> "AnimatedPageIndicator(current = index, count = 5, label = positionLabel)"
     "AnimatedNumber" -> "AnimatedNumber(value = score)"
     "AnimatedTimer" -> "AnimatedTimer(seconds = elapsedSeconds)"
-    "StaggeredContent" -> "StaggeredContent(count = 3) { index ->\n    Text(stops[index])\n}"
+    "StaggeredContent" -> "StaggeredContent(count = stops.size, visible = expanded, staggerMillis = 75, animateExit = true) { index ->\n    Text(stops[index])\n}"
     "ExpandableText" -> "ExpandableText(note, expanded, { expanded = it })"
     "RotatingText" -> "RotatingText(listOf(\"Explore\", \"Create\", \"Share\"), index)"
     "SkeletonGroup" -> "SkeletonGroup {\n    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {\n        Skeleton(Modifier.width(180.dp))\n        Skeleton(Modifier.width(112.dp))\n    }\n}"

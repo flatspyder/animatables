@@ -1,5 +1,6 @@
 package com.singleoriginapps.animatables.catalog.demos
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -33,6 +34,7 @@ import com.singleoriginapps.animatables.CurrencyFormat
 import com.singleoriginapps.animatables.CurrencyNegativeStyle
 import com.singleoriginapps.animatables.CurrencySymbolPlacement
 import com.singleoriginapps.animatables.DeltaDirection
+import com.singleoriginapps.animatables.SparklineDefaults
 import com.singleoriginapps.animatables.TextHighlight
 import com.singleoriginapps.animatables.catalog.CatalogTheme
 import com.singleoriginapps.animatables.catalog.components.DemoActions
@@ -159,10 +161,11 @@ internal fun AnimatedSparklineDemo() {
     var index by rememberSaveable { mutableIntStateOf(0) }
     var replay by rememberSaveable { mutableIntStateOf(0) }
     var showArea by rememberSaveable { mutableStateOf(true) }
+    var spring by rememberSaveable { mutableStateOf(true) }
     val series = listOf(
         listOf(12f, 15f, 13f, 19f, 22f, 20f, 28f, 31f) to "7-day activity trending upward",
         listOf(34f, 30f, 31f, 26f, 22f, 24f, 18f, 16f) to "7-day activity trending downward",
-        listOf(18f, 21f, 19f, 24f, 20f, 23f, 21f, 22f) to "7-day activity holding steady",
+        listOf(18f, 21f, 19f, 24f, 20f, 23f) to "Activity fluctuating",
     )
     val (values, description) = series[index]
     DemoColumn {
@@ -173,11 +176,18 @@ internal fun AnimatedSparklineDemo() {
                 .fillMaxWidth()
                 .height(64.dp),
             showAreaFill = showArea,
+            animationSpec = if (spring) SparklineDefaults.animationSpec else tween(650),
             replayKey = replay,
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(showArea, { showArea = it })
-            Text("Area fill", style = MaterialTheme.typography.labelMedium)
+        FlowRow {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(showArea, { showArea = it })
+                Text("Area fill", style = MaterialTheme.typography.labelMedium)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(spring, { spring = it })
+                Text("Spring motion", style = MaterialTheme.typography.labelMedium)
+            }
         }
         DemoActions(
             "Change trend",

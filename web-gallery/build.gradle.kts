@@ -43,6 +43,7 @@ val generateGalleryContent = tasks.register<Exec>("generateGalleryContent") {
     inputs.files(fileTree(layout.buildDirectory.dir("generated/gallery/previews")) { include("*.jpg") })
     outputs.files(
         layout.buildDirectory.file("generated/gallery/index.html"),
+        layout.buildDirectory.file("generated/gallery/api-index.json"),
         layout.buildDirectory.file("generated/gallery/components-data.js"),
         layout.buildDirectory.file("generated/gallery/preview-sources.json"),
     )

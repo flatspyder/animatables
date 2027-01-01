@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the HTML collection and browser data from public Kotlin declarations.
 
-Demo configuration and short card summaries belongs in gallery-samples.json. KDoc and signatures come
+Demo configuration and short card summaries belong in gallery-samples.json. KDoc and signatures come
 from commonMain. This intentionally small extractor fails on missing declarations;
 it is not a general-purpose Kotlin parser or a replacement for Dokka.
 """
@@ -70,19 +70,21 @@ def check_coverage(samples):
             raise ValueError(f"{viewer} viewer must exercise the motion preference scope")
 
 
-def preview_hash(sample):
-    name = sample["id"]
-    files = [*sorted(SOURCE.glob(f"{name}.kt")), GALLERY / "src/wasmJsMain/kotlin/Gallery.kt", RESOURCES / "playground.html",
-             *sorted(SHARED.glob("*.kt"))]
-    geometry = f"{sample['tone']}:{sample.get('height', 300)}".encode()
-    return hashlib.sha256(b''.join(file.read_bytes() for file in files) + geometry).hexdigest()
+def preview_source():
+    # Include shared drawing helpers and modifiers, even when a card has its own Kotlin file.
+    files = [*sorted(SOURCE.glob("*.kt")), GALLERY / "src/wasmJsMain/kotlin/Gallery.kt",
+             RESOURCES / "playground.html", *sorted(SHARED.glob("*.kt"))]
+    return hashlib.sha256(b''.join(file.read_bytes() for file in files))
 
 
-def declaration(text, name):
-    match = re.search(r"/\*\*((?:(?!/\*\*).)*?)\*/\s*(?:@OptIn\([^)]*\)\s*)?@Composable\s+public fun\s+(?:<[^>]+>\s*)?" + re.escape(name) + r"\(", text, re.S)
-    if not match:
-        raise ValueError(f"No documented public composable: {name}")
-    start = match.end() - 1
+def preview_hash(source, sample):
+    digest = source.copy()
+    digest.update(f"{sample.get('previewStep', 0)}:{sample.get('height', 300)}".encode())
+    return digest.hexdigest()
+
+
+def parameter_end(text, start):
+    """Index just after the closing parenthesis of a Kotlin parameter list."""
     depth, quote, escaped = 0, None, False
     for index in range(start, len(text)):
         char = text[index]
@@ -100,15 +102,49 @@ def declaration(text, name):
         elif char == ")":
             depth -= 1
             if depth == 0:
-                signature = text[text.index("public fun", match.start()):index + 1].removeprefix("public ")
-                break
-    else:
-        raise ValueError(f"Unbalanced declaration: {name}")
+                return index + 1
+    raise ValueError(f"Unbalanced declaration at {text[start:start+40]}")
+
+
+def api_index(components):
+    """Index top-level common declarations, preserving overloads in source order."""
+    entries = []
+    header = re.compile(
+        r"^public (fun|(?:data |enum )?class|object) (?:<[^>]+> )?((?:Modifier\.)?\w+)", re.M
+    )
+    for file in sorted(SOURCE.glob("*.kt")):
+        text = file.read_text()
+        for match in re.finditer(r"^public ", text, re.M):
+            if re.search(r"@Deprecated\([^\n]*DeprecationLevel\.HIDDEN\)\s*(?:@Composable\s*)?$", text[:match.start()]):
+                continue
+            declaration = header.match(text, match.start())
+            if not declaration:
+                raise ValueError(f"Unsupported public declaration in {file.name} at {match.start()}")
+            kind, name = declaration.groups()
+            end = declaration.end()
+            if text[end] == "(":
+                end = parameter_end(text, end)
+                result = re.match(r": [^={\n]+", text[end:])
+                if result:
+                    end += result.end()
+            entry = dict(name=name, kind=kind, source=str(file.relative_to(ROOT)),
+                         signature=text[match.end():end].rstrip())
+            if name in components:
+                entry["gallery"] = "#" + name
+            entries.append(entry)
+    return dict(schemaVersion=1, package="com.singleoriginapps.animatables",
+                declarations=sorted(entries, key=lambda entry: entry["name"]))
+
+
+def component_docs(text, name):
+    match = re.search(r"/\*\*((?:(?!/\*\*).)*?)\*/\s*(?:@OptIn\([^)]*\)\s*)?@Composable\s+public fun\s+(?:<[^>]+>\s*)?" + re.escape(name) + r"\(", text, re.S)
+    if not match:
+        raise ValueError(f"No documented public composable: {name}")
     doc = "\n".join(re.sub(r"^\s*\* ?", "", line) for line in match.group(1).splitlines()).strip()
     paragraphs = [re.sub(r"\s+", " ", p).strip() for p in doc.split("\n\n")]
     # Display KDoc references as readable plain text. The complete original stays in source.
     paragraphs = [re.sub(r"\[([^\]]+)\]", r"\1", p).replace("`", "") for p in paragraphs]
-    return signature, paragraphs
+    return paragraphs
 
 
 def recipe_example(sample):
@@ -155,6 +191,11 @@ def generate(output_dir=OUTPUT):
     check_coverage(samples)
     components, cards = [], []
     component_names = {s["id"] for s in samples if s["group"] != "Recipes"}
+    index = api_index(component_names)
+    signatures = {}
+    for declaration in index["declarations"]:
+        signatures.setdefault(declaration["name"], []).append(declaration["signature"])
+    source_hash = preview_source()
     for i, sample in enumerate(samples):
         name = sample['id']
         source = SOURCE / f"{name}.kt"
@@ -164,10 +205,13 @@ def generate(output_dir=OUTPUT):
             signature = sample["code"].split(" {", 1)[0].removeprefix("@Composable\n")
             docs = [sample["summary"], "Use your own state and callbacks. The separate simulation drives this example with sample data."]
         else:
-            signature, docs = declaration(source.read_text(), name)
+            signature = "\n\n".join(signatures[name])
+            docs = component_docs(source.read_text(), name)
+            if name == "TaskTimeline":
+                docs.append("Use taskKey for reordering. Choose a unique ID that stays stable across status changes. Fixed sequences can use the default row index.")
             if name == "StreamingText":
                 docs.append("Pass an AnnotatedString to preserve inline styling. See Stream Summary for an example.")
-        title = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)
+        title = sample.get("title") or re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)
         item = dict(sample, title=title, description=sample.get("summary", docs[0]),
                     guidance=docs if sample.get("summary", docs[0]) != docs[0] else docs[1:], signature=signature,
                     source=str(source.relative_to(ROOT)))
@@ -180,11 +224,12 @@ def generate(output_dir=OUTPUT):
             calls = re.findall(r"\b(\w+)\(", sample["code"])
             api = next(call for call in calls if call in component_names)
         if all((output_dir / f"previews/{name}{suffix}.jpg").exists() for suffix in ("", "-dark")):
-            preview = f'<img src="previews/{esc(name)}.jpg" alt="{esc(title)} resting-state preview" loading="{"eager" if i < 3 else "lazy"}" width="864" height="{height * 2}">'
-            preview = f'<picture><source media="(prefers-color-scheme: dark)" srcset="previews/{esc(name)}-dark.jpg">{preview}</picture>'
+            version = preview_hash(source_hash, sample)[:12]
+            preview = f'<img src="previews/{esc(name)}.jpg?v={version}" alt="{esc(title)} resting-state preview" loading="{"eager" if i < 3 else "lazy"}" width="864" height="{height * 2}">'
+            preview = f'<picture><source media="(prefers-color-scheme: dark)" srcset="previews/{esc(name)}-dark.jpg?v={version}">{preview}</picture>'
         else:
             preview = f'<span class="preview-placeholder">{esc(title)} preview</span>'
-        cards.append(f'''<article class="component tone-{esc(sample['tone'])}" data-component="{esc(name)}">
+        cards.append(f'''<article class="component" data-component="{esc(name)}">
   <div class="card-visual" style="aspect-ratio:432/{height}">{preview}</div>
   <div class="card-info"><span class="card-meta"><span>{esc(sample['group'])}</span><span class="live-label">Live</span></span><h3>{esc(title)}</h3><p class="component-description">{esc(item["description"])}</p><span class="component-api">{esc(api)}()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="{esc(name)}" aria-label="Play {esc(title)} animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="{esc(name)}" aria-haspopup="dialog" aria-label="API and usage for {esc(title)}">API &amp; usage</button></div></div>
 </article>''')
@@ -196,7 +241,8 @@ def generate(output_dir=OUTPUT):
     # Escape HTML-significant characters even though this JSON is an external script.
     payload = json.dumps(components, ensure_ascii=False, indent=2).replace("<", "\\u003c").replace(">", "\\u003e")
     return {output_dir / "index.html": output,
-            output_dir / "preview-sources.json": json.dumps({c['id']: preview_hash(c) for c in components}, indent=2) + '\n',
+            output_dir / "api-index.json": json.dumps(index, ensure_ascii=False, indent=2) + '\n',
+            output_dir / "preview-sources.json": json.dumps({c['id']: preview_hash(source_hash, c) for c in components}, indent=2) + '\n',
             output_dir / "components-data.js": "// Generated by scripts/generate-gallery.py; edit Kotlin KDoc or gallery-samples.json.\nwindow.galleryComponents = " + payload + ";\n"}
 
 
@@ -223,10 +269,11 @@ if __name__ == "__main__":
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
     if args.check_previews:
+        source_hash = preview_source()
         manifest = json.loads((args.output_dir / "previews/manifest.json").read_text())
         for sample in json.loads((GALLERY / "gallery-samples.json").read_text()):
             name = sample['id']
-            if manifest['components'].get(name) != preview_hash(sample) or not all(
+            if manifest['components'].get(name) != preview_hash(source_hash, sample) or not all(
                 (args.output_dir / f"previews/{name}{suffix}.jpg").exists() for suffix in ("", "-dark")
             ):
                 raise SystemExit(f"Stale or missing component preview: {name}")

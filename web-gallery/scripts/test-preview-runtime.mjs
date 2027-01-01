@@ -17,8 +17,8 @@ function harness() {
   const receive = (data, overrides={}) => listeners.forEach(f=>f({origin,source:frame.contentWindow,data,...overrides}));
   return {runtime,messages,callbacks,receive,loads:()=>loads};
 }
-const number = {component:'NumberPopIn',dark:false,tone:'peach',motion:true};
-const icon = {component:'IconSwap',dark:false,tone:'green',motion:true};
+const number = {component:'NumberPopIn',dark:false,card:true,motion:true};
+const icon = {component:'IconSwap',dark:false,card:true,motion:true};
 const ready = h=>h.receive({type:'animatables-ready'});
 const prepared = h=>h.receive({type:'animatables-prepared',component:h.runtime.context.component,request:h.runtime.request});
 

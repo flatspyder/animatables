@@ -10,8 +10,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,22 +73,73 @@ public fun TaskTimeline(
     stepLabel: (Int) -> String = { (it + 1).toString() },
     taskContentDescription: ((index: Int, task: TimelineTask) -> String)? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
+    TimelineRows(tasks, modifier, stepLabel, taskContentDescription, null)
+}
+
+/**
+ * Tracks task identity through insertions and reordering. Use this overload when the list can
+ * change shape. Return a unique, stable ID from [taskKey] that stays the same across status
+ * changes. The original overload uses the row index for fixed sequences.
+ */
+@Composable
+public fun TaskTimeline(
+    tasks: List<TimelineTask>,
+    taskKey: (TimelineTask) -> Any,
+    modifier: Modifier = Modifier,
+    stepLabel: (Int) -> String = { (it + 1).toString() },
+    taskContentDescription: ((index: Int, task: TimelineTask) -> String)? = null,
+) {
+    TimelineRows(tasks, modifier, stepLabel, taskContentDescription, taskKey)
+}
+
+@Composable
+private fun TimelineRows(
+    tasks: List<TimelineTask>,
+    modifier: Modifier,
+    stepLabel: (Int) -> String,
+    taskContentDescription: ((Int, TimelineTask) -> String)?,
+    taskKey: ((TimelineTask) -> Any)?,
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         tasks.forEachIndexed { index, task ->
-            val rowSemantics = if (taskContentDescription != null) {
-                Modifier.clearAndSetSemantics {
-                    contentDescription = taskContentDescription(index, task)
-                }
-            } else {
-                Modifier.semantics(mergeDescendants = true) {}
+            key(taskKey?.invoke(task) ?: index) {
+                TimelineRow(index, task, stepLabel, taskContentDescription)
             }
-            Row(
-                modifier = rowSemantics,
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(Modifier.size(32.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+        }
+    }
+}
+
+@Composable
+private fun TimelineRow(
+    index: Int,
+    task: TimelineTask,
+    stepLabel: (Int) -> String,
+    taskContentDescription: ((Int, TimelineTask) -> String)?,
+) {
+    val colors = MaterialTheme.colorScheme
+    val rowSemantics = if (taskContentDescription != null) {
+        Modifier.clearAndSetSemantics {
+            contentDescription = taskContentDescription(index, task)
+        }
+    } else {
+        Modifier.semantics(mergeDescendants = true) {}
+    }
+    Row(
+        modifier = rowSemantics,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(32.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+            StatusIndicator(
+                status = when (task.status) {
+                    TaskStatus.Complete -> CheckStatus.Success
+                    TaskStatus.Failed -> CheckStatus.Error
+                    else -> null
+                },
+                modifier = Modifier.size(28.dp),
+                label = task.description,
+            ) { fraction ->
+                Box(Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - fraction() }) {
                     when (task.status) {
                         TaskStatus.Pending -> Text(
                             text = stepLabel(index),
@@ -94,19 +147,18 @@ public fun TaskTimeline(
                             color = colors.onSurfaceVariant,
                         )
                         TaskStatus.Active -> LoadingDots(Modifier.width(26.dp), label = null)
-                        TaskStatus.Complete -> SuccessCheck(true, Modifier.size(28.dp))
-                        TaskStatus.Failed -> ErrorMark(Modifier.size(28.dp))
+                        else -> Unit
                     }
                 }
-                Column {
-                    Text(task.name, style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        text = task.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (task.status == TaskStatus.Failed) colors.error else colors.onSurfaceVariant,
-                    )
-                }
             }
+        }
+        Column {
+            Text(task.name, style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = task.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (task.status == TaskStatus.Failed) colors.error else colors.onSurfaceVariant,
+            )
         }
     }
 }

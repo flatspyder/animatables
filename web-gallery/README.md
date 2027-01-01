@@ -30,10 +30,12 @@ Commit these inputs:
 - `scripts/`, Gradle configuration and dependency lockfiles: reproducible generation and automated
   checks.
 
-The build generates `index.html`, `components-data.js` and `preview-sources.json` under
+The build generates `index.html`, `components-data.js`, `api-index.json` and `preview-sources.json` under
 `build/generated/gallery/`. Component captures and their manifest also belong in that generated
 directory. Do not place output files in source resources or commit them. Build products, preview
 captures, measurement output and local development notes are excluded from Git.
+
+Read `api-index.json` from the gallery root for a searchable inventory. Schema version 1 contains `package` and a `declarations` array with one entry per visible top-level common declaration. Each entry provides `name`, `kind`, `signature`, repository-relative `source` and an optional `gallery` fragment. Overloads have separate entries. Recipes, class members and hidden compatibility functions are excluded. Use Dokka for member documentation.
 
 Google Fonts supplies Bricolage Grotesque and DM Sans through the HTML header. Font binaries are not
 bundled. System fallbacks keep text readable when those requests are unavailable.
@@ -74,9 +76,9 @@ To reuse an existing browser-tool installation, set `PLAYWRIGHT_MODULE` to its `
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to the Chromium executable instead of installing another copy.
 
 The renderer's standalone capture route is `playground.html?component=NumberPopIn&motion=false`.
-The script captures light and dark previews at device scale 2. The standard viewport is 432 × 300 CSS pixels. A sample can specify a taller `height` in `gallery-samples.json`. For a manual capture, wait until
+The script captures light and dark previews at device scale 2 on neutral surfaces. Set `previewStep` in `gallery-samples.json` to feature a specific frame, such as a spoken word in Voice Assistant. This only affects the static capture. Live demos still start at the beginning. Preview URLs include a source fingerprint so an updated image cannot reuse the previous cache entry. The standard viewport is 432 × 300 CSS pixels. A sample can specify a taller `height` in `gallery-samples.json`. For a manual capture, wait until
 `html[data-rendered-component="NumberPopIn"]` appears. Source fingerprints prevent capturing an
-outdated build; shared helper/dependency changes also require regeneration.
+outdated build. They include all Kotlin files in the common library package and shared samples, the viewer, renderer HTML, preview step and card geometry. Regenerate after dependency changes too.
 
 ## Live preview behavior
 
@@ -91,6 +93,7 @@ setup links remain available if the live renderer cannot start.
 
 ## Try the new controls
 
+Open `#AnimatedSparkline` and compare Spring, Smooth and Instant under **Data updates**. Change trends twice to see a shorter series. Replay controls the entrance.
 Open `#NumberPopIn` and switch the decimal separator and anchor, then change the balance.
 Open `#AnimatedStepIndicator` or `#AnimatedPageIndicator` and choose a count from two to eight.
 The preview and Kotlin snippet follow these choices. The spinner and success icon options also
@@ -99,7 +102,9 @@ callbacks and custom icons belong to the host.
 
 ## Recipes and inspection
 
-The `#recipes` route filters the gallery to six shared Compose examples. Recipe entries in `gallery-samples.json` refer to functions in `Recipes.kt`. The generator extracts each state-hoisted composable and its imports for both hosts. Put demo state in a matching `<Name>Sample` function in `RecipeScenarios.kt`. The optional **Simulation** view includes that function. Keep both functions self-contained so the copied example can run outside the catalog. List the action for each stage in `steps`. The Android build generates the same strings and action labels under `catalog/build/`.
+The `#recipes` route filters the gallery to eight shared Compose examples. Recipe entries in `gallery-samples.json` refer to functions in `Recipes.kt`. The generator extracts each state-hoisted composable and its imports for both hosts. Put demo state in a matching `<Name>Sample` function in `RecipeScenarios.kt`. The optional **Simulation** view includes that function. Keep both functions self-contained so the copied example can run outside the catalog. List the action for each stage in `steps`. The Android build generates the same strings and action labels under `catalog/build/`.
+
+Try `#AiConversation` to append a reply and ask a follow-up, or `#VoiceAssistant` to advance from listening through processing and spoken captions. Both use simulated data and work without an AI service, audio permissions or playback.
 
 Card and detail actions advance the same recipe. Previous and next follow the current search and category. Select a resting preview to activate it without advancing, or use **Play** to advance immediately.
 

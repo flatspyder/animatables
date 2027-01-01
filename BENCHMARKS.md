@@ -1,16 +1,14 @@
 # Performance Benchmarks & Stress Harnesses
 
-Animatables maintains repeatable automated stress harnesses covering all four Phase 4 benchmark scenarios in [ROADMAP.md](ROADMAP.md), plus clear procedures for physical-device Android R8 release frame-timing checks.
+The JVM and Android stress harnesses cover four workloads. Use the physical-device procedure below to measure frame timing for an optimized Android release. See the [roadmap](ROADMAP.md#remaining-release-checks) for remaining release checks.
 
 ## Verification boundaries
-
-Keep performance claims strictly honest:
 
 - **Automated JVM/Skia & Android debug stress harnesses** verify behavioral stability, bounded recomposition counts, step-latency regressions, resting pixel parity, and blur-layer clearance under heavy workloads. They do **not** establish production GPU frame smoothness.
 - **Physical-device R8 release profiling** (using `:catalog:assembleRelease` or a consumer app with R8 enabled on real Android hardware) is required before making any claim about 60 Hz / 120 Hz smoothness or production jank budgets.
 - Generated JSON and Markdown benchmark reports belong under `animatables/build/reports/benchmarks/` or `.local/` and are never committed to tracked source.
 
-## Covered Phase 4 scenarios
+## Stress scenarios
 
 | Scenario | Components exercised | Stress workload & invariants |
 | --- | --- | --- |
@@ -27,6 +25,10 @@ Keep performance claims strictly honest:
 - **Android Compose instrumented stress & `FrameMetrics` harness**: [`PerformanceStressTest.kt`](animatables/src/androidDeviceTest/kotlin/com/singleoriginapps/animatables/PerformanceStressTest.kt)
   - Drives the same four scenarios inside an Android `ComponentActivity` with `createAndroidComposeRule`, verifying rendered pixels and accessibility semantics while attaching `Window.OnFrameMetricsAvailableListener` (API 24+) and `Choreographer.FrameCallback`.
   - Emits `android-stress-report.json` and `android-stress-report.md` into the instrumentation output directory (`additionalTestOutputDir` or app external files `animatables-benchmarks/`), recording device metadata, debuggable/emulator classification, per-step latency percentiles, recomposition/draw counts, heap delta, and `FrameMetrics` jank counts.
+
+### Rendered-frame regression tests
+
+[`MotionComponentsJvmTest.kt`](animatables/src/jvmTest/kotlin/com/singleoriginapps/animatables/MotionComponentsJvmTest.kt) uses the same virtual clock for focused pixel checks. Run `./gradlew :animatables:jvmTest` to include these with the stress suite. The tests check the timeline circle during recovery, the fraction separator during a carry, the direction of the overflow fade, independent sparkline specs, interrupted outcomes and the return to rest after feedback. The sparkline regression follows the end dot through full-range reversals at 16 ms intervals. In a 200 × 120 pixel plot it requires 8–12 pixels of overshoot, both with and without a change in sample count. Other checks cover keyed reordering, mid-exit reversal, zero animation scale and a reduced-motion waveform with no sample reads.
 
 ## Running automated stress checks
 
