@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +38,10 @@ internal fun EverydaySample(id: String, step: Int, replay: Int = 0, count: Int =
             AnimatedFraction(done, total, style = MaterialTheme.typography.displaySmall, label = "$done of $total tasks")
         }
         "WarningMark" -> WarningMark(replayKey = step + replay)
-        "StatusCheck" -> StatusCheck(CheckStatus.entries[step % CheckStatus.entries.size], replayKey = replay)
+        "StatusCheck" -> {
+            val outcome = CheckStatus.entries.getOrNull(step % (CheckStatus.entries.size + 1) - 1)
+            StatusCheck(outcome, Modifier.size(64.dp), replayKey = replay)
+        }
         "Shake" -> {
             val source = remember { MutableInteractionSource() }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

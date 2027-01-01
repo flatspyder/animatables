@@ -89,7 +89,7 @@ internal fun actionFor(id: String, step: Int): String? {
         "FadeOverflowText" -> "Toggle length"
         "AnimatedFraction" -> "Change fraction"
         "WarningMark" -> "Replay warning"
-        "StatusCheck" -> "Next outcome"
+        "StatusCheck" -> listOf("Show success", "Show warning", "Show error", "Clear outcome")[step % 4]
         "Shake" -> "Reject code"
         "TaskTimeline" -> "Next stage"
         "LiveCaptionText" -> "Next word"

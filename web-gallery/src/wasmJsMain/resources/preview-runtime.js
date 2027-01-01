@@ -16,7 +16,7 @@ window.GalleryPreview = class GalleryPreview {
     window.addEventListener("message", event => this.receive(event));
   }
   key(context) {
-    return `${context.component}:${context.trendMotion || "spring"}:${context.dark}:${context.tone || ""}:${!!context.spinnerWavy}:${context.spinnerDeterminate !== false}:${!!context.customSuccessIcon}:${context.count || 5}:${context.numberAnchor || "Center"}:${!!context.decimalComma}:${!!context.rtl}:${!!context.largeText}`;
+    return `${context.component}:${context.trendMotion || "spring"}:${context.dark}:${!!context.card}:${!!context.spinnerWavy}:${context.spinnerDeterminate !== false}:${!!context.customSuccessIcon}:${context.count || 5}:${context.numberAnchor || "Center"}:${!!context.decimalComma}:${!!context.rtl}:${!!context.largeText}`;
   }
   load() {
     if (this.frame.hasAttribute("src") && !this.failed) return;

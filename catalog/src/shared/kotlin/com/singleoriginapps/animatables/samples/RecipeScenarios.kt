@@ -112,6 +112,7 @@ internal fun AiConversationSample(step: Int) {
         reply = answer.take(end),
         turnId = step / 4L,
         complete = stage == 3,
+        waitingLabel = if (outbound) "Checking departures" else "Checking return trains",
         reservedReply = answer,
     )
 }

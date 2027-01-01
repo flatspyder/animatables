@@ -12,7 +12,7 @@ internal val demos = listOf(
     Demo("FadeOverflowText", "Fade Overflow Text", "Fade the last visible line only when the label overflows.", Collection.Text, "FadeOverflowText"),
     Demo("AnimatedFraction", "Animated Fraction", "Roll each side of a fraction independently as counts change.", Collection.Numbers, "AnimatedFraction"),
     Demo("WarningMark", "Warning Mark", "Draw a warning with a rounded stem and a finishing dot.", Collection.Feedback, "WarningMark"),
-    Demo("StatusCheck", "Status Check", "Change between success, warning and error in one stationary circle.", Collection.Feedback, "StatusCheck"),
+    Demo("StatusCheck", "Status Check", "Reveal, change and clear an outcome in one circle.", Collection.Feedback, "StatusCheck"),
     Demo("Shake", "Shake", "Shake a validation message and highlight it on each attempt.", Collection.Feedback, "Shake"),
     Demo("TaskTimeline", "Task Timeline", "Follow an export through failure and recovery.", Collection.Feedback, "TaskTimeline"),
     Demo("LiveCaptionText", "Live Caption Text", "Highlight the current spoken word.", Collection.Text, "LiveCaptionText"),

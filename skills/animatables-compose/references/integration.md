@@ -58,7 +58,7 @@ All functions are in `com.singleoriginapps.animatables`. Check source for option
 | Initial loading, retained refresh and error recovery | `RefreshableContent(hasContent, loading, placeholder, empty) { ... }` | Caller; retained data, localized error/labels and retry operation |
 | Pulsing loading placeholders | `Skeleton(modifier, shape, active)` and `SkeletonGroup(active) { ... }` | Caller; loading state and parent semantics |
 | Compact inline loading dots | `LoadingDots(modifier, active, label, color)` | Caller; activity state, tint, and localized `label` (or `null` when decorative) |
-| Changing outcome (next release) | `StatusCheck(status, modifier, label, replayKey)` or standalone `WarningMark` | Keep one mark mounted and localize the outcome |
+| Changing outcome (next release) | `StatusCheck(status, modifier, label, replayKey)` or standalone `WarningMark` | Keep one mark mounted, pass `null` for pending and localize each outcome |
 | Clipped text (next release) | `FadeOverflowText(text, modifier, maxLines, fadeWidth)` | Bound the width and offer access to the full text |
 | Integer ratio (next release) | `AnimatedFraction(numerator, denominator, ..., format, label)` | Supply a nonzero denominator and one localized spoken value |
 | Press and change feedback (next release) | `Shake(trigger)`, `Modifier.pressScale(source)`, `highlightOnChange(value)`, `breathe(active)` | Share the clickable’s interaction source and pause prolonged motion |
@@ -233,7 +233,7 @@ A state swap is suitable for a small result, label, or icon. Full destinations n
 
 `TextReveal` treats each item in `lines` as a separate wrapping block. Its 500ms rise/fade/focus uses 12dp travel, 3dp blur, and 40ms line spacing capped at a 300ms stagger window. Keep ordinary revisits still unless the user explicitly requests replay.
 
-`TextStateSwap` centers labels by default and hands off through 4dp travel and 2dp soft focus: the 150ms exit completes before the 150ms entrance begins. An explicitly supplied `TextStyle.textAlign` is retained. `AnimatedStatusText` uses this handoff as its convenience API. `ThinkingStates` centers its activity label, uses 8dp travel and 150ms phases with a 50ms incoming offset, and combines the transition with a bounded highlight. Neither component generates status messages.
+`TextStateSwap` centers labels by default and hands off through 4dp travel and 2dp soft focus: the 150ms exit completes before the 150ms entrance begins. An explicitly supplied `TextStyle.textAlign` is retained. `AnimatedStatusText` uses this handoff as its convenience API. `ThinkingStates` centers its activity label, uses 8dp travel and 150ms phases with a 50ms incoming offset, and combines the transition with a bounded highlight. The next release adds `ThinkingStates(text, fromStart = true)` to anchor labels beside a leading indicator in both directions. Neither component generates status messages.
 
 `IconSwap` uses a centered 250ms scale/focus handoff with a 2dp blur accent; preserve the host button's semantics and target. `SuccessCheck` stays full size and arrives through a 500ms upward fade with 40dp travel, 80° rotation, and 10dp soft focus. Its 500ms check stroke begins after an 80ms lead-in. Rapid reversal retargets the visible mark continuously rather than restarting its spatial position. Use `Modifier.size(...)` to choose a compact or larger presentation; the default size is 48dp. Blur is an API 31+ accent; earlier Android retains the other transformations and a sharp resting state.
 

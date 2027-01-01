@@ -13,6 +13,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -129,18 +130,26 @@ private fun TimelineRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(32.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-            when (task.status) {
-                TaskStatus.Pending -> Text(
-                    text = stepLabel(index),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.onSurfaceVariant,
-                )
-                TaskStatus.Active -> LoadingDots(Modifier.width(26.dp), label = null)
-                TaskStatus.Complete, TaskStatus.Failed -> StatusCheck(
-                    status = if (task.status == TaskStatus.Complete) CheckStatus.Success else CheckStatus.Error,
-                    modifier = Modifier.size(28.dp),
-                    label = task.description,
-                )
+            StatusIndicator(
+                status = when (task.status) {
+                    TaskStatus.Complete -> CheckStatus.Success
+                    TaskStatus.Failed -> CheckStatus.Error
+                    else -> null
+                },
+                modifier = Modifier.size(28.dp),
+                label = task.description,
+            ) { fraction ->
+                Box(Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - fraction() }) {
+                    when (task.status) {
+                        TaskStatus.Pending -> Text(
+                            text = stepLabel(index),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.onSurfaceVariant,
+                        )
+                        TaskStatus.Active -> LoadingDots(Modifier.width(26.dp), label = null)
+                        else -> Unit
+                    }
+                }
             }
         }
         Column {

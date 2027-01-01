@@ -9,7 +9,9 @@ val timing = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 AnimatedSparkline(samples, label, animationSpec = timing, revealSpec = timing)
 ```
 
-`TaskStatus` remains unchanged. Existing timelines now recover in place. For changing lists, supply a unique `taskKey` that survives status changes and reordering. For standalone outcomes, pass `CheckStatus.Success`, `CheckStatus.Warning` or `CheckStatus.Error` to a single `StatusCheck` with a localized label. Keep the same replay key when changing outcomes.
+`TaskStatus` remains unchanged. Existing timelines now recover in place. For changing lists, supply a unique `taskKey` that survives status changes and reordering. For standalone outcomes, pass `CheckStatus.Success`, `CheckStatus.Warning` or `CheckStatus.Error` to a single `StatusCheck` with a localized label. Keep the same replay key when changing outcomes. Set `status = null` to clear the outcome with a soft exit. Keep the composable mounted through that exit.
+
+`LiveCaptionText` now pairs `primary` with `onPrimary` to distinguish spoken words on tinted surfaces. The default `ThinkingStates` remains centered. Pass `fromStart = true` beside a leading indicator for a consistent direction across short and long labels.
 
 The original `StaggeredContent` overload keeps the 55 ms interval. Configure `staggerMillis`, `travel` and `reverse` independently. Hiding removes rows immediately unless you pass `animateExit = true`. An animated exit clears row semantics immediately and retains layout space until the last row leaves. `Modifier.shake(trigger)` still skips the initial composition and now retargets smoothly on repeated attempts.
 

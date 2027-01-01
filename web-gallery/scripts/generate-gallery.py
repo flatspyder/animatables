@@ -79,7 +79,7 @@ def preview_source():
 
 def preview_hash(source, sample):
     digest = source.copy()
-    digest.update(f"{sample['tone']}:{sample.get('height', 300)}".encode())
+    digest.update(f"{sample.get('previewStep', 0)}:{sample.get('height', 300)}".encode())
     return digest.hexdigest()
 
 
@@ -195,6 +195,7 @@ def generate(output_dir=OUTPUT):
     signatures = {}
     for declaration in index["declarations"]:
         signatures.setdefault(declaration["name"], []).append(declaration["signature"])
+    source_hash = preview_source()
     for i, sample in enumerate(samples):
         name = sample['id']
         source = SOURCE / f"{name}.kt"
@@ -223,11 +224,12 @@ def generate(output_dir=OUTPUT):
             calls = re.findall(r"\b(\w+)\(", sample["code"])
             api = next(call for call in calls if call in component_names)
         if all((output_dir / f"previews/{name}{suffix}.jpg").exists() for suffix in ("", "-dark")):
-            preview = f'<img src="previews/{esc(name)}.jpg" alt="{esc(title)} resting-state preview" loading="{"eager" if i < 3 else "lazy"}" width="864" height="{height * 2}">'
-            preview = f'<picture><source media="(prefers-color-scheme: dark)" srcset="previews/{esc(name)}-dark.jpg">{preview}</picture>'
+            version = preview_hash(source_hash, sample)[:12]
+            preview = f'<img src="previews/{esc(name)}.jpg?v={version}" alt="{esc(title)} resting-state preview" loading="{"eager" if i < 3 else "lazy"}" width="864" height="{height * 2}">'
+            preview = f'<picture><source media="(prefers-color-scheme: dark)" srcset="previews/{esc(name)}-dark.jpg?v={version}">{preview}</picture>'
         else:
             preview = f'<span class="preview-placeholder">{esc(title)} preview</span>'
-        cards.append(f'''<article class="component tone-{esc(sample['tone'])}" data-component="{esc(name)}">
+        cards.append(f'''<article class="component" data-component="{esc(name)}">
   <div class="card-visual" style="aspect-ratio:432/{height}">{preview}</div>
   <div class="card-info"><span class="card-meta"><span>{esc(sample['group'])}</span><span class="live-label">Live</span></span><h3>{esc(title)}</h3><p class="component-description">{esc(item["description"])}</p><span class="component-api">{esc(api)}()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="{esc(name)}" aria-label="Play {esc(title)} animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="{esc(name)}" aria-haspopup="dialog" aria-label="API and usage for {esc(title)}">API &amp; usage</button></div></div>
 </article>''')
@@ -238,7 +240,6 @@ def generate(output_dir=OUTPUT):
         output = output.replace("{{COUNT_" + group + "}}", str(sum(c['group'] == group for c in components)))
     # Escape HTML-significant characters even though this JSON is an external script.
     payload = json.dumps(components, ensure_ascii=False, indent=2).replace("<", "\\u003c").replace(">", "\\u003e")
-    source_hash = preview_source()
     return {output_dir / "index.html": output,
             output_dir / "api-index.json": json.dumps(index, ensure_ascii=False, indent=2) + '\n',
             output_dir / "preview-sources.json": json.dumps({c['id']: preview_hash(source_hash, c) for c in components}, indent=2) + '\n',

@@ -383,22 +383,28 @@ internal fun AiConversation(
             Text(prompt, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = messageStyle)
         }
         Row(
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
+            // Keep both the icon slot and label origin fixed across differently sized labels.
+            Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
                 if (complete) {
                     SuccessCheck(true, Modifier.size(20.dp).clearAndSetSemantics {})
                 } else {
                     LoadingDots(Modifier.width(28.dp), label = null)
                 }
             }
-            AnimatedStatusText(
-                when {
+            ThinkingStates(
+                text = when {
                     complete -> doneLabel
                     reply.isEmpty() -> waitingLabel
                     else -> writingLabel
                 },
+                fromStart = true,
+                modifier = Modifier.weight(1f),
+                active = !complete && reply.isEmpty(),
+                replayKey = turnId,
             )
         }
         Box(Modifier.fillMaxWidth()) {

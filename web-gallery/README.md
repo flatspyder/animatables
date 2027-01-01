@@ -76,9 +76,9 @@ To reuse an existing browser-tool installation, set `PLAYWRIGHT_MODULE` to its `
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to the Chromium executable instead of installing another copy.
 
 The renderer's standalone capture route is `playground.html?component=NumberPopIn&motion=false`.
-The script captures light and dark previews at device scale 2. The standard viewport is 432 × 300 CSS pixels. A sample can specify a taller `height` in `gallery-samples.json`. For a manual capture, wait until
+The script captures light and dark previews at device scale 2 on neutral surfaces. Set `previewStep` in `gallery-samples.json` to feature a specific frame, such as a spoken word in Voice Assistant. This only affects the static capture. Live demos still start at the beginning. Preview URLs include a source fingerprint so an updated image cannot reuse the previous cache entry. The standard viewport is 432 × 300 CSS pixels. A sample can specify a taller `height` in `gallery-samples.json`. For a manual capture, wait until
 `html[data-rendered-component="NumberPopIn"]` appears. Source fingerprints prevent capturing an
-outdated build. They include all Kotlin files in the common library package and shared samples, the viewer, renderer HTML and card geometry. Regenerate after dependency changes too.
+outdated build. They include all Kotlin files in the common library package and shared samples, the viewer, renderer HTML, preview step and card geometry. Regenerate after dependency changes too.
 
 ## Live preview behavior
 

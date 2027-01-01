@@ -415,6 +415,7 @@ h2 {
   gap:24px 20px;
 }
 .component {
+  --preview-bg:var(--paper);
   padding:0;
   text-align:left;
   color:var(--ink);
@@ -445,19 +446,6 @@ h2 {
   display:block;
 
 }
-.tone-peach {
-  --preview-bg:#f1e2db;
-}
-.tone-lilac {
-  --preview-bg:#e6e8e4;
-}
-.tone-green {
-  --preview-bg:#dde7df;
-}
-.tone-yellow {
-  --preview-bg:#f1e9cf;
-}
-
 .card-info {
   display:flex;
   flex-direction:column;

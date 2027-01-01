@@ -31,6 +31,19 @@ class ApiIndexTest(unittest.TestCase):
         self.assertIn("taskKey: (TimelineTask)", generated)
         self.assertEqual(generated.count("fun AnimatedSparkline("), 1)
 
+    def test_changing_preview_frame_invalidates_both_theme_urls(self):
+        sources = gallery.preview_source()
+        frame = gallery.preview_hash(sources, {"previewStep": 3})
+        self.assertNotEqual(frame, gallery.preview_hash(sources, {}))
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            (output / "previews").mkdir()
+            for suffix in ("", "-dark"):
+                (output / f"previews/VoiceAssistant{suffix}.jpg").touch()
+            html = gallery.generate(output)[output / "index.html"]
+            self.assertIn(f"VoiceAssistant.jpg?v={frame[:12]}", html)
+            self.assertIn(f"VoiceAssistant-dark.jpg?v={frame[:12]}", html)
+
     def test_balances_nested_defaults_and_quoted_parentheses(self):
         signature = 'fun Example(text: String = ")", size: Int = f(1))'
         self.assertEqual(gallery.parameter_end(signature + " {}", 11), len(signature))

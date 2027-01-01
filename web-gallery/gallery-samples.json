@@ -4,7 +4,6 @@
     "group": "Feedback",
     "action": "Next action state",
     "code": "AsyncActionButton(\n    state = saveState, onClick = ::save,\n    widthPolicy = ActionButtonWidth.WidestLabel,\n    label = \"Save\", workingLabel = \"Saving\",\n    successLabel = \"Saved\", errorLabel = \"Retry\",\n)",
-    "tone": "peach",
     "replay": false,
     "summary": "Show progress, success and retry in the button that starts the action."
   },
@@ -13,7 +12,6 @@
     "group": "Layout",
     "action": "Refresh saved places",
     "code": "RefreshableContent(\n    hasContent = hasData, loading = refreshing,\n    error = error, onRetry = ::refresh,\n    placeholder = { Skeleton() },\n    empty = { Text(\"Nothing here yet\") },\n) { Collection(items) }",
-    "tone": "green",
     "replay": false,
     "summary": "Keep saved content visible while checking for updates or retrying a failed request.",
     "height": 356
@@ -23,7 +21,6 @@
     "group": "Audio",
     "action": "Play sample",
     "code": "AudioWaveform(\n    levels = sampledLevels, active = recording,\n    label = \"Recording\",\n)",
-    "tone": "lilac",
     "replay": false,
     "summary": "Draw a live waveform from a stream of audio levels."
   },
@@ -32,7 +29,6 @@
     "group": "Audio",
     "action": "Play sample",
     "code": "AudioLevelIcon(\n    level = audioLevel, active = recording,\n    label = \"Recording\",\n)",
-    "tone": "yellow",
     "replay": false,
     "summary": "Show microphone activity with five bars that fit in an icon slot."
   },
@@ -41,7 +37,6 @@
     "group": "Audio",
     "action": "Play sample",
     "code": "AudioActivityRing(level = audioLevel, active = recording) {\n    FilledIconButton(onClick = ::toggleRecording) {\n        Icon(micPainter, contentDescription = \"Toggle recording\")\n    }\n}",
-    "tone": "peach",
     "replay": false,
     "summary": "Add a ring around a recording button that expands with the input level."
   },
@@ -50,7 +45,6 @@
     "group": "Numbers",
     "action": "Change value",
     "code": "NumberPopIn(value = \"$1,250.50\")",
-    "tone": "peach",
     "replay": true,
     "summary": "Roll only the digits that change, keeping each place value aligned."
   },
@@ -59,7 +53,6 @@
     "group": "Text",
     "action": "Change label",
     "code": "TextStateSwap(text = status)",
-    "tone": "lilac",
     "replay": true,
     "summary": "Swap a short label with control over typography and replay."
   },
@@ -68,7 +61,6 @@
     "group": "Feedback",
     "action": "Swap icon",
     "code": "IconSwap(targetState = expanded) { open ->\n    Icon(if (open) closeIcon else menuIcon,\n        contentDescription = if (open) \"Close\" else \"Menu\")\n}",
-    "tone": "green",
     "replay": true,
     "summary": "Fade and scale one icon into another in the same space."
   },
@@ -77,7 +69,6 @@
     "group": "Feedback",
     "action": "Toggle completion",
     "code": "SuccessCheck(\n    complete = complete,\n    modifier = Modifier.size(32.dp),\n    replayKey = eventId,\n)",
-    "tone": "yellow",
     "replay": true,
     "summary": "Draw a check mark to confirm a completed action."
   },
@@ -86,7 +77,6 @@
     "group": "Feedback",
     "action": "Toggle completion",
     "code": "CompletionSpinner(\n    progress = { progress },\n    complete = complete,\n    style = CompletionSpinnerStyle.Wavy,\n)",
-    "tone": "green",
     "replay": false,
     "summary": "Turn a progress indicator into a check mark when work finishes."
   },
@@ -95,7 +85,6 @@
     "group": "Text",
     "action": "Replay reveal",
     "code": "TextReveal(\n    lines = listOf(\"Day one in Kyoto\",\n        \"Walk along the river.\"),\n    replayKey = eventId,\n)",
-    "tone": "lilac",
     "replay": true,
     "summary": "Bring in a few lines of text one after another."
   },
@@ -104,7 +93,6 @@
     "group": "Text",
     "action": "Replay shimmer",
     "code": "ShimmerText(text = \"Finding trains…\", active = running)",
-    "tone": "peach",
     "replay": true,
     "summary": "Sweep a highlight across the letters of a fixed label."
   },
@@ -113,7 +101,6 @@
     "group": "Text",
     "action": "Next activity",
     "code": "ThinkingStates(text = activityLabel, replayKey = eventId)",
-    "tone": "yellow",
     "replay": true,
     "summary": "Highlight the current task and switch labels as work progresses."
   },
@@ -122,7 +109,6 @@
     "group": "Text",
     "action": "Append words",
     "code": "StreamingText(text = receivedText, streamKey = responseId)",
-    "tone": "green",
     "replay": true,
     "summary": "Fade in new words as they arrive while keeping earlier text still."
   },
@@ -131,7 +117,6 @@
     "group": "Text",
     "action": "Add activity",
     "code": "ReasoningStream(entries = activityLog, maxVisibleEntries = 2)",
-    "tone": "lilac",
     "replay": false,
     "summary": "Scroll through the latest steps in a running task."
   },
@@ -140,7 +125,6 @@
     "group": "Layout",
     "action": "Toggle details",
     "code": "ExpandableCard(\n    expanded = expanded,\n    onExpandedChange = { expanded = it },\n    title = \"Delivery details\",\n) { Text(\"Arriving tomorrow\") }",
-    "tone": "peach",
     "replay": false,
     "summary": "Expand or collapse a card from its header."
   },
@@ -149,7 +133,6 @@
     "group": "Layout",
     "action": "Toggle delivery details",
     "code": "MotionContent(targetState = expanded) { showDetails ->\n    if (showDetails) DeliveryDetails() else DeliverySummary()\n}",
-    "tone": "yellow",
     "replay": false,
     "summary": "Swap entire layouts and animate the change in size, from a summary to full details."
   },
@@ -158,7 +141,6 @@
     "group": "Feedback",
     "action": "Change status",
     "code": "AnimatedStatusText(text = status)",
-    "tone": "green",
     "replay": false,
     "summary": "Transition between statuses like “Saving” and “Saved” and announce each update to screen readers."
   },
@@ -167,7 +149,6 @@
     "group": "Numbers",
     "action": "Change count",
     "code": "AnimatedCountBadge(count = unreadCount)",
-    "tone": "yellow",
     "replay": false,
     "summary": "Roll the count up or down and resize the badge to fit."
   },
@@ -176,7 +157,6 @@
     "group": "Layout",
     "action": "Toggle loading",
     "code": "LoadingContent(\n    loading = loading,\n    placeholder = { CollectionPlaceholder() },\n) { CollectionContent() }",
-    "tone": "lilac",
     "replay": false,
     "summary": "Show a placeholder for slower requests and fade in the result."
   },
@@ -185,7 +165,6 @@
     "group": "Feedback",
     "action": "Replay error",
     "code": "ErrorMark(replayKey = attempt)",
-    "tone": "peach",
     "replay": false,
     "summary": "Draw a cross in two strokes to signal a failed action."
   },
@@ -194,7 +173,6 @@
     "group": "Feedback",
     "action": "Toggle activity",
     "code": "LoadingDots(active = loading)",
-    "tone": "lilac",
     "replay": false,
     "summary": "Pulse three dots in sequence while work is pending."
   },
@@ -203,7 +181,6 @@
     "group": "Layout",
     "action": "Toggle pulse",
     "code": "Skeleton(Modifier.width(180.dp))",
-    "tone": "green",
     "replay": false,
     "summary": "Reserve space for loading content with a pulsing shape."
   },
@@ -212,7 +189,6 @@
     "group": "Layout",
     "action": "Toggle pulse",
     "code": "SkeletonGroup {\n    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {\n        Skeleton(Modifier.width(180.dp))\n        Skeleton(Modifier.width(112.dp))\n    }\n}",
-    "tone": "yellow",
     "replay": false,
     "summary": "Keep several loading placeholders pulsing in sync."
   },
@@ -221,7 +197,6 @@
     "group": "Text",
     "action": "Next phrase",
     "code": "RotatingText(listOf(\"Explore\", \"Create\", \"Share\"), index)",
-    "tone": "peach",
     "replay": false,
     "summary": "Cycle through phrases using an index you control. Screen readers won’t announce every change automatically."
   },
@@ -230,7 +205,6 @@
     "group": "Text",
     "action": "Toggle paragraph",
     "code": "ExpandableText(note, expanded, { expanded = it })",
-    "tone": "lilac",
     "replay": false,
     "summary": "Offer a “Show more” control only when the text wraps beyond the line limit."
   },
@@ -239,7 +213,6 @@
     "group": "Layout",
     "action": "Toggle itinerary",
     "code": "StaggeredContent(count = stops.size, visible = expanded, staggerMillis = 75, animateExit = true) { index ->\n    Text(stops[index])\n}",
-    "tone": "green",
     "replay": false,
     "summary": "Reveal an itinerary and hide it in reverse order."
   },
@@ -248,7 +221,6 @@
     "group": "Numbers",
     "action": "Advance second",
     "code": "AnimatedTimer(seconds = elapsedSeconds)",
-    "tone": "yellow",
     "replay": false,
     "summary": "Roll the digits of a clock or countdown as you update the elapsed time."
   },
@@ -257,7 +229,6 @@
     "group": "Numbers",
     "action": "Change value",
     "code": "AnimatedNumber(value = score)",
-    "tone": "peach",
     "replay": false,
     "summary": "Animate a value between two numbers and format each step."
   },
@@ -266,7 +237,6 @@
     "group": "Layout",
     "action": "Next page",
     "code": "AnimatedPageIndicator(current = index, count = 5, label = positionLabel)",
-    "tone": "lilac",
     "replay": false,
     "summary": "Mark the current page in a carousel or pager."
   },
@@ -275,7 +245,6 @@
     "group": "Layout",
     "action": "Next step",
     "code": "AnimatedStepIndicator(current = index, count = 5, label = positionLabel)",
-    "tone": "green",
     "replay": false,
     "summary": "Show how far someone has moved through a sequence of steps."
   },
@@ -284,16 +253,15 @@
     "group": "Audio",
     "action": "Seek forward",
     "code": "PlaybackWaveform(peaks, position, { position = it })",
-    "tone": "lilac",
     "replay": false,
     "summary": "Display playback progress and seek to a position on the waveform."
   },
   {
     "id": "LiveCaptionText",
+    "previewStep": 4,
     "group": "Text",
     "action": "Next word",
     "code": "LiveCaptionText(caption, spokenRange)",
-    "tone": "green",
     "replay": false,
     "summary": "Highlight spoken words as the audio plays without moving the surrounding text."
   },
@@ -302,7 +270,6 @@
     "group": "Text",
     "action": "Next highlight",
     "code": "TextHighlight(\n    text = sentence,\n    highlight = query,\n    replayKey = replay,\n)",
-    "tone": "yellow",
     "replay": true,
     "summary": "Sweep a theme-aware marker highlight behind target words or ranges without shifting layout."
   },
@@ -311,7 +278,6 @@
     "group": "Numbers",
     "action": "Change amount",
     "code": "AnimatedCurrency(\n    minorUnits = 125050L,\n    format = CurrencyFormat(),\n)",
-    "tone": "peach",
     "replay": true,
     "summary": "Format exact minor-unit amounts and roll changed digits with place-value continuity."
   },
@@ -320,7 +286,6 @@
     "group": "Numbers",
     "action": "Next delta",
     "code": "AnimatedDelta(\n    text = \"4.2%\",\n    direction = DeltaDirection.Positive,\n    prefix = \"+\",\n    contentDescription = \"Up 4.2 percent\",\n)",
-    "tone": "green",
     "replay": false,
     "summary": "Indicate upward, downward or neutral change with a directional icon, label and theme color."
   },
@@ -329,7 +294,6 @@
     "group": "Numbers",
     "action": "Change trend",
     "code": "AnimatedSparkline(\n    values = samples,\n    contentDescription = \"7-day activity trending upward\",\n    animationSpec = SparklineDefaults.animationSpec,\n)",
-    "tone": "lilac",
     "replay": true,
     "summary": "Trace the curve with a moving dot and spring between trends."
   },
@@ -338,7 +302,6 @@
     "group": "Text",
     "action": "Toggle length",
     "code": "FadeOverflowText(title, Modifier.width(216.dp))",
-    "tone": "lilac",
     "replay": false,
     "summary": "Fade the last visible line only when the label overflows."
   },
@@ -347,7 +310,6 @@
     "group": "Numbers",
     "action": "Change fraction",
     "code": "AnimatedFraction(done, total, label = \"$done of $total tasks\")",
-    "tone": "green",
     "replay": false,
     "summary": "Roll each side of a fraction independently as counts change."
   },
@@ -356,39 +318,39 @@
     "group": "Feedback",
     "action": "Replay warning",
     "code": "WarningMark(label = \"Check details\", replayKey = attempt)",
-    "tone": "yellow",
     "replay": false,
     "summary": "Draw a warning with a rounded stem and a finishing dot."
   },
   {
     "id": "StatusCheck",
+    "previewStep": 1,
     "group": "Feedback",
-    "action": "Next outcome",
+    "action": "Show success",
+    "steps": ["Show success", "Show warning", "Show error", "Clear outcome"],
     "code": "StatusCheck(status, label = outcomeLabel)",
-    "tone": "green",
     "replay": true,
-    "summary": "Change between success, warning and error in one stationary circle."
+    "summary": "Reveal, change and clear an outcome in one circle."
   },
   {
     "id": "Shake",
     "group": "Feedback",
     "action": "Reject code",
     "code": "Shake(attempt) {\n    Text(message, Modifier.highlightOnChange(attempt).padding(8.dp))\n}",
-    "tone": "peach",
     "replay": false,
     "summary": "Shake a validation message and highlight it on each attempt."
   },
   {
     "id": "TaskTimeline",
+    "previewStep": 2,
     "group": "Feedback",
     "action": "Next stage",
     "code": "TaskTimeline(tasks, taskKey = { it.name })",
-    "tone": "yellow",
     "replay": false,
     "summary": "Show completed, current and upcoming stages of a task."
   },
   {
     "id": "AiConversation",
+    "previewStep": 2,
     "group": "Recipes",
     "action": "Start reply",
     "steps": [
@@ -398,12 +360,12 @@
       "Next question"
     ],
     "title": "AI Conversation",
-    "tone": "lilac",
     "replay": false,
     "summary": "Follow a question through a streamed answer and a follow-up."
   },
   {
     "id": "VoiceAssistant",
+    "previewStep": 3,
     "group": "Recipes",
     "action": "Process command",
     "steps": [
@@ -415,7 +377,6 @@
       "Finish speaking",
       "Listen again"
     ],
-    "tone": "green",
     "replay": false,
     "summary": "Follow a voice command from listening to a word-by-word response."
   },
@@ -423,7 +384,6 @@
     "id": "SaveDraft",
     "group": "Recipes",
     "action": "Start simulation",
-    "tone": "peach",
     "replay": false,
     "summary": "Save a draft, recover from a connection failure and confirm success.",
     "steps": [
@@ -438,7 +398,6 @@
     "id": "StreamSummary",
     "group": "Recipes",
     "action": "Append text",
-    "tone": "lilac",
     "replay": false,
     "summary": "Stream a travel summary with inline emphasis and a loading indicator.",
     "steps": [
@@ -451,7 +410,6 @@
     "id": "VoiceNote",
     "group": "Recipes",
     "action": "Advance 1 second",
-    "tone": "green",
     "replay": false,
     "summary": "Simulate a recording session with an audio meter, timer and pause state.",
     "steps": [
@@ -465,7 +423,6 @@
     "id": "AccountOverview",
     "group": "Recipes",
     "action": "Update account",
-    "tone": "yellow",
     "replay": false,
     "summary": "Update a balance alongside the number of pending transfers.",
     "steps": [
@@ -476,7 +433,6 @@
     "id": "RefreshInbox",
     "group": "Recipes",
     "action": "Refresh inbox",
-    "tone": "peach",
     "replay": false,
     "summary": "Keep cached messages visible through refresh, failure and retry.",
     "steps": [
@@ -491,7 +447,6 @@
     "id": "UploadReport",
     "group": "Recipes",
     "action": "Advance upload",
-    "tone": "lilac",
     "replay": false,
     "summary": "Keep the progress ring and percentage in sync, then confirm the upload.",
     "steps": [

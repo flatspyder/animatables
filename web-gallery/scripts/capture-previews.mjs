@@ -34,14 +34,14 @@ try {
     path.join(resources, 'playground.html'),
     ...await kotlinFiles(path.join(root, 'catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples')),
   ]) sources.update(await readFile(file));
-  for (const { id, tone, height = 300 } of samples) {
+  for (const { id, previewStep = 0, height = 300 } of samples) {
     const hash = sources.copy();
-    hash.update(tone + ":" + height);
+    hash.update(previewStep + ":" + height);
     const digest = hash.digest('hex');
     if (builtSources[id] !== digest) throw new Error(`Built source differs for ${id}. Rebuild before capturing.`);
     await page.setViewportSize({width:432, height});
     for (const dark of [false, true]) {
-      const config = {type:"animatables-config", component:id, dark, tone, motion:false, step:0,
+      const config = {type:"animatables-config", component:id, dark, card:true, motion:false, step:previewStep,
         replay:0, request:++request};
       await page.evaluate(data => window.postMessage(data, location.origin), config);
       await page.locator(`html[data-rendered-request="${request}"]`).waitFor({state:"attached"});

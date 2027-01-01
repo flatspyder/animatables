@@ -114,13 +114,13 @@ private object GalleryState {
     var step by mutableStateOf(0)
     var prepare by mutableStateOf(false)
     var request by mutableIntStateOf(0)
-    var tone by mutableStateOf("")
+    var card by mutableStateOf(false)
     var spinnerWavy by mutableStateOf(false)
     var spinnerDeterminate by mutableStateOf(true)
     var customSuccessIcon by mutableStateOf(false)
 }
 
-private fun connect(update: (String, Boolean, Boolean, Int, Int, Boolean, Int, String, Boolean, Boolean, Boolean, Int, String, Boolean, Boolean, Boolean, String) -> Unit): Unit =
+private fun connect(update: (String, Boolean, Boolean, Int, Int, Boolean, Int, Boolean, Boolean, Boolean, Boolean, Int, String, Boolean, Boolean, Boolean, String) -> Unit): Unit =
     js(
         """{
     window.addEventListener('message', event => {
@@ -128,7 +128,7 @@ private fun connect(update: (String, Boolean, Boolean, Int, Int, Boolean, Int, S
         const data = event.data;
         if (data?.type !== 'animatables-config') return;
         update(String(data.component), Boolean(data.dark), Boolean(data.motion), Number(data.replay), Number(data.step),
-            Boolean(data.prepare), Number(data.request) || 0, String(data.tone || ''),
+            Boolean(data.prepare), Number(data.request) || 0, Boolean(data.card),
             Boolean(data.spinnerWavy), data.spinnerDeterminate !== false, Boolean(data.customSuccessIcon), Number(data.count) || 5,
             String(data.numberAnchor || 'Center'), Boolean(data.decimalComma), Boolean(data.rtl), Boolean(data.largeText),
             String(data.trendMotion || 'spring'));
@@ -158,7 +158,7 @@ private fun reportHeight(component: String, request: Int, height: Int): Unit = j
 )
 
 fun main() {
-    connect { component, dark, motion, replay, step, prepare, request, tone, spinnerWavy, spinnerDeterminate, customSuccessIcon, count, numberAnchor, decimalComma, rtl, largeText, trendMotion ->
+    connect { component, dark, motion, replay, step, prepare, request, card, spinnerWavy, spinnerDeterminate, customSuccessIcon, count, numberAnchor, decimalComma, rtl, largeText, trendMotion ->
         GalleryState.trendMotion = trendMotion
         GalleryState.rtl = rtl
         GalleryState.largeText = largeText
@@ -172,18 +172,16 @@ fun main() {
         GalleryState.step = step
         GalleryState.prepare = prepare
         GalleryState.request = request
-        GalleryState.tone = tone
+        GalleryState.card = card
         GalleryState.spinnerWavy = spinnerWavy
         GalleryState.spinnerDeterminate = spinnerDeterminate
         GalleryState.customSuccessIcon = customSuccessIcon
     }
     ComposeViewport(viewportContainerId = "playground") {
         val dark = GalleryState.dark
-        val previewSurface = if (dark) Color(0xFF131614) else when (GalleryState.tone) {
-            "peach" -> Color(0xFFF1E2DB)
-            "lilac" -> Color(0xFFE6E8E4)
-            "green" -> Color(0xFFDDE7DF)
-            "yellow" -> Color(0xFFF1E9CF)
+        val previewSurface = when {
+            dark -> Color(0xFF131614)
+            GalleryState.card -> Color.White
             else -> Color(0xFFF8F7F4)
         }
         val light = lightColorScheme(
@@ -233,7 +231,7 @@ fun main() {
             var warming by remember { mutableStateOf(false) }
             var variant by remember { mutableIntStateOf(0) }
             val preparationKey =
-                "${GalleryState.component}:${GalleryState.dark}:${GalleryState.tone}:" +
+                "${GalleryState.component}:${GalleryState.dark}:${GalleryState.card}:" +
                         "${GalleryState.spinnerWavy}:${GalleryState.spinnerDeterminate}:${GalleryState.customSuccessIcon}"
             AnimatablesMotion(enabled = GalleryState.motion && !warming) {
                 val component = GalleryState.component
@@ -262,7 +260,7 @@ fun main() {
                         contentAlignment = Alignment.Center
                     ) {
                         val baseDensity = LocalDensity.current.density
-                        val padding = if (GalleryState.tone.isEmpty() || maxWidth < 380.dp) 16.dp else 24.dp
+                        val padding = if (!GalleryState.card || maxWidth < 380.dp) 16.dp else 24.dp
                         // Exercise Skia's filtered offscreen layer during preparation as well as
                         // text shaping. Alpha-zero/display:none content would skip useful work.
                         val warmLayer = if (warming && variant < 2) Modifier.graphicsLayer {
@@ -274,7 +272,7 @@ fun main() {
                             LocalDensity provides Density(baseDensity, if (GalleryState.largeText) 1.3f else 1f)
                         ) {
                             var lastReportedHeight by remember(component, request) { mutableIntStateOf(-1) }
-                            val measure = if (warming || GalleryState.tone.isNotEmpty()) Modifier else Modifier.onSizeChanged { size ->
+                            val measure = if (warming || GalleryState.card) Modifier else Modifier.onSizeChanged { size ->
                                 val measured = kotlin.math.ceil(size.height / baseDensity).toInt()
                                 if (measured != lastReportedHeight) {
                                     lastReportedHeight = measured

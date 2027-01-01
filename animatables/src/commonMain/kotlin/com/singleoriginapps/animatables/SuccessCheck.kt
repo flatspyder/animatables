@@ -3,7 +3,6 @@ package com.singleoriginapps.animatables
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,7 +23,6 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.LayerOutsets
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -57,23 +55,13 @@ public fun SuccessCheck(
     pendingLabel: String = "Not complete",
     successIcon: (@Composable () -> Unit)? = null,
 ) {
-    val pending = MaterialTheme.colorScheme.outline
-    OutcomeFeedback(
-        complete = complete, modifier = modifier, replayKey = replayKey,
-        label = label, pendingLabel = pendingLabel, successIcon = successIcon,
-        fill = MaterialTheme.colorScheme.primaryContainer,
-        content = MaterialTheme.colorScheme.onPrimaryContainer,
-    ) { fraction, _ ->
-        Canvas(Modifier.matchParentSize()) {
-            val width = size.minDimension * CompletionMark.StrokeFraction
-            drawCircle(
-                pending,
-                (size.minDimension - width) / 2f,
-                alpha = 1f - fraction(),
-                style = Stroke(width),
-            )
-        }
-    }
+    StatusIndicator(
+        status = if (complete) CheckStatus.Success else null,
+        modifier = modifier,
+        label = if (complete) label else pendingLabel,
+        replayKey = replayKey,
+        successIcon = successIcon,
+    )
 }
 
 /** Shared entrance, replay and semantics for outcome marks and progress completion. */
@@ -98,7 +86,8 @@ internal fun OutcomeFeedback(
     val position = remember { Animatable(initial) }
     val pathProgress = remember { Animatable(initial) }
     var lastReplayKey by remember { mutableStateOf(replayKey) }
-    val clearing = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val clearing = if (glyph == null) MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    else remember { tween<Float>(240) }
     LaunchedEffect(complete, replayKey, enabled) {
         val target = if (complete) 1f else 0f
         val replay = replayKey != lastReplayKey
@@ -136,7 +125,10 @@ internal fun OutcomeFeedback(
     }
     // Keep color and glyph changes independent of the entrance. Read the animated
     // colors only when drawing so the cached check path survives the transition.
-    val changing = enabled && glyph != null
+    // Discard the outgoing symbol once fully hidden. A subsequent entrance starts
+    // directly with the requested ink, without first morphing from the old mark.
+    val visible by remember { derivedStateOf { appearance.value > 0f } }
+    val changing = enabled && glyph != null && visible
     val colorSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
     val background = if (changing) animateColorAsState(fill, colorSpec, label = "Outcome background") else null
     val foreground = if (changing) animateColorAsState(content, colorSpec, label = "Outcome symbol") else null
@@ -177,7 +169,8 @@ internal fun OutcomeFeedback(
                 alpha = alphaProgress
                 translationY = 40.dp.toPx() * (1f - spatialProgress)
                 rotationZ = 80f * (1f - focusProgress)
-                motionBlur(10.dp.toPx() * (1f - focusProgress), SuccessCheckBlurOutsets)
+                val blur = if (alphaProgress > 0f) 10.dp.toPx() * (1f - focusProgress) else 0f
+                motionBlur(blur, SuccessCheckBlurOutsets)
             }.drawWithCache {
                 val symbol = if (changing) displayed else glyph
                 val mark = if (symbol == null || symbol == CheckStatus.Success) CompletionMark(size) else null

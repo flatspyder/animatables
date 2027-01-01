@@ -43,7 +43,7 @@ Advance `RotatingText` from the host. Supply seconds to `AnimatedTimer` from a c
 
 ### In source for the next release
 
-For feedback that can change from an error to success, keep one `StatusCheck` mounted and update its `CheckStatus`. Changing `replayKey` repeats the whole entrance. `TaskTimeline` handles the same transition internally.
+Keep one `StatusCheck` mounted. Pass `null` for the pending outline, then set `CheckStatus.Success`, `Warning` or `Error`. The circle comes into focus on entry and blurs back to the outline when cleared. Changing a visible outcome redraws the symbol in place. Only change `replayKey` to repeat the entrance. `SuccessCheck`, `WarningMark`, `ErrorMark` and `TaskTimeline` share the same drawing and motion.
 
 ```kotlin
 StatusCheck(status = outcome, label = localizedOutcome)
@@ -78,7 +78,7 @@ Use `TaskTimeline(tasks, taskKey = { it.name })` if names are unique and stable 
 
 Open [Recipes](https://flatspyder.github.io/animatables/#recipes) in the web gallery. Try saving a draft offline, adding a styled sentence to a travel summary, pausing a voice note, updating a bank balance, refreshing an inbox and completing a file upload. Both the gallery and Android catalog show the same [Compose functions](catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples/Recipes.kt). Select **Imports** to include dependencies in the copied code. Select **Simulation** to include the [sample data and actions](catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples/RecipeScenarios.kt).
 
-The next release adds [AI Conversation](https://flatspyder.github.io/animatables/#AiConversation) and [Voice Assistant](https://flatspyder.github.io/animatables/#VoiceAssistant). Try them in the [local gallery](web-gallery/README.md). The first keeps the stream key stable across appends and changes it for a follow-up. The second pairs a level meter with caption highlighting and a processing state.
+The next release adds [AI Conversation](https://flatspyder.github.io/animatables/#AiConversation) and [Voice Assistant](https://flatspyder.github.io/animatables/#VoiceAssistant). Try them in the [local gallery](web-gallery/README.md). AI Conversation places `ThinkingStates(fromStart = true)` beside the activity indicator. The shimmer stops at the first words. The stream key stays stable across appends and changes for a follow-up. Voice Assistant uses `LiveCaptionText` to mark each spoken word with the theme’s primary color while keeping the whole caption readable.
 
 The examples use simulated events. Your app supplies real state, timestamps and audio samples. For inline styles use the `StreamingText(AnnotatedString)` overload. The host handles link interactions.
 
@@ -248,7 +248,7 @@ Entries marked *Next* are in source and will appear in the hosted gallery after 
 | [`AsyncActionButton`](https://flatspyder.github.io/animatables/#AsyncActionButton) | Native Material button coordinating `Idle`, `Working`, `Success`, and `Error` states with an anchored icon slot. |
 | [`CompletionSpinner`](https://flatspyder.github.io/animatables/#CompletionSpinner) | Circular Material progress indicator (standard or wavy) that transitions into a completion mark. |
 | [`SuccessCheck`](https://flatspyder.github.io/animatables/#SuccessCheck) | Standalone completion checkmark with animated stroke reveal and soft-focus accent. |
-| [`StatusCheck`](https://flatspyder.github.io/animatables/#StatusCheck) *Next* | One circle for success, warning and error with in-place symbol changes. |
+| [`StatusCheck`](https://flatspyder.github.io/animatables/#StatusCheck) *Next* | A pending outline and one circle for success, warning and error with in-place symbol changes. |
 | [`WarningMark`](https://flatspyder.github.io/animatables/#WarningMark) *Next* | Draws an exclamation mark with a rounded dot and localized label. |
 | [`ErrorMark`](https://flatspyder.github.io/animatables/#ErrorMark) | Two-stroke cross mark sharing `SuccessCheck`'s entrance and replay behavior for failed actions. |
 | [`Shake`](https://flatspyder.github.io/animatables/#Shake) *Next* | Moves grouped content together on a new validation attempt. |

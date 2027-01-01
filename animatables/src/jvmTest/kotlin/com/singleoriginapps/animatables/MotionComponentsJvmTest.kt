@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -51,6 +52,106 @@ class MotionComponentsJvmTest {
         }
 
         override fun close() = scene.close()
+    }
+
+    @Test
+    fun everyOutcomeSharesSuccessEntryAndSoftExitWithoutAColorFlash() {
+        var status by mutableStateOf<CheckStatus?>(null)
+        val colors = lightColorScheme(
+            primaryContainer = Color.Green, tertiaryContainer = Color.Yellow, errorContainer = Color.Red,
+        )
+        Frames {
+            MaterialTheme(colorScheme = colors) {
+                Column {
+                    StatusCheck(status)
+                    // Leave space for the translated layer and its blur fringe.
+                    Box(Modifier.size(48.dp))
+                    SuccessCheck(status != null)
+                }
+            }
+        }.use { frames ->
+            fun compareEdges(png: ByteArray, soft: Boolean) {
+                val image = ImageIO.read(png.inputStream())
+                // Different layer origins can round individual Skia blur samples differently.
+                // Compare the entire silhouette, independently of the color and symbol.
+                var alphaDifference = 0
+                var translucent = 0
+                for (y in 0 until 48) for (x in 0 until 48) {
+                    val alpha = image.getRGB(x, y) ushr 24
+                    val reference = image.getRGB(x, y + 96) ushr 24
+                    alphaDifference += kotlin.math.abs(alpha - reference)
+                    if (alpha in 8..245) translucent++
+                }
+                assertTrue(alphaDifference < 48 * 48 * 2, "Circle alpha difference $alphaDifference")
+                if (soft) assertTrue(translucent > 500, "Only $translucent soft pixels")
+            }
+            val pending = frames.advance(24)
+            for (outcome in CheckStatus.entries) {
+                status = outcome
+                compareEdges(frames.advance(5), soft = true)
+                compareEdges(frames.advance(50), soft = false)
+                status = null
+                val clearing = frames.advance(7)
+                compareEdges(clearing, soft = true)
+                if (outcome == CheckStatus.Error) {
+                    val rgb = ImageIO.read(clearing.inputStream()).getRGB(18, 24)
+                    assertTrue((rgb shr 16 and 255) > (rgb shr 8 and 255))
+                }
+                assertContentEquals(pending, frames.advance(32))
+            }
+        }
+    }
+
+    @Test
+    fun captionHighlightRemainsVisibleOnMatchingContainerAndMovesWithTheWord() {
+        var range by mutableStateOf<IntRange?>(null)
+        val colors = lightColorScheme(primary = Color.Blue, primaryContainer = Color.White)
+        Frames {
+            MaterialTheme(colorScheme = colors) {
+                LiveCaptionText("Alarm set for seven", range, Modifier.width(230.dp).background(Color.White))
+            }
+        }.use { frames ->
+            fun bluePixels(): List<Int> {
+                val image = ImageIO.read(frames.advance(3).inputStream())
+                return (0 until 230 * 90).filter { image.getRGB(it % 230, it / 230) == 0xff0000ff.toInt() }
+            }
+            assertTrue(bluePixels().isEmpty())
+            range = 0..4
+            val first = bluePixels()
+            range = 14..18
+            val last = bluePixels()
+            assertTrue(first.size > 300 && last.size > 300)
+            assertTrue(first.maxOf { it % 230 } < last.minOf { it % 230 })
+            range = 0..90
+            assertTrue(bluePixels().isEmpty())
+        }
+    }
+
+    @Test
+    fun thinkingLabelsStayAtTheIndicatorEdgeAsTheyGrowAndShrink() {
+        for (direction in LayoutDirection.entries) {
+            var label by mutableStateOf("Checking departures")
+            Frames {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    ThinkingStates(label, fromStart = true, modifier = Modifier.width(220.dp), active = false)
+                }
+            }.use { frames ->
+                fun edge(png: ByteArray): Int {
+                    val image = ImageIO.read(png.inputStream())
+                    return (0 until 220).first { distance ->
+                        val x = if (direction == LayoutDirection.Ltr) distance else 219 - distance
+                        (0 until 40).any { y -> image.getRGB(x, y) ushr 24 > 100 }
+                    }
+                }
+                val initial = edge(frames.advance(30))
+                assertTrue(initial < 5, "$direction: first label inset $initial")
+                for (next in listOf("Replying", "Reply complete", "Checking departures")) {
+                    label = next
+                    val inset = edge(frames.advance(25))
+                    assertTrue(inset < 5, "$direction: $next inset $inset")
+                }
+            }
+        }
     }
 
     @Test

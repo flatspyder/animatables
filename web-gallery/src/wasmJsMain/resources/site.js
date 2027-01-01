@@ -10,13 +10,18 @@ let browsing = components;
 const savedSteps = new Map();
 const actionLabel = (item, step = savedSteps.get(item.id) ?? 0) =>
   item.steps ? item.steps[step % item.steps.length] : item.action;
+function updateDemoActions(item, step = savedSteps.get(item.id) ?? 0) {
+  byId("advance").textContent = actionLabel(item, step);
+  const pending = item.id === "StatusCheck" && step % item.steps.length === 0;
+  byId("replay").hidden = !item.replay || pending;
+}
 const stepCallbacks = {
   restore: id => savedSteps.get(id),
   changed(id, step) {
     const item = components.find(c => c.id === id);
     if (!item.steps) return;
     savedSteps.set(id, step);
-    if (dialog.open && selected.id === id) byId("advance").textContent = actionLabel(item);
+    if (dialog.open && selected.id === id) updateDemoActions(item, step);
     if (inlineCard?.dataset.component === id) updateCardLabel(item);
   }
 };
@@ -35,13 +40,13 @@ let stageMinHeight = 0;
 const playButtonHtml = '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play';
 const inlineHost = byId("inline-preview");
 const inlineFrame = byId("inline-renderer");
-const cardContext = item => ({component:item.id, dark, tone:item.tone,
+const cardContext = item => ({component:item.id, dark, card:true,
   initialStep:0,
   spinnerWavy:false, spinnerDeterminate:true, customSuccessIcon:false,
   motion:!byId("motion").checked});
 const supportsSuccessIcon = id => ["SuccessCheck", "CompletionSpinner"].includes(id);
 const hasCount = id => ["AnimatedPageIndicator", "AnimatedStepIndicator"].includes(id);
-const modalContext = () => ({component:selected.id, dark, tone:"", initialStep:0,
+const modalContext = () => ({component:selected.id, dark, card:false, initialStep:0,
   trendMotion:selected.id === "AnimatedSparkline" ? byId("trend-motion").value : "spring",
   numberAnchor:selected.id === "NumberPopIn" ? byId("number-anchor").value : "Center",
   decimalComma:selected.id === "NumberPopIn" && byId("number-format").value === "comma",
@@ -203,7 +208,7 @@ function choose(id, navigate = true, params = new URLSearchParams()) {
   byId("selected-description").textContent = component.description;
   byId("selected-group").textContent = component.group;
   byId("selected-position").textContent = `${String(index + 1).padStart(2, "0")} / ${browsing.length}`;
-  byId("advance").textContent = actionLabel(component);
+  updateDemoActions(component);
   byId("trend-options").hidden = id !== "AnimatedSparkline";
   byId("trend-motion").value = "spring";
   byId("number-options").hidden = id !== "NumberPopIn";
@@ -239,7 +244,6 @@ function choose(id, navigate = true, params = new URLSearchParams()) {
     const paragraph = document.createElement("p"); paragraph.textContent = text; return paragraph;
   }));
   byId("source").href = `https://github.com/flatspyder/animatables/blob/main/${component.source}`;
-  byId("replay").hidden = !component.replay;
   byId("spinner-options").hidden = component.id !== "CompletionSpinner";
   byId("success-options").hidden = !supportsSuccessIcon(component.id);
   byId("api-details").open = false;

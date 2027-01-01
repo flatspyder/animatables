@@ -18,11 +18,11 @@ See the [changelog](CHANGELOG.md) for the release history and the [component gui
 
 | Open in the [local gallery](web-gallery/README.md) | What to check |
 | --- | --- |
-| `#StatusCheck`, `#WarningMark`, `#TaskTimeline` | Cycle all three symbols, then replay. Recover a failed upload. The existing circle stays in place through recovery. Only a new mark or explicit replay travels. |
+| `#StatusCheck`, `#WarningMark`, `#TaskTimeline` | Start from pending, cycle all three symbols and clear the outcome. Verify soft focus on entry and exit. Recover a failed upload. The existing circle stays in place through recovery. Only a new mark or explicit replay travels. |
 | `#AnimatedSparkline` | Replay the sweep and change trends mid-flight. The tip follows the path in either direction. Compare Spring, Smooth and Instant on the same data. The third series has fewer samples. |
 | `#FadeOverflowText`, `#AnimatedFraction` | Switch to a fitting label and cross 9 to 10. Check the last line’s reading edge and the single spoken ratio at 130% text. |
 | `#Shake`, `#StaggeredContent` | Press and cancel, retry twice, then toggle the itinerary during an exit. Disable motion and check that the requested state appears immediately. |
-| `#AiConversation`, `#VoiceAssistant` | Append a reply, start a new turn and advance the spoken words. The reply keeps its prefix, the caption stays still and the processing pulse stops. |
+| `#AiConversation`, `#VoiceAssistant` | Append a reply, start a new turn and advance the spoken words. Check that status labels start beside the indicator in both layout directions. The reply keeps its prefix, the caption stays still and the processing pulse stops. |
 
 The two assistant recipes bring the shared catalog to eight examples. They use simulated input. Real apps supply stream identity, response text, audio levels and spoken ranges.
 

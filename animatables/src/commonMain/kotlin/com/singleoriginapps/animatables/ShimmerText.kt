@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
@@ -100,7 +101,9 @@ public fun ShimmerText(
             .drawWithContent {
                 drawContent()
                 if (active && enabled && (repeating != null || running) && size.width > 0f) {
-                    val center = (-1f + (repeating?.value ?: progress.value) * 3f) * size.width
+                    val phase = repeating?.value ?: progress.value
+                    val position = if (layoutDirection == LayoutDirection.Rtl) 1f - phase else phase
+                    val center = (-1f + position * 3f) * size.width
                     val halfBand =
                         (size.width * ShimmerContrastTokens.HalfBandFraction).coerceAtLeast(12.dp.toPx())
                     // SrcIn recolors only the alpha laid down by native text in this isolated
