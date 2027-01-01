@@ -104,11 +104,8 @@ svg {
   letter-spacing:-1.1px;
   white-space:nowrap;
 }
-.wordmark svg {
-  height:34px;
-  width:34px;
+.wordmark img {
   margin-right:10px;
-  color:var(--accent);
 }
 .wordmark-dot {
   color:var(--accent);
@@ -358,13 +355,13 @@ h2 {
   [data-component="RefreshableContent"] .card-visual { min-height:424px; }
 }
 @container (max-width:360px) {
-  .card-header { padding:10px 10px 0 16px; gap:6px; }
-  .card-header h2 { font-size:.9375rem; }
+  .card-header { padding:13px 10px 0 16px; gap:6px; }
+  .playing .card-header h2 { font-size:.9375rem; }
   .playing .card-play:has(span:not(:empty)) { padding-inline:8px; }
 }
 @container (max-width:270px) {
   .card-header { padding-inline:12px 6px; }
-  .card-header h2 { font-size:.875rem; }
+  .card-header h2, .playing .card-header h2 { font-size:.875rem; }
   .card-actions { max-width:65%; }
 }
 /* Feature the two recipes and three compact samples only in the unfiltered grid. */
@@ -421,8 +418,9 @@ h2 {
   .site-header nav { font-size:.8125rem; }
   .site-header .github-link { display:none; }
   .site-header .wordmark { font-size:1.3125rem; }
-  .wordmark svg { width:26px; height:26px; margin-right:6px; }
+  .wordmark img { width:26px; height:26px; margin-right:6px; }
   .component-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .card-header { padding-top:10px; }
   .card-header h2 { font-size:1rem; }
   .gallery { column-gap:10px; }
   .filters button { font-size:.8125rem; padding:7px 10px; }
