@@ -314,13 +314,20 @@ private fun Demo(
         "The train leaves Kyoto at nine tomorrow. You can pick up your tickets at the station. Bring the card you used to book and your confirmation number."
     Column(
         Modifier.widthIn(max = when (component) {
-            "StreamSummary", "AccountOverview", "RefreshInbox" -> 360.dp
+            "AiConversation", "StreamSummary", "AccountOverview", "RefreshInbox" -> 360.dp
             else -> 460.dp
         }).fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         when (component) {
+            "FadeOverflowText" -> EverydaySample(component, step, replay, onStep = onStep)
+            "AnimatedFraction" -> EverydaySample(component, step, replay, onStep = onStep)
+            "WarningMark" -> EverydaySample(component, step, replay, onStep = onStep)
+            "StatusCheck" -> EverydaySample(component, step, replay, onStep = onStep)
+            "Shake" -> EverydaySample(component, step, replay, onStep = onStep)
+            "AiConversation" -> EverydaySample(component, step, replay, onStep = onStep)
+            "VoiceAssistant" -> EverydaySample(component, step, replay, onStep = onStep)
             "UploadReport" -> EverydaySample(component, step, onStep = onStep)
             "RefreshInbox" -> EverydaySample(component, step, onStep = onStep)
             "AccountOverview" -> EverydaySample(component, step, onStep = onStep)

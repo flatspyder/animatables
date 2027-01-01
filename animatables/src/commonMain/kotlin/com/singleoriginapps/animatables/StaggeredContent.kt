@@ -10,15 +10,63 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
- * Reveals a short column of [count] items in order. Hidden content leaves composition immediately.
+ * Reveals a short column of [count] items with independent fade and travel springs.
  *
- * Change [replayKey] to repeat the entrance. Use for small, non-interactive groups. Stagger
- * timing respects system [MotionDurationScale]; when motion is disabled, all items appear at
- * full opacity immediately.
+ * Space starts by [staggerMillis] (55 ms in the short overload), set [travel] to zero for
+ * a fade alone or use [reverse] to start at the bottom. Change [replayKey] to repeat the
+ * entrance. Hidden content leaves composition immediately. Use for non-interactive groups.
+ * System duration scale applies to delays and springs. Disabling motion finishes the group
+ * immediately and re-enabling it leaves settled rows still.
  */
+@Composable
+public fun StaggeredContent(
+    count: Int,
+    staggerMillis: Int,
+    modifier: Modifier = Modifier,
+    visible: Boolean = true,
+    replayKey: Any = Unit,
+    travel: Dp = 12.dp,
+    reverse: Boolean = false,
+    content: @Composable (Int) -> Unit,
+) {
+    require(count >= 0) { "count must be nonnegative" }
+    require(staggerMillis >= 0) { "staggerMillis must be nonnegative" }
+    require(travel.value.isFinite()) { "travel must be finite" }
+    if (!visible) return
+    val enabled = rememberMotionEnabled()
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    Column(modifier) {
+        repeat(count) { index ->
+            val opacity = remember(replayKey) { Animatable(if (enabled) 0f else 1f) }
+            val position = remember(replayKey) { Animatable(if (enabled) 0f else 1f) }
+            val order = if (reverse) count - index - 1 else index
+            LaunchedEffect(opacity, enabled, order, staggerMillis) {
+                if (!enabled) {
+                    opacity.snapTo(1f)
+                    position.snapTo(1f)
+                } else if (opacity.value != 1f || position.value != 1f) {
+                    val scale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+                    if (opacity.value == 0f) delay((staggerMillis.toLong() * order * scale).toLong())
+                    launch { opacity.animateTo(1f, effects) }
+                    position.animateTo(1f, spatial)
+                }
+            }
+            Box(Modifier.graphicsLayer {
+                alpha = if (enabled) opacity.value.coerceIn(0f, 1f) else 1f
+                translationY = if (enabled) (1f - position.value) * travel.toPx() else 0f
+            }) { content(index) }
+        }
+    }
+}
+
+/** Reveals a short column at 55 ms intervals. Change [replayKey] to repeat the entrance. */
 @Composable
 public fun StaggeredContent(
     count: Int,
@@ -27,24 +75,5 @@ public fun StaggeredContent(
     replayKey: Any = Unit,
     content: @Composable (Int) -> Unit,
 ) {
-    require(count >= 0) { "count must be nonnegative" }
-    if (!visible) return
-    val enabled = rememberMotionEnabled()
-    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    Column(modifier) {
-        repeat(count) { index ->
-            val amount = remember(enabled, replayKey) { Animatable(if (enabled) 0f else 1f) }
-            LaunchedEffect(amount) {
-                if (enabled) {
-                    val scale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-                    if (scale > 0f && index > 0) kotlinx.coroutines.delay((55L * index * scale).toLong())
-                    amount.animateTo(1f, spec)
-                }
-            }
-            Box(Modifier.graphicsLayer {
-                alpha = amount.value.coerceIn(0f, 1f)
-                translationY = (1f - alpha) * 12.dp.toPx()
-            }) { content(index) }
-        }
-    }
+    StaggeredContent(count, 55, modifier, visible, replayKey, content = content)
 }

@@ -1,6 +1,8 @@
 package com.singleoriginapps.animatables
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -85,7 +87,7 @@ internal fun OutcomeFeedback(
     fill: Color,
     content: Color,
     successIcon: (@Composable () -> Unit)?,
-    glyph: OutcomeGlyph = OutcomeGlyph.Check,
+    glyph: CheckStatus? = null,
     initialCompleteStatic: Boolean = false,
     enabled: Boolean = rememberMotionEnabled(),
     pendingSemantics: SemanticsPropertyReceiver.() -> Unit = {},
@@ -132,6 +134,24 @@ internal fun OutcomeFeedback(
             }
         }
     }
+    // Keep color and glyph changes independent of the entrance. Read the animated
+    // colors only when drawing so the cached check path survives the transition.
+    val changing = enabled && glyph != null
+    val colorSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val background = if (changing) animateColorAsState(fill, colorSpec, label = "Outcome background") else null
+    val foreground = if (changing) animateColorAsState(content, colorSpec, label = "Outcome symbol") else null
+    var displayed by remember(changing, replayKey) { mutableStateOf(glyph) }
+    val stroke = if (changing) remember(replayKey) { Animatable(1f) } else null
+    if (stroke != null) {
+        LaunchedEffect(glyph, stroke) {
+            // A reversal during erasure extends the current stroke again.
+            if (displayed != glyph) {
+                stroke.animateTo(0f, tween(95))
+                displayed = glyph
+            }
+            if (stroke.value < 1f) stroke.animateTo(1f, tween(240, easing = ReferenceRevealTokens.Decelerate))
+        }
+    }
     val showPending by remember { derivedStateOf { appearance.value < .999f || appearance.isRunning } }
     Box(
         modifier.size(48.dp).clearAndSetSemantics {
@@ -159,15 +179,19 @@ internal fun OutcomeFeedback(
                 rotationZ = 80f * (1f - focusProgress)
                 motionBlur(10.dp.toPx() * (1f - focusProgress), SuccessCheckBlurOutsets)
             }.drawWithCache {
-                val mark = if (glyph == OutcomeGlyph.Check) CompletionMark(size) else null
+                val symbol = if (changing) displayed else glyph
+                val mark = if (symbol == null || symbol == CheckStatus.Success) CompletionMark(size) else null
                 onDrawBehind {
                     val drawn = if (!enabled) {
                         if (complete) 1f else 0f
-                    } else pathProgress.value.coerceIn(0f, 1f)
+                    } else (pathProgress.value * (stroke?.value ?: 1f)).coerceIn(0f, 1f)
+                    val circle = background?.value ?: fill
+                    val ink = foreground?.value ?: content
                     when {
                         successIcon != null -> drawCircle(fill)
-                        mark != null -> with(mark) { draw(fill, content, drawn) }
-                        else -> drawErrorMark(fill, content, drawn)
+                        mark != null -> with(mark) { draw(circle, ink, drawn) }
+                        symbol == CheckStatus.Warning -> drawWarningMark(circle, ink, drawn)
+                        else -> drawErrorMark(circle, ink, drawn)
                     }
                 }
             },

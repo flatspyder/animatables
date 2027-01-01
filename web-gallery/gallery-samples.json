@@ -238,7 +238,7 @@
     "id": "StaggeredContent",
     "group": "Layout",
     "action": "Replay entrance",
-    "code": "StaggeredContent(count = 3) { index ->\n    Text(stops[index])\n}",
+    "code": "StaggeredContent(count = 3, staggerMillis = 75, replayKey = replay) { index ->\n    Text(stops[index])\n}",
     "tone": "green",
     "replay": false,
     "summary": "Reveal a short list one item at a time."
@@ -328,10 +328,55 @@
     "id": "AnimatedSparkline",
     "group": "Numbers",
     "action": "Change trend",
-    "code": "AnimatedSparkline(\n    values = samples,\n    contentDescription = \"7-day activity trending upward\",\n)",
+    "code": "AnimatedSparkline(\n    values = samples,\n    contentDescription = \"7-day activity trending upward\",\n    animationSpec = MotionScheme.expressive().defaultSpatialSpec(),\n)",
     "tone": "lilac",
     "replay": true,
-    "summary": "Reveal and morph a compact sparkline directly from caller-supplied values."
+    "summary": "Trace the curve with a moving dot and spring between trends."
+  },
+  {
+    "id": "FadeOverflowText",
+    "group": "Text",
+    "action": "Toggle length",
+    "code": "FadeOverflowText(title, Modifier.width(216.dp))",
+    "tone": "lilac",
+    "replay": false,
+    "summary": "Fade the last visible line only when the label overflows."
+  },
+  {
+    "id": "AnimatedFraction",
+    "group": "Numbers",
+    "action": "Change fraction",
+    "code": "AnimatedFraction(done, total, label = \"$done of $total tasks\")",
+    "tone": "green",
+    "replay": false,
+    "summary": "Roll each side of a fraction independently as counts change."
+  },
+  {
+    "id": "WarningMark",
+    "group": "Feedback",
+    "action": "Replay warning",
+    "code": "WarningMark(label = \"Check details\", replayKey = attempt)",
+    "tone": "yellow",
+    "replay": false,
+    "summary": "Draw a warning with a rounded stem and a finishing dot."
+  },
+  {
+    "id": "StatusCheck",
+    "group": "Feedback",
+    "action": "Next outcome",
+    "code": "StatusCheck(status, label = outcomeLabel)",
+    "tone": "green",
+    "replay": true,
+    "summary": "Change between success, warning and error in one stationary circle."
+  },
+  {
+    "id": "Shake",
+    "group": "Feedback",
+    "action": "Reject code",
+    "code": "Shake(attempt) {\n    Text(message, Modifier.highlightOnChange(attempt).padding(8.dp))\n}",
+    "tone": "peach",
+    "replay": false,
+    "summary": "Shake a validation message and highlight it on each attempt."
   },
   {
     "id": "TaskTimeline",
@@ -341,6 +386,38 @@
     "tone": "yellow",
     "replay": false,
     "summary": "Show completed, current and upcoming stages of a task."
+  },
+  {
+    "id": "AiConversation",
+    "group": "Recipes",
+    "action": "Start reply",
+    "steps": [
+      "Start reply",
+      "Append words",
+      "Finish reply",
+      "Next question"
+    ],
+    "title": "AI Conversation",
+    "tone": "lilac",
+    "replay": false,
+    "summary": "Follow a question through a streamed answer and a follow-up."
+  },
+  {
+    "id": "VoiceAssistant",
+    "group": "Recipes",
+    "action": "Process command",
+    "steps": [
+      "Process command",
+      "Start speaking",
+      "Next word",
+      "Next word",
+      "Next word",
+      "Finish speaking",
+      "Listen again"
+    ],
+    "tone": "green",
+    "replay": false,
+    "summary": "Follow a voice command from listening to a word-by-word response."
   },
   {
     "id": "SaveDraft",

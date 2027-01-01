@@ -1,5 +1,6 @@
 package com.singleoriginapps.animatables.catalog.demos
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -12,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -159,6 +161,7 @@ internal fun AnimatedSparklineDemo() {
     var index by rememberSaveable { mutableIntStateOf(0) }
     var replay by rememberSaveable { mutableIntStateOf(0) }
     var showArea by rememberSaveable { mutableStateOf(true) }
+    var spring by rememberSaveable { mutableStateOf(true) }
     val series = listOf(
         listOf(12f, 15f, 13f, 19f, 22f, 20f, 28f, 31f) to "7-day activity trending upward",
         listOf(34f, 30f, 31f, 26f, 22f, 24f, 18f, 16f) to "7-day activity trending downward",
@@ -173,11 +176,18 @@ internal fun AnimatedSparklineDemo() {
                 .fillMaxWidth()
                 .height(64.dp),
             showAreaFill = showArea,
+            animationSpec = if (spring) MotionScheme.expressive().defaultSpatialSpec() else tween(650),
             replayKey = replay,
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(showArea, { showArea = it })
-            Text("Area fill", style = MaterialTheme.typography.labelMedium)
+        FlowRow {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(showArea, { showArea = it })
+                Text("Area fill", style = MaterialTheme.typography.labelMedium)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(spring, { spring = it })
+                Text("Spring motion", style = MaterialTheme.typography.labelMedium)
+            }
         }
         DemoActions(
             "Change trend",

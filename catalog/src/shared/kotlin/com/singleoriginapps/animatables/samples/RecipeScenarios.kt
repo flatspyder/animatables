@@ -91,3 +91,47 @@ internal fun UploadReportSample(step: Int) {
         UploadReport("Quarterly report.pdf", (step % 5) / 4f)
     }
 }
+
+@Composable
+internal fun AiConversationSample(step: Int) {
+    val stage = step % 4
+    val outbound = step / 4 % 2 == 0
+    val answer = if (outbound) {
+        "Take the 09:30 express. You’ll reach Porto at 12:20."
+    } else {
+        "There’s a 17:45 return train. It arrives in Lisbon at 20:35."
+    }
+    val end = when (stage) {
+        0 -> 0
+        1 -> answer.indexOf('.') + 1
+        2 -> answer.lastIndexOf(' ')
+        else -> answer.length
+    }
+    AiConversation(
+        prompt = if (outbound) "When can I get to Porto?" else "And the return trip?",
+        reply = answer.take(end),
+        turnId = step / 4L,
+        complete = stage == 3,
+        reservedReply = answer,
+    )
+}
+
+@Composable
+internal fun VoiceAssistantSample(step: Int) {
+    val stage = step % 7
+    val reply = "Alarm set for seven"
+    val speaking = stage in 2..5
+    VoiceAssistant(
+        status = when (stage) {
+            0 -> "Listening"
+            1 -> "Setting alarm"
+            6 -> "Done"
+            else -> "Speaking"
+        },
+        caption = if (stage < 2) "Wake me at seven" else reply,
+        spokenWord = if (speaking) Regex("\\S+").findAll(reply).elementAt(stage - 2).range else null,
+        level = listOf(.68f, 0f, .82f, .54f, .28f, .94f, 0f)[stage],
+        audioActive = stage == 0 || speaking,
+        processing = stage == 1,
+    )
+}

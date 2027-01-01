@@ -1,14 +1,11 @@
 package com.singleoriginapps.animatables
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-
-internal enum class OutcomeGlyph { Check, Cross }
 
 /**
  * Brings a failure mark into focus and draws its two strokes in sequence.
@@ -23,13 +20,7 @@ public fun ErrorMark(
     label: String = "Error",
     replayKey: Any = Unit,
 ) {
-    OutcomeFeedback(
-        complete = true, modifier = modifier, replayKey = replayKey,
-        label = label, pendingLabel = label, glyph = OutcomeGlyph.Cross,
-        fill = MaterialTheme.colorScheme.errorContainer,
-        content = MaterialTheme.colorScheme.onErrorContainer,
-        successIcon = null,
-    ) { _, _ -> }
+    StatusCheck(CheckStatus.Error, modifier, label, replayKey)
 }
 
 internal fun DrawScope.drawErrorMark(fill: Color, ink: Color, progress: Float) {

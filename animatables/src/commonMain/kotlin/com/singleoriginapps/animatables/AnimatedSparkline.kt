@@ -1,9 +1,11 @@
 package com.singleoriginapps.animatables
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,10 +17,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
@@ -33,7 +35,9 @@ import androidx.compose.ui.unit.dp
  * reference line with an optional end-point dot. The component owns no sampling or polling clock.
  *
  * The curve reveals along the reading direction and smoothly morphs between series updates using
- * [MaterialTheme.motionScheme] default effects motion. Enable [showAreaFill] for a soft vertical
+ * the Material Expressive spatial spring. Supply a finite [animationSpec] for updates and,
+ * optionally, a separate [revealSpec] for the initial sweep and replay. The end dot tracks
+ * the leading edge of the stroke. Enable [showAreaFill] for a soft vertical
  * wash beneath the curve and [showEndDot] to emphasize the latest point. In right-to-left layouts,
  * the series flows right to left unless [mirrorInRtl] is `false`. Change [replayKey] to replay the
  * reveal sweep.
@@ -57,6 +61,8 @@ public fun AnimatedSparkline(
     endDotRadius: Dp = 3.5.dp,
     mirrorInRtl: Boolean = true,
     replayKey: Any = Unit,
+    animationSpec: FiniteAnimationSpec<Float> = MotionScheme.expressive().defaultSpatialSpec(),
+    revealSpec: FiniteAnimationSpec<Float> = animationSpec,
 ) {
     require(strokeWidth >= 0.dp) { "strokeWidth must be nonnegative" }
     require(endDotRadius >= 0.dp) { "endDotRadius must be nonnegative" }
@@ -69,37 +75,23 @@ public fun AnimatedSparkline(
     val morph = remember { Animatable(1f) }
     var fromSeries by remember { mutableStateOf(normalized) }
     var toSeries by remember { mutableStateOf(normalized) }
-    var initialized by remember { mutableStateOf(false) }
     var lastReplayKey by remember { mutableStateOf(replayKey) }
 
-    val motionSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val measure = remember { PathMeasure() }
+    val curve = remember { Path() }
+    val segment = remember { Path() }
+    val area = remember { Path() }
 
     LaunchedEffect(normalized, enabled) {
-        if (!initialized) {
-            initialized = true
-            fromSeries = normalized
-            toSeries = normalized
-            morph.snapTo(1f)
-            return@LaunchedEffect
-        }
-        if (normalized == toSeries) {
-            if (!enabled) morph.snapTo(1f)
-            return@LaunchedEffect
-        }
         if (!enabled) {
             fromSeries = normalized
             toSeries = normalized
             morph.snapTo(1f)
-        } else {
-            val currentSnapshot = interpolateSparklineSeries(
-                from = fromSeries,
-                to = toSeries,
-                fraction = morph.value.coerceIn(0f, 1f),
-            )
-            fromSeries = currentSnapshot
+        } else if (normalized != toSeries) {
+            fromSeries = interpolateSparklineSeries(fromSeries, toSeries, morph.value)
             toSeries = normalized
             morph.snapTo(0f)
-            morph.animateTo(1f, motionSpec)
+            morph.animateTo(1f, animationSpec)
         }
     }
 
@@ -113,7 +105,7 @@ public fun AnimatedSparkline(
                 reveal.snapTo(0f)
             }
             if (reveal.value < 1f) {
-                reveal.animateTo(1f, motionSpec)
+                reveal.animateTo(1f, revealSpec)
             }
         }
     }
@@ -134,7 +126,7 @@ public fun AnimatedSparkline(
         val chartHeight = (size.height - pad * 2f).coerceAtLeast(0f)
 
         val revealFraction = if (enabled) reveal.value.coerceIn(0f, 1f) else 1f
-        val morphFraction = if (enabled) morph.value.coerceIn(0f, 1f) else 1f
+        val morphFraction = if (enabled) morph.value else 1f
         val points = if (enabled) {
             interpolateSparklineSeries(fromSeries, toSeries, morphFraction)
         } else {
@@ -154,96 +146,56 @@ public fun AnimatedSparkline(
 
         val rtl = mirrorInRtl && layoutDirection == LayoutDirection.Rtl
         if (revealFraction <= 0.001f) return@Canvas
-        val revealedSpan = pad + chartWidth * revealFraction + strokePx / 2f
-        val clipLeft = if (rtl) (size.width - revealedSpan).coerceAtLeast(0f) else 0f
-        val clipRight = if (rtl) size.width else revealedSpan.coerceAtMost(size.width)
-
+        val startX = if (rtl) size.width - pad else pad
+        val endX = if (rtl) pad else size.width - pad
+        fun y(index: Int) = pad + chartHeight * (1f - points[index])
+        if (chartWidth <= 0f || chartHeight <= 0f) return@Canvas
+        curve.reset()
+        curve.moveTo(startX, y(0))
         if (points.size == 1) {
-            val y = pad + chartHeight * (1f - points[0])
-            val startX = if (rtl) size.width - pad else pad
-            val endX = if (rtl) pad else size.width - pad
-            clipRect(left = clipLeft, top = 0f, right = clipRight, bottom = size.height) {
-                drawLine(
-                    color = lineColor,
-                    start = Offset(startX, y),
-                    end = Offset(endX, y),
-                    strokeWidth = strokePx,
-                    cap = StrokeCap.Round,
-                )
-            }
-            if (showEndDot && dotPx > 0f) {
-                val dotFactor = if (!enabled) 1f else ((revealFraction - 0.7f) / 0.3f).coerceIn(0f, 1f)
-                if (dotFactor > 0f) {
-                    drawCircle(
-                        color = lineColor,
-                        radius = dotPx * dotFactor,
-                        center = Offset(endX, y),
-                        alpha = dotFactor,
-                    )
-                }
-            }
-            return@Canvas
-        }
-
-        val lastIndex = points.lastIndex
-        val coords = List(points.size) { index ->
-            val t = index.toFloat() / lastIndex
-            val x = if (rtl) pad + chartWidth * (1f - t) else pad + chartWidth * t
-            val y = pad + chartHeight * (1f - points[index])
-            Offset(x, y)
-        }
-
-        val linePath = Path().apply {
-            moveTo(coords.first().x, coords.first().y)
-            for (index in 1 until coords.size) {
-                val prev = coords[index - 1]
-                val curr = coords[index]
-                val midX = (prev.x + curr.x) / 2f
-                cubicTo(midX, prev.y, midX, curr.y, curr.x, curr.y)
+            curve.lineTo(endX, y(0))
+        } else {
+            val dx = (endX - startX) / points.lastIndex
+            for (index in 1..points.lastIndex) {
+                val x = startX + dx * index
+                val midX = x - dx * .5f
+                curve.cubicTo(midX, y(index - 1), midX, y(index), x, y(index))
             }
         }
 
-        clipRect(left = clipLeft, top = 0f, right = clipRight, bottom = size.height) {
-            if (showAreaFill && areaFillColor.alpha > 0f) {
-                val fillPath = Path().apply {
-                    addPath(linePath)
-                    lineTo(coords.last().x, size.height - pad)
-                    lineTo(coords.first().x, size.height - pad)
-                    close()
-                }
-                drawPath(
-                    path = fillPath,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(areaFillColor, areaFillColor.copy(alpha = 0f)),
-                        startY = pad,
-                        endY = size.height - pad,
-                    ),
-                )
-            }
-
-            if (strokeWidth > 0.dp) {
-                drawPath(
-                    path = linePath,
-                    color = lineColor,
-                    style = Stroke(
-                        width = strokePx,
-                        cap = StrokeCap.Round,
-                        join = StrokeJoin.Round,
-                    ),
-                )
-            }
+        // Trim by arc length so the tip stays attached even on steep segments and in RTL.
+        val line: Path
+        val tip: Offset
+        if (revealFraction < 1f) {
+            measure.setPath(curve, false)
+            val distance = measure.length * revealFraction
+            segment.reset()
+            if (!measure.getSegment(0f, distance, segment, true)) return@Canvas
+            line = segment
+            tip = measure.getPosition(distance)
+        } else {
+            line = curve
+            tip = Offset(endX, y(points.lastIndex))
         }
-
-        if (showEndDot && dotPx > 0f) {
-            val dotFactor = if (!enabled) 1f else ((revealFraction - 0.7f) / 0.3f).coerceIn(0f, 1f)
-            if (dotFactor > 0f) {
-                drawCircle(
-                    color = lineColor,
-                    radius = dotPx * dotFactor,
-                    center = coords.last(),
-                    alpha = dotFactor,
-                )
-            }
+        if (points.size > 1 && showAreaFill && areaFillColor.alpha > 0f) {
+            area.reset()
+            area.addPath(line)
+            area.lineTo(tip.x, size.height - pad)
+            area.lineTo(startX, size.height - pad)
+            area.close()
+            drawPath(
+                area,
+                Brush.verticalGradient(
+                    listOf(areaFillColor, areaFillColor.copy(alpha = 0f)),
+                    startY = pad, endY = size.height - pad,
+                ),
+            )
+        }
+        if (strokeWidth > 0.dp) {
+            drawPath(line, lineColor, style = Stroke(strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        if (dotPx > 0f) {
+            drawCircle(lineColor, dotPx * (revealFraction / .12f).coerceAtMost(1f), tip)
         }
     }
 }
@@ -254,9 +206,9 @@ internal fun normalizeSparklineValues(values: List<Float>): List<Float> {
     if (finite.size == 1) return listOf(0.5f)
     val minValue = finite.min()
     val maxValue = finite.max()
-    val span = maxValue - minValue
-    if (span == 0f) return List(finite.size) { 0.5f }
-    return finite.map { ((it - minValue) / span).coerceIn(0f, 1f) }
+    val span = maxValue.toDouble() - minValue
+    if (span == 0.0) return List(finite.size) { 0.5f }
+    return finite.map { ((it.toDouble() - minValue) / span).toFloat() }
 }
 
 internal fun resampleSparklineSeries(series: List<Float>, count: Int): List<Float> {
@@ -278,9 +230,11 @@ internal fun interpolateSparklineSeries(
     to: List<Float>,
     fraction: Float,
 ): List<Float> {
-    val t = normalizedFraction(fraction)
+    // A spatial spring can settle past its target. Bound each y coordinate, keeping
+    // interior samples responsive without drawing outside the plot.
+    val t = if (fraction.isFinite()) fraction.coerceIn(0f, 1.15f) else normalizedFraction(fraction)
     if (to.isEmpty()) return emptyList()
-    if (from.isEmpty() || t >= 1f) return to
+    if (from.isEmpty() || t == 1f || (t > 1f && from.size != to.size)) return to
     if (t <= 0f) return from
     val count = maxOf(from.size, to.size)
     val a = resampleSparklineSeries(from, count)

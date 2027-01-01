@@ -94,8 +94,11 @@ public fun TaskTimeline(
                             color = colors.onSurfaceVariant,
                         )
                         TaskStatus.Active -> LoadingDots(Modifier.width(26.dp), label = null)
-                        TaskStatus.Complete -> SuccessCheck(true, Modifier.size(28.dp))
-                        TaskStatus.Failed -> ErrorMark(Modifier.size(28.dp))
+                        TaskStatus.Complete, TaskStatus.Failed -> StatusCheck(
+                            status = if (task.status == TaskStatus.Complete) CheckStatus.Success else CheckStatus.Error,
+                            modifier = Modifier.size(28.dp),
+                            label = task.description,
+                        )
                     }
                 }
                 Column {

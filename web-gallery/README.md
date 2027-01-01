@@ -99,7 +99,9 @@ callbacks and custom icons belong to the host.
 
 ## Recipes and inspection
 
-The `#recipes` route filters the gallery to six shared Compose examples. Recipe entries in `gallery-samples.json` refer to functions in `Recipes.kt`. The generator extracts each state-hoisted composable and its imports for both hosts. Put demo state in a matching `<Name>Sample` function in `RecipeScenarios.kt`. The optional **Simulation** view includes that function. Keep both functions self-contained so the copied example can run outside the catalog. List the action for each stage in `steps`. The Android build generates the same strings and action labels under `catalog/build/`.
+The `#recipes` route filters the gallery to eight shared Compose examples. Recipe entries in `gallery-samples.json` refer to functions in `Recipes.kt`. The generator extracts each state-hoisted composable and its imports for both hosts. Put demo state in a matching `<Name>Sample` function in `RecipeScenarios.kt`. The optional **Simulation** view includes that function. Keep both functions self-contained so the copied example can run outside the catalog. List the action for each stage in `steps`. The Android build generates the same strings and action labels under `catalog/build/`.
+
+Try `#AiConversation` to append a reply and ask a follow-up, or `#VoiceAssistant` to advance from listening through processing and spoken captions. Both use simulated data and work without an AI service, audio permissions or playback.
 
 Card and detail actions advance the same recipe. Previous and next follow the current search and category. Select a resting preview to activate it without advancing, or use **Play** to advance immediately.
 

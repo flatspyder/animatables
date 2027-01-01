@@ -16,7 +16,7 @@ import com.singleoriginapps.animatables.catalog.demos.actionFor
 import com.singleoriginapps.animatables.catalog.model.Collection
 import com.singleoriginapps.animatables.catalog.model.Demo
 
-internal val readingExamples = setOf("AccountOverview", "RefreshInbox", "StreamSummary", "refresh", "streaming")
+internal val readingExamples = setOf("AiConversation", "AccountOverview", "RefreshInbox", "StreamSummary", "refresh", "streaming")
 
 @Composable
 internal fun DemoStage(

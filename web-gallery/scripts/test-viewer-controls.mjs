@@ -16,6 +16,7 @@ const showcase = new Set(['LiveCaptionText', 'TaskTimeline', 'PlaybackWaveform',
   ...samples.filter(item => item.group === 'Recipes').map(item => item.id)]);
 const everyday = new Set([
   'AsyncActionButton', 'ErrorMark', 'LoadingDots', 'Skeleton', 'SkeletonGroup', 'RotatingText',
+  'FadeOverflowText', 'AnimatedFraction', 'StatusCheck', 'WarningMark', 'Shake', 'AnimatedSparkline',
   'ExpandableText', 'StaggeredContent', 'AnimatedNumber', 'AnimatedTimer',
   'AnimatedPageIndicator', 'AnimatedStepIndicator'
 ]);
@@ -359,9 +360,11 @@ try {
   }
   if (focus === 'showcase' || focus === 'all') {
     await page.click('[data-filter="Recipes"]');
-    assert.equal(await page.locator('article[data-component]:visible').count(), 6);
+    const recipes = samples.filter(sample => sample.group === 'Recipes').map(sample => sample.id);
+    const position = id => String(recipes.indexOf(id) + 1).padStart(2, '0') + ' / ' + recipes.length;
+    assert.equal(await page.locator('article[data-component]:visible').count(), recipes.length);
     await open('StreamSummary');
-    assert.equal(await page.innerText('#selected-position'), '02 / 6');
+    assert.equal(await page.innerText('#selected-position'), position('StreamSummary'));
     assert.match(await page.innerText('#code'), /fun StreamSummary/);
     assert.doesNotMatch(await page.innerText('#code'), /StreamSummarySample/);
     await page.check('#show-imports');
@@ -369,7 +372,7 @@ try {
     assert.match(await page.innerText('#code'), /import androidx[\s\S]*fun StreamSummarySample/);
     await page.click('#previous');
     await page.locator('#runtime.ready').waitFor();
-    assert.equal(await page.innerText('#selected-position'), '01 / 6');
+    assert.equal(await page.innerText('#selected-position'), position('SaveDraft'));
     assert.equal(await page.innerText('#advance'), 'Simulate retry');
     const live = page.frameLocator('#playground');
     await live.getByText('Retry save', {exact:true}).click({force:true});
@@ -381,7 +384,21 @@ try {
     await live.getByText('Retry', {exact:true}).click({force:true});
     await live.getByText('Refreshing', {exact:true}).waitFor();
     await page.click('#advance');
-    await live.getByText('3 unread messages', {exact:true}).waitFor();
+    await live.getByText('3 unread', {exact:true}).waitFor();
+    await close();
+    await open('AiConversation');
+    await page.click('#advance');
+    await live.getByText('Reply complete', {exact:true}).waitFor();
+    await live.getByText('Take the 09:30 express. You’ll reach Porto at 12:20.', {exact:true}).waitFor();
+    await page.click('#advance');
+    await live.getByText('And the return trip?', {exact:true}).waitFor();
+    await close();
+    await open('VoiceAssistant');
+    await live.getByText('Speaking', {exact:true}).waitFor();
+    for (let i = 0; i < 4; i++) await page.click('#advance');
+    await live.getByText('Done', {exact:true}).waitFor();
+    await page.click('#advance');
+    await live.getByText('Listening', {exact:true}).waitFor();
     await close();
     await page.click('[data-filter="All"]');
     await open('NumberPopIn');

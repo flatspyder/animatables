@@ -783,7 +783,7 @@ class PerformanceStressJvmTest {
     ExperimentalCoroutinesApi::class,
     InternalComposeUiApi::class,
 )
-private class VirtualClockDispatcher : CoroutineDispatcher(), Delay {
+internal class VirtualClockDispatcher : CoroutineDispatcher(), Delay {
     private data class Scheduled(
         val resumeAtMs: Long,
         val sequence: Long,

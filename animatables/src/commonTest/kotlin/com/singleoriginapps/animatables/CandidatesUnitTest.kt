@@ -144,6 +144,10 @@ class CandidatesUnitTest {
             normalizeSparklineValues(listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)),
         )
         assertEquals(listOf(0.5f), normalizeSparklineValues(listOf(42f)))
+        assertEquals(
+            listOf(0f, .5f, 1f),
+            normalizeSparklineValues(listOf(-Float.MAX_VALUE, 0f, Float.MAX_VALUE)),
+        )
         assertEquals(listOf(0.5f, 0.5f, 0.5f), normalizeSparklineValues(listOf(7f, 7f, 7f)))
         assertEquals(
             listOf(0f, 0.5f, 1f),
@@ -156,6 +160,11 @@ class CandidatesUnitTest {
         assertEquals(emptyList(), resampleSparklineSeries(emptyList(), 5))
         assertEquals(listOf(0.5f, 0.5f, 0.5f), resampleSparklineSeries(listOf(0.5f), 3))
         assertEquals(listOf(0f, 0.25f, 0.5f, 0.75f, 1f), resampleSparklineSeries(listOf(0f, 1f), 5))
+
+        val overshoot = interpolateSparklineSeries(listOf(1f, 0f, 0f), listOf(0f, .5f, 1f), 1.05f)
+        assertEquals(0f, overshoot.first())
+        assertEquals(.525f, overshoot[1], 1e-4f)
+        assertEquals(1f, overshoot.last())
 
         val mid = interpolateSparklineSeries(listOf(0f, 0f), listOf(1f, 0.5f, 1f), 0.5f)
         assertEquals(3, mid.size)

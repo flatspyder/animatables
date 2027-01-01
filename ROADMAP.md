@@ -1,72 +1,40 @@
 # Animatables roadmap
 
-Make state changes easy to understand with small, theme-aware Compose Multiplatform APIs. Keep data, work and navigation in the host. Preserve focus, accessible labels and useful resting states when motion is disabled.
+Animatables helps people follow state changes in Compose Multiplatform apps. The host owns data, work, playback, permissions and navigation. Every component needs a readable resting state, a localized description where appropriate and a usable path with motion disabled.
 
-## Component design
+## Delivered through 0.1.0-alpha03
 
-Share motion where the timing and behavior match. Use `MotionContent` for layout changes and the two-stage text transition for labels. Keep accessibility policy in the component that knows whether a phrase is a status or decorative copy. Success and error share an entrance, and each draws its own symbol. Recipes can combine these components with a shared value such as `animateMetricAsState`.
+| Area | Available today |
+| --- | --- |
+| Feedback and loading | Stable-width action labels, success and error marks, grouped skeletons, refresh with retained content, shake and pulse events |
+| Text and layout | Indexed phrases, expandable text, staggered entrances, styled streams, spoken ranges and search highlights |
+| Data and audio | Place-value numbers, currency, deltas, timers, indicators, sparklines, live audio levels and waveform seeking |
+| Discovery | Android catalog, web gallery, six shared recipes, copyable examples, layout inspection and browser recording |
+| Release tooling | [Compatibility matrix](COMPATIBILITY.md), [migration guide](MIGRATION.md), Dokka HTML and Maven documentation jars, JVM and Android [stress harnesses](BENCHMARKS.md) |
 
-## Phase 1 · Adoption
+See the [changelog](CHANGELOG.md) for the release history and the [component guide](README.md#components) for API selection.
 
-Review the visual README, task-based component guide, direct gallery links, contribution guide and changelog. Try localized action labels with stable sizing, replay an error mark and compare compact loading dots with a synchronized skeleton group.
+## In source for the next release
 
-Acceptance criteria
-- Saving and retrying preserve the button width under the widest-label policy.
-- Placeholders share one clock and settle when paused. Error feedback has a readable label.
-- Each public component has a sample, API notes and reachable Android and web demos.
+| Open in the [local gallery](web-gallery/README.md) | What to check |
+| --- | --- |
+| `#StatusCheck`, `#WarningMark`, `#TaskTimeline` | Cycle all three symbols, then replay. Recover a failed upload. The existing circle stays in place through recovery. Only a new mark or explicit replay travels. |
+| `#AnimatedSparkline` | Replay the sweep and change trends mid-flight. The tip follows the path in either direction. Compare Expressive springs with a custom finite spec. |
+| `#FadeOverflowText`, `#AnimatedFraction` | Switch to a fitting label and cross 9 to 10. Check the last line’s reading edge and the single spoken ratio at 130% text. |
+| `#Shake`, `#StaggeredContent` | Press and cancel, retry twice, then disable motion during a replay. Feedback settles, controls keep focus and all rows remain readable. |
+| `#AiConversation`, `#VoiceAssistant` | Append a reply, start a new turn and advance the spoken words. The reply keeps its prefix, the caption stays still and the processing pulse stops. |
 
-## Phase 2 · Everyday interactions
+The two assistant recipes bring the shared catalog to eight examples. They use simulated input. Real apps supply stream identity, response text, audio levels and spoken ranges.
 
-Review rotating and expandable text, staggered entrances, event-driven modifiers, interpolated numbers, elapsed time, page and step indicators, and gallery controls that update Kotlin examples.
+## Remaining release checks
 
-Acceptance criteria
-- Change values rapidly, reverse an expansion and try reduced motion during playback.
-- Compare digit interpolation with place-value rolling. Timers display host time without starting a clock.
-- Change playground settings, copy the example and switch components without carrying stale settings across.
+1. Run the [contributor checks](CONTRIBUTING.md) and inspect generated API docs and copied recipe code. Verify previous calls still compile against the new signatures.
+2. Check interruptions, system animation scale zero, keyboard focus and screen-reader output across Android, desktop, iOS and Wasm. Include narrow widths, right-to-left paragraphs, larger text and both themes.
+3. Profile an optimized Android build on hardware following [BENCHMARKS.md](BENCHMARKS.md). Record device and build details alongside frame timings. Keep CI and release automation work separate from device measurements.
+4. Refresh gallery captures from the release build and verify source fingerprints before publishing.
 
-## Phase 3 · Showcase and discovery
+## Later candidates
 
-Review the six shared recipes under `#recipes`. The web gallery and Android catalog use the same Compose sample functions. The new APIs cover audio energy, seeking, styled streams, spoken ranges and task states.
-
-| Open | Try | Look for |
-| --- | --- | --- |
-| `#VoiceNote` | Advance or pause recording | The audio meter settles when paused. |
-| `#PlaybackWaveform` | Drag, tap or use arrow keys | The position follows the slider, including in a right-to-left layout. |
-| `#StreamSummary` | Append two sentences | Lisbon stays emphasized as new words arrive. |
-| `#LiveCaptionText` | Advance the spoken word | The rounded highlight moves without moving the text. |
-| `#TaskTimeline` | Advance through failure and recovery | Completed steps stay visible and each stage has a text description. |
-| `#UploadReport` | Advance to 100 percent | The ring and percentage move together, then give way to a check mark. |
-
-Inspect a component with 130% text and a right-to-left layout. Copy the preview link and reload it. Compare a recorded action at 0.25× and 1× on browsers with canvas recording. Preparation time includes renderer setup and warm-up when needed. Hardware performance benchmarks remain in Phase 4.
-
-## Phase 4 · Production readiness
-
-Review public signatures, compatibility, and localization across every component. Generate Dokka v2 HTML API reference pages (`./gradlew :animatables:dokkaGenerate`, also packaged into Maven `-javadoc.jar` artifacts), maintain [COMPATIBILITY.md](COMPATIBILITY.md) and [MIGRATION.md](MIGRATION.md), and keep the `animatables-compose` skill synced with source. Run the automated stress harnesses and physical-device R8 profiling workflow in [BENCHMARKS.md](BENCHMARKS.md) covering long streams, simultaneous transitions, blur, and high-frequency audio updates. Revisit cross-platform verification and CI/CD separately after the current review.
-
-## Further candidates
-
-- Text and data — matching-character morphs and typewriter effects (`TextHighlight`, `AnimatedCurrency`, `AnimatedDelta`, and `AnimatedSparkline` are now implemented in source).
-- Feedback and layout — cancellation, warning and retry states, image loading, collapsible sections and coordinated transitions.
-- Foundations — motion intensity, lifecycle conventions, designer references, sample scaffolding and a machine-readable API index. Split specialist modules only if dependency or size measurements justify it.
-
-## Review walkthrough
-
-Build and serve the [gallery](web-gallery/README.md). The hashes below work on the local site. Use the same scenarios in the Android catalog where available.
-
-| Open | Try | Look for |
-| --- | --- | --- |
-| `#AsyncActionButton` | Advance through all four states | Button edges and label center stay fixed. |
-| `#ErrorMark` | Replay the error | A single cross is drawn. The resting state remains legible. |
-| `#SkeletonGroup` | Pause and restart | Both rows change brightness together. |
-| `#LoadingDots` | Toggle activity and reduce motion | The three dots remain visible and still. |
-| `#RotatingText` | Advance through three prompts | The host controls the pace and the sequence wraps. |
-| `#ExpandableText` | Use the disclosure button | The paragraph expands in place. Short text needs no button. |
-| `#StaggeredContent` | Replay twice, then reduce motion | The itinerary appears in order or all at once. |
-| `#AnimatedTimer` | Advance twice from 00:58 | The next minute reads 01:00. |
-| `#AnimatedNumber` | Alternate between 125 and 840 | The displayed metric interpolates. The semantic label goes straight to the target. |
-| `#NumberPopIn` | Choose Decimal and comma, then advance | Decimal alignment stays fixed. Copied Kotlin specifies the chosen separator. |
-| `#AnimatedPageIndicator` and `#AnimatedStepIndicator` | Compare three and eight positions | The dot moves to one position. The bar fills through the current step. |
-
-### Scope of this review
-
-The first modifier set covers one-shot shake and pulse events. Skeletons share a subtle opacity pulse. Rotating text is indexed, and staggered content uses a short column with immediate removal on hide. The playground exposes selected parameters for numbers, indicators and completion feedback. General parameter editing, automatic rotation, shimmer gradients, staggered exits and further modifiers remain candidates for a later iteration.
+- Explore cancellation and retry outcomes, image loading, collapsible sections and staggered exits with focus-safe dismissal.
+- Prototype matching-character transitions and typewriter effects for localized text.
+- Evaluate motion intensity controls, lifecycle guidance, broader playground options and a machine-readable API index. Split modules only if dependency or size measurements justify it.

@@ -167,7 +167,7 @@ def generate(output_dir=OUTPUT):
             signature, docs = declaration(source.read_text(), name)
             if name == "StreamingText":
                 docs.append("Pass an AnnotatedString to preserve inline styling. See Stream Summary for an example.")
-        title = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)
+        title = sample.get("title") or re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)
         item = dict(sample, title=title, description=sample.get("summary", docs[0]),
                     guidance=docs if sample.get("summary", docs[0]) != docs[0] else docs[1:], signature=signature,
                     source=str(source.relative_to(ROOT)))
