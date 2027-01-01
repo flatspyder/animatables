@@ -5,12 +5,12 @@
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <meta content="Preview Material motion components for Compose Multiplatform and copy Kotlin examples."
           name="description">
-    <meta content="#f8f7f4" name="theme-color">
+    <meta content="#edf0ea" name="theme-color">
     <title>Animatables · Compose Multiplatform motion library</title>
     <link href="mark.svg" rel="icon" type="image/svg+xml">
     <link href="https://fonts.googleapis.com" rel="preconnect">
     <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&amp;family=DM+Sans:wght@400;600&amp;display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap"
           rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
     <script defer src="components-data.js"></script>
@@ -21,8 +21,8 @@
 <body>
 <a class="skip-link" href="#gallery">Skip to components</a>
 <div class="site-body">
-    <header class="site-header"><a class="wordmark" href="./">animatables<span class="wordmark-dot">.</span></a>
-        <nav aria-label="Main navigation"><a class="current" href="#gallery">Components</a><a
+    <header class="site-header"><a class="wordmark" href="./"><svg aria-hidden="true" viewBox="0 0 36 36"><path stroke-width="5" d="M4 25Q12 1 19 18T32 9M4 15L6 11M30 24L32 20"/></svg>animatables<span class="wordmark-dot">.</span></a>
+        <nav aria-label="Main navigation"><a class="current" href="#gallery">Gallery</a><a
                 href="#use">Get started</a><a class="github-link"
                                               href="https://github.com/flatspyder/animatables">GitHub
             <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a></nav>
@@ -33,59 +33,40 @@
         </button>
     </header>
     <main>
-        <section aria-labelledby="hero-title" class="hero">
-            <div class="hero-copy">
-                <p class="eyebrow">COMPOSE MULTIPLATFORM</p>
-                <h1 id="hero-title">Motion for<br><span>Compose.</span></h1>
-                <p class="hero-description">Try live components and copy the Kotlin for your app.</p>
-                <a class="hero-cta" href="#gallery">Browse components <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></span></a>
-                <a class="hero-recipes" href="#recipes">View recipes</a>
-            </div>
-            <div aria-hidden="true" class="hero-art"><span class="art-orbit"></span><span
-                    class="art-star icon"><svg viewBox="0 0 24 24"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg></span><span
-                    class="art-type">Aa</span><span class="art-number">1<span>2</span>3<span
-                    class="art-number-arrow"><span aria-hidden="true"
-                                                   class="icon"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></span></span></span><span
-                    class="art-check"><span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 6"/></svg></span></span></div>
-        </section>
         <section aria-labelledby="gallery-title" class="gallery" id="gallery">
             <div class="section-heading">
-                <div class="collection-title"><h2 id="gallery-title">Gallery<span
-                        class="heading-dot">.</span></h2>
-                </div>
+                <h1 id="gallery-title">Motion gallery<span class="heading-dot">.</span></h1>
                 <p>{{LIBRARY_COUNT}} components · {{COUNT_Recipes}} interactive recipes</p></div>
-            <div class="collection-toolbar">
-                <div aria-label="Filter by category" class="filters" role="group">
-                    <button aria-pressed="true" data-filter="All">All <span>{{COMPONENT_COUNT}}</span>
-                    </button>
-                    <button aria-pressed="false" data-filter="Recipes">Recipes <span>{{COUNT_Recipes}}</span></button>
-                    <button aria-pressed="false" data-filter="Text">Text <span>{{COUNT_Text}}</span>
-                    </button>
-                    <button aria-pressed="false" data-filter="Numbers">Numbers <span>{{COUNT_Numbers}}</span>
-                    </button>
-                    <button aria-pressed="false" data-filter="Feedback">Feedback <span>{{COUNT_Feedback}}</span>
-                    </button>
-                    <button aria-pressed="false" data-filter="Layout">Layout
-                        <span>{{COUNT_Layout}}</span></button>
-                    <button aria-pressed="false" data-filter="Audio">Audio
-                        <span>{{COUNT_Audio}}</span></button>
-                </div>
-                <label class="search">
-                    <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6"/></svg></span>
-                    <input aria-label="Search components" id="search" placeholder="Find an example"
-                           type="search"><kbd aria-hidden="true">/</kbd></label>
+            <label class="search">
+                <span aria-hidden="true" class="icon"><svg viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6"/></svg></span>
+                <input aria-label="Search components" id="search" placeholder="Search gallery"
+                       type="search"><kbd aria-hidden="true">/</kbd></label>
+            <div aria-label="Filter by category" class="filters" role="group">
+                <button aria-pressed="true" data-filter="All">All <span>{{COMPONENT_COUNT}}</span>
+                </button>
+                <button aria-pressed="false" data-filter="Recipes">Recipes <span>{{COUNT_Recipes}}</span></button>
+                <button aria-pressed="false" data-filter="Text">Text <span>{{COUNT_Text}}</span>
+                </button>
+                <button aria-pressed="false" data-filter="Numbers">Numbers <span>{{COUNT_Numbers}}</span>
+                </button>
+                <button aria-pressed="false" data-filter="Feedback">Feedback <span>{{COUNT_Feedback}}</span>
+                </button>
+                <button aria-pressed="false" data-filter="Layout">Layout
+                    <span>{{COUNT_Layout}}</span></button>
+                <button aria-pressed="false" data-filter="Audio">Audio
+                    <span>{{COUNT_Audio}}</span></button>
             </div>
-            <div class="collection-status"><p id="result-count" role="status">{{COMPONENT_COUNT}}
+            <div class="collection-status"><p class="sr-only" id="result-count" role="status">{{COMPONENT_COUNT}}
                 components and recipes</p>
                 <div class="collection-options"><label class="switch-label"><input
                         id="gallery-motion" type="checkbox"><span aria-hidden="true"
                                                                   class="switch"></span>Reduce
                     motion</label></div>
             </div>
-            <div class="component-grid"><!-- COMPONENT_CARDS --></div>
+            <div class="component-grid featured"><!-- COMPONENT_CARDS --></div>
             <div class="empty" hidden id="empty"><span aria-hidden="true"
                                                        class="icon"><svg viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6"/></svg></span>
-                <h3>No matching examples</h3>
+                <h2>No matching examples</h2>
                 <p>Try another name or explore the full collection.</p>
                 <button class="primary" id="clear-search">Show all examples</button>
             </div>

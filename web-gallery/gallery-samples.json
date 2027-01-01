@@ -1,5 +1,89 @@
 [
   {
+    "id": "AiConversation",
+    "previewStep": 2,
+    "group": "Recipes",
+    "action": "Start reply",
+    "steps": [
+      "Start reply",
+      "Append words",
+      "Finish reply",
+      "Next question"
+    ],
+    "title": "AI Conversation",
+    "replay": false,
+    "summary": "Follow a question through a streamed answer and a follow-up."
+  },
+  {
+    "id": "VoiceAssistant",
+    "previewStep": 3,
+    "group": "Recipes",
+    "action": "Process command",
+    "steps": [
+      "Process command",
+      "Start speaking",
+      "Next word",
+      "Next word",
+      "Next word",
+      "Finish speaking",
+      "Listen again"
+    ],
+    "replay": false,
+    "summary": "Follow a voice command from listening to a word-by-word response."
+  },
+  {
+    "id": "LiveCaptionText",
+    "previewStep": 4,
+    "group": "Text",
+    "action": "Next word",
+    "code": "LiveCaptionText(caption, spokenRange)",
+    "replay": false,
+    "summary": "Highlight spoken words as the audio plays without moving the surrounding text."
+  },
+  {
+    "id": "AnimatedSparkline",
+    "group": "Numbers",
+    "action": "Change trend",
+    "code": "AnimatedSparkline(\n    values = samples,\n    contentDescription = \"7-day activity trending upward\",\n    animationSpec = SparklineDefaults.animationSpec,\n)",
+    "replay": true,
+    "summary": "Trace the curve with a moving dot and spring between trends."
+  },
+  {
+    "id": "StatusCheck",
+    "previewStep": 1,
+    "group": "Feedback",
+    "action": "Show success",
+    "steps": ["Show success", "Show warning", "Show error", "Clear outcome"],
+    "code": "StatusCheck(status, label = outcomeLabel)",
+    "replay": true,
+    "summary": "Reveal, change and clear an outcome in one circle."
+  },
+  {
+    "id": "TaskTimeline",
+    "previewStep": 2,
+    "group": "Feedback",
+    "action": "Next stage",
+    "code": "TaskTimeline(tasks, taskKey = { it.name })",
+    "replay": false,
+    "summary": "Show completed, current and upcoming stages of a task."
+  },
+  {
+    "id": "AnimatedFraction",
+    "group": "Numbers",
+    "action": "Change fraction",
+    "code": "AnimatedFraction(done, total, label = \"$done of $total tasks\")",
+    "replay": false,
+    "summary": "Roll each side of a fraction independently as counts change."
+  },
+  {
+    "id": "AudioWaveform",
+    "group": "Audio",
+    "action": "Play sample",
+    "code": "AudioWaveform(\n    levels = sampledLevels, active = recording,\n    label = \"Recording\",\n)",
+    "replay": false,
+    "summary": "Draw a live waveform from a stream of audio levels."
+  },
+  {
     "id": "AsyncActionButton",
     "group": "Feedback",
     "action": "Next action state",
@@ -15,14 +99,6 @@
     "replay": false,
     "summary": "Keep saved content visible while checking for updates or retrying a failed request.",
     "height": 356
-  },
-  {
-    "id": "AudioWaveform",
-    "group": "Audio",
-    "action": "Play sample",
-    "code": "AudioWaveform(\n    levels = sampledLevels, active = recording,\n    label = \"Recording\",\n)",
-    "replay": false,
-    "summary": "Draw a live waveform from a stream of audio levels."
   },
   {
     "id": "AudioLevelIcon",
@@ -257,15 +333,6 @@
     "summary": "Display playback progress and seek to a position on the waveform."
   },
   {
-    "id": "LiveCaptionText",
-    "previewStep": 4,
-    "group": "Text",
-    "action": "Next word",
-    "code": "LiveCaptionText(caption, spokenRange)",
-    "replay": false,
-    "summary": "Highlight spoken words as the audio plays without moving the surrounding text."
-  },
-  {
     "id": "TextHighlight",
     "group": "Text",
     "action": "Next highlight",
@@ -290,28 +357,12 @@
     "summary": "Indicate upward, downward or neutral change with a directional icon, label and theme color."
   },
   {
-    "id": "AnimatedSparkline",
-    "group": "Numbers",
-    "action": "Change trend",
-    "code": "AnimatedSparkline(\n    values = samples,\n    contentDescription = \"7-day activity trending upward\",\n    animationSpec = SparklineDefaults.animationSpec,\n)",
-    "replay": true,
-    "summary": "Trace the curve with a moving dot and spring between trends."
-  },
-  {
     "id": "FadeOverflowText",
     "group": "Text",
     "action": "Toggle length",
     "code": "FadeOverflowText(title, Modifier.width(216.dp))",
     "replay": false,
     "summary": "Fade the last visible line only when the label overflows."
-  },
-  {
-    "id": "AnimatedFraction",
-    "group": "Numbers",
-    "action": "Change fraction",
-    "code": "AnimatedFraction(done, total, label = \"$done of $total tasks\")",
-    "replay": false,
-    "summary": "Roll each side of a fraction independently as counts change."
   },
   {
     "id": "WarningMark",
@@ -322,63 +373,12 @@
     "summary": "Draw a warning with a rounded stem and a finishing dot."
   },
   {
-    "id": "StatusCheck",
-    "previewStep": 1,
-    "group": "Feedback",
-    "action": "Show success",
-    "steps": ["Show success", "Show warning", "Show error", "Clear outcome"],
-    "code": "StatusCheck(status, label = outcomeLabel)",
-    "replay": true,
-    "summary": "Reveal, change and clear an outcome in one circle."
-  },
-  {
     "id": "Shake",
     "group": "Feedback",
     "action": "Reject code",
     "code": "Shake(attempt) {\n    Text(message, Modifier.highlightOnChange(attempt).padding(8.dp))\n}",
     "replay": false,
     "summary": "Shake a validation message and highlight it on each attempt."
-  },
-  {
-    "id": "TaskTimeline",
-    "previewStep": 2,
-    "group": "Feedback",
-    "action": "Next stage",
-    "code": "TaskTimeline(tasks, taskKey = { it.name })",
-    "replay": false,
-    "summary": "Show completed, current and upcoming stages of a task."
-  },
-  {
-    "id": "AiConversation",
-    "previewStep": 2,
-    "group": "Recipes",
-    "action": "Start reply",
-    "steps": [
-      "Start reply",
-      "Append words",
-      "Finish reply",
-      "Next question"
-    ],
-    "title": "AI Conversation",
-    "replay": false,
-    "summary": "Follow a question through a streamed answer and a follow-up."
-  },
-  {
-    "id": "VoiceAssistant",
-    "previewStep": 3,
-    "group": "Recipes",
-    "action": "Process command",
-    "steps": [
-      "Process command",
-      "Start speaking",
-      "Next word",
-      "Next word",
-      "Next word",
-      "Finish speaking",
-      "Listen again"
-    ],
-    "replay": false,
-    "summary": "Follow a voice command from listening to a word-by-word response."
   },
   {
     "id": "SaveDraft",

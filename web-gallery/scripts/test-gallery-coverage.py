@@ -44,6 +44,14 @@ class ApiIndexTest(unittest.TestCase):
             self.assertIn(f"VoiceAssistant.jpg?v={frame[:12]}", html)
             self.assertIn(f"VoiceAssistant-dark.jpg?v={frame[:12]}", html)
 
+    def test_source_only_gallery_keeps_summary_and_named_controls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            page = gallery.generate(output)[output / "index.html"]
+            self.assertIn('class="preview-placeholder">Follow a question', page)
+            self.assertIn('aria-label="Play AI Conversation animation"', page)
+            self.assertIn('aria-label="API and usage for AI Conversation"', page)
+
     def test_balances_nested_defaults_and_quoted_parentheses(self):
         signature = 'fun Example(text: String = ")", size: Int = f(1))'
         self.assertEqual(gallery.parameter_end(signature + " {}", 11), len(signature))

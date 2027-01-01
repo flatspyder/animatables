@@ -218,20 +218,25 @@ def generate(output_dir=OUTPUT):
         components.append(item)
         esc = html.escape
         height = sample.get("height", 300)
-        # Name the actual entry point used by the recipe.
-        api = name
-        if sample["group"] == "Recipes":
-            calls = re.findall(r"\b(\w+)\(", sample["code"])
-            api = next(call for call in calls if call in component_names)
         if all((output_dir / f"previews/{name}{suffix}.jpg").exists() for suffix in ("", "-dark")):
             version = preview_hash(source_hash, sample)[:12]
-            preview = f'<img src="previews/{esc(name)}.jpg?v={version}" alt="{esc(title)} resting-state preview" loading="{"eager" if i < 3 else "lazy"}" width="864" height="{height * 2}">'
+            preview = f'<img src="previews/{esc(name)}.jpg?v={version}" alt="{esc(title)} preview. {esc(item["description"])}" loading="{"eager" if i < 5 else "lazy"}" width="864" height="{height * 2}">'
             preview = f'<picture><source media="(prefers-color-scheme: dark)" srcset="previews/{esc(name)}-dark.jpg?v={version}">{preview}</picture>'
         else:
-            preview = f'<span class="preview-placeholder">{esc(title)} preview</span>'
+            preview = f'<span class="preview-placeholder">{esc(item["description"])}<strong>Play preview</strong></span>'
         cards.append(f'''<article class="component" data-component="{esc(name)}">
-  <div class="card-visual" style="aspect-ratio:432/{height}">{preview}</div>
-  <div class="card-info"><span class="card-meta"><span>{esc(sample['group'])}</span><span class="live-label">Live</span></span><h3>{esc(title)}</h3><p class="component-description">{esc(item["description"])}</p><span class="component-api">{esc(api)}()</span><div class="card-actions"><button class="card-play" aria-controls="inline-renderer" data-play="{esc(name)}" aria-label="Play {esc(title)} animation"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play</button><button class="card-details" data-details="{esc(name)}" aria-haspopup="dialog" aria-label="API and usage for {esc(title)}">API &amp; usage</button></div></div>
+  <div class="card-header">
+    <h2>{esc(title)}</h2>
+    <div class="card-actions">
+      <button class="card-play" aria-controls="inline-renderer" data-play="{esc(name)}" aria-label="Play {esc(title)} animation" title="Play animation">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg><span></span>
+      </button>
+      <button class="card-details" data-details="{esc(name)}" aria-haspopup="dialog" aria-label="API and usage for {esc(title)}" title="API and usage">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="card-visual" style="--ratio:432/{height}">{preview}</div>
 </article>''')
     template = (GALLERY / "index.template.html").read_text()
     output = template.replace("<!-- COMPONENT_CARDS -->", "\n".join(cards)).replace("{{COMPONENT_COUNT}}", str(len(components)))
