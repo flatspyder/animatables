@@ -22,7 +22,10 @@ const stepCallbacks = {
     if (!item.steps) return;
     savedSteps.set(id, step);
     if (dialog.open && selected.id === id) updateDemoActions(item, step);
-    if (inlineCard?.dataset.component === id) updateCardLabel(item);
+    if (inlineCard?.dataset.component === id) {
+      updateCardLabel(item);
+      positionInline();
+    }
   }
 };
 let filter = "All";
@@ -37,7 +40,6 @@ let revealFrame;
 let preparingTimeout;
 let lastInlineSize = "";
 let stageMinHeight = 0;
-const playButtonHtml = '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z"/></svg>Play';
 const inlineHost = byId("inline-preview");
 const inlineFrame = byId("inline-renderer");
 const cardContext = item => ({component:item.id, dark, card:true,
@@ -70,7 +72,7 @@ const inlinePreview = new window.GalleryPreview(inlineFrame, {
       byId("preview-status").textContent = "Preparing the live component preview.";
       preparingTimeout = setTimeout(() => {
         if (inlineCard && inlineCard.hasAttribute("aria-busy")) {
-          inlineCard.querySelector(".card-play").textContent = "Preparing…";
+          inlineCard.querySelector(".card-play span").textContent = "Preparing…";
         }
       }, 150);
     }
@@ -149,7 +151,7 @@ function configure() {
   });
   byId("theme").setAttribute("aria-pressed", String(dark));
   byId("theme").setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} theme`);
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#131614" : "#f8f7f4";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   if (dialog.open) modalPreview.prepare(modalContext());
   modalPreview.setMotion(dialog.open && !byId("motion").checked);
   if (inlineCard) {
@@ -270,6 +272,7 @@ function search() {
     if (show) count++;
   });
   byId("result-count").textContent = `${count} ${count === 1 ? "example" : "examples"}${filter === "All" && !query ? "" : " found"}`;
+  document.querySelector(".component-grid").classList.toggle("featured", filter === "All" && !query);
   byId("empty").hidden = count > 0;
 }
 function positionInline(immediate = false, targetCard = inlineCard) {
@@ -284,8 +287,7 @@ function positionInline(immediate = false, targetCard = inlineCard) {
     lastInlineSize = nextSize;
     Object.assign(inlineHost.style, {left:`${Math.round(rect.left + window.scrollX)}px`, top:`${Math.round(rect.top + window.scrollY)}px`,
       width:`${width}px`, height:`${height}px`,
-      backgroundColor:dark ? getComputedStyle(document.documentElement).getPropertyValue("--stage").trim() :
-        getComputedStyle(targetCard).getPropertyValue("--preview-bg").trim()});
+      backgroundColor:getComputedStyle(targetCard).backgroundColor});
     if (inlineFrame.hasAttribute("style")) inlineFrame.removeAttribute("style");
     return resized;
   };
@@ -296,18 +298,19 @@ function positionInline(immediate = false, targetCard = inlineCard) {
 function updateCardLabel(item) {
   const button = inlineCard.querySelector(".card-play");
   const label = actionLabel(item);
-  button.textContent = label;
+  button.querySelector("span").textContent = label;
+  button.title = label;
   button.setAttribute("aria-label", `${label} for ${item.title}`);
 }
 function revealInline() {
   if (!inlineCard || inlinePreview.context.component !== inlineCard.dataset.component) return;
-  positionInline(true, inlineCard);
   inlineHost.classList.add("live");
   inlineHost.setAttribute("aria-hidden", "false");
   inlineFrame.tabIndex = 0;
   inlineCard.removeAttribute("aria-busy");
   const item = components.find(c => c.id === inlineCard.dataset.component);
   updateCardLabel(item);
+  positionInline(true, inlineCard);
   inlineFrame.title = `Interactive ${item.title} card`;
   byId("preview-status").textContent = `${item.title} is playing on its card.`;
 }
@@ -326,9 +329,11 @@ function stopInline(switching = false) {
     byId("preview-status").textContent = "Preview stopped.";
     inlineCard.classList.remove("playing");
     inlineCard.removeAttribute("aria-busy");
-    inlineCard.querySelector(".card-play").innerHTML = playButtonHtml;
+    const button = inlineCard.querySelector(".card-play");
+    button.querySelector("span").textContent = "";
+    button.title = "Play animation";
     const item = components.find(c => c.id === inlineCard.dataset.component);
-    inlineCard.querySelector(".card-play").setAttribute("aria-label", `Play ${item.title} animation`);
+    button.setAttribute("aria-label", `Play ${item.title} animation`);
   }
   inlineCard = null;
 }

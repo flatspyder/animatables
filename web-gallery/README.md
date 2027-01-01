@@ -37,7 +37,7 @@ captures, measurement output and local development notes are excluded from Git.
 
 Read `api-index.json` from the gallery root for a searchable inventory. Schema version 1 contains `package` and a `declarations` array with one entry per visible top-level common declaration. Each entry provides `name`, `kind`, `signature`, repository-relative `source` and an optional `gallery` fragment. Overloads have separate entries. Recipes, class members and hidden compatibility functions are excluded. Use Dokka for member documentation.
 
-Google Fonts supplies Bricolage Grotesque and DM Sans through the HTML header. Font binaries are not
+Google Fonts supplies DM Sans through the HTML header. Font binaries are not
 bundled. System fallbacks keep text readable when those requests are unavailable.
 
 Generate or verify the component content directly:
@@ -79,6 +79,17 @@ The renderer's standalone capture route is `playground.html?component=NumberPopI
 The script captures light and dark previews at device scale 2 on neutral surfaces. Set `previewStep` in `gallery-samples.json` to feature a specific frame, such as a spoken word in Voice Assistant. This only affects the static capture. Live demos still start at the beginning. Preview URLs include a source fingerprint so an updated image cannot reuse the previous cache entry. The standard viewport is 432 × 300 CSS pixels. A sample can specify a taller `height` in `gallery-samples.json`. For a manual capture, wait until
 `html[data-rendered-component="NumberPopIn"]` appears. Source fingerprints prevent capturing an
 outdated build. They include all Kotlin files in the common library package and shared samples, the viewer, renderer HTML, preview step and card geometry. Regenerate after dependency changes too.
+
+## Layout and navigation
+
+The unfiltered desktop gallery pairs AI Conversation with Voice Assistant, then puts Live Caption
+Text, Animated Sparkline and Status Check in a compact row. Keep these five entries first in
+`gallery-samples.json` so the grid, keyboard order and dialog navigation agree. The featured
+dimensions apply by ID. Searches and category filters use equal columns. At narrower widths the
+grid drops to two columns, then one.
+
+Select the triangle to play a sample or the code icon to open its Kotlin and API notes.
+The active play button shows the next action. Card controls stay outside the Compose canvas.
 
 ## Live preview behavior
 
@@ -122,6 +133,7 @@ node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/
 node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/ action-audio
 node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/ everyday
 node web-gallery/scripts/test-viewer-controls.mjs http://127.0.0.1:8080/ showcase
+node web-gallery/scripts/test-gallery-layout.mjs http://127.0.0.1:8080/
 node web-gallery/scripts/test-recipe-layout.mjs http://127.0.0.1:8080/
 ```
 

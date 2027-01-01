@@ -390,6 +390,8 @@ try {
     }
   }
   if (focus === 'showcase' || focus === 'all') {
+    // Start from a known session. Transition checks navigate away from the smoke tests.
+    await page.goto(new URL('?run=showcase', base).href);
     await open('LiveCaptionText');
     const word = (await shot(page.locator('#playground'))).captionX;
     await page.click('#advance');
@@ -400,6 +402,15 @@ try {
     const recipes = samples.filter(sample => sample.group === 'Recipes').map(sample => sample.id);
     const position = id => String(recipes.indexOf(id) + 1).padStart(2, '0') + ' / ' + recipes.length;
     assert.equal(await page.locator('article[data-component]:visible').count(), recipes.length);
+    // Establish the intermediate states on the cards and verify the inspector resumes each one.
+    for (const id of ['AiConversation', 'VoiceAssistant', 'SaveDraft', 'RefreshInbox']) {
+      const play = page.locator(`[data-play="${id}"]`);
+      const { steps } = samples.find(sample => sample.id === id);
+      for (const label of steps.slice(1, 3)) {
+        await play.click();
+        await play.locator('span', { hasText: label }).waitFor();
+      }
+    }
     await open('StreamSummary');
     assert.equal(await page.innerText('#selected-position'), position('StreamSummary'));
     assert.match(await page.innerText('#code'), /fun StreamSummary/);
