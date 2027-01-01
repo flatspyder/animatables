@@ -28,7 +28,7 @@ The JVM and Android stress harnesses cover four workloads. Use the physical-devi
 
 ### Rendered-frame regression tests
 
-[`MotionComponentsJvmTest.kt`](animatables/src/jvmTest/kotlin/com/singleoriginapps/animatables/MotionComponentsJvmTest.kt) uses the same virtual clock for focused pixel checks. Run `./gradlew :animatables:jvmTest` to include these with the stress suite. The tests check the timeline circle during recovery, the fraction separator during a carry, the direction of the overflow fade, independent sparkline specs, interrupted outcomes and the return to rest after feedback.
+[`MotionComponentsJvmTest.kt`](animatables/src/jvmTest/kotlin/com/singleoriginapps/animatables/MotionComponentsJvmTest.kt) uses the same virtual clock for focused pixel checks. Run `./gradlew :animatables:jvmTest` to include these with the stress suite. The tests check the timeline circle during recovery, the fraction separator during a carry, the direction of the overflow fade, independent sparkline specs, interrupted outcomes and the return to rest after feedback. The sparkline regression follows the end dot through full-range reversals at 16 ms intervals. In a 200 × 120 pixel plot it requires 8–12 pixels of overshoot, both with and without a change in sample count. Other checks cover keyed reordering, mid-exit reversal, zero animation scale and a reduced-motion waveform with no sample reads.
 
 ## Running automated stress checks
 

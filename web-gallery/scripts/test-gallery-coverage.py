@@ -11,6 +11,31 @@ gallery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gallery)
 
 
+class ApiIndexTest(unittest.TestCase):
+    def test_preserves_overloads_helpers_and_modifier_receivers(self):
+        entries = gallery.api_index({"TaskTimeline"})["declarations"]
+        tasks = [e for e in entries if e["name"] == "TaskTimeline"]
+        self.assertEqual(len(tasks), 2)
+        self.assertEqual(sum(e["name"] == "AnimatedSparkline" for e in entries), 1)
+        self.assertTrue(all(e["gallery"] == "#TaskTimeline" for e in tasks))
+        self.assertIn("taskKey: (TimelineTask) -> Any", tasks[1]["signature"])
+        by_name = {e["name"]: e for e in entries}
+        self.assertTrue(by_name["Modifier.pressScale"]["signature"].endswith(": Modifier"))
+        self.assertTrue(by_name["animateMetricAsState"]["signature"].endswith(": State<Float>"))
+        self.assertEqual(by_name["CheckStatus"]["kind"], "enum class")
+        self.assertNotIn("SparklineMorph", by_name)
+        self.assertNotIn("VoiceAssistant", by_name)
+
+    def test_gallery_exposes_keyed_overload_but_skips_hidden_bridge(self):
+        generated = gallery.generate()[gallery.OUTPUT / "components-data.js"]
+        self.assertIn("taskKey: (TimelineTask)", generated)
+        self.assertEqual(generated.count("fun AnimatedSparkline("), 1)
+
+    def test_balances_nested_defaults_and_quoted_parentheses(self):
+        signature = 'fun Example(text: String = ")", size: Int = f(1))'
+        self.assertEqual(gallery.parameter_end(signature + " {}", 11), len(signature))
+
+
 class CoverageTest(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()

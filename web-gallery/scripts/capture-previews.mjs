@@ -25,16 +25,17 @@ try {
   let request = 0;
   await page.goto(new URL("playground.html", base).href);
   await page.waitForSelector("html[data-rendered-component]", {state:"attached",timeout:45000});
-  for (const { id, group, tone, height = 300 } of samples) {
-    const hash = createHash('sha256');
-    for (const file of [
-      ...(group === "Recipes" ? [] : [path.join(root, `animatables/src/commonMain/kotlin/com/singleoriginapps/animatables/${id}.kt`)]),
-      path.join(gallery, 'src/wasmJsMain/kotlin/Gallery.kt'),
-      path.join(resources, 'playground.html'),
-      ...(await readdir(path.join(root, 'catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples')))
-        .filter(file => file.endsWith('.kt')).sort()
-        .map(file => path.join(root, 'catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples', file)),
-    ]) hash.update(await readFile(file));
+  const kotlinFiles = async directory => (await readdir(directory))
+    .filter(file => file.endsWith('.kt')).sort().map(file => path.join(directory, file));
+  const sources = createHash('sha256');
+  for (const file of [
+    ...await kotlinFiles(path.join(root, 'animatables/src/commonMain/kotlin/com/singleoriginapps/animatables')),
+    path.join(gallery, 'src/wasmJsMain/kotlin/Gallery.kt'),
+    path.join(resources, 'playground.html'),
+    ...await kotlinFiles(path.join(root, 'catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples')),
+  ]) sources.update(await readFile(file));
+  for (const { id, tone, height = 300 } of samples) {
+    const hash = sources.copy();
     hash.update(tone + ":" + height);
     const digest = hash.digest('hex');
     if (builtSources[id] !== digest) throw new Error(`Built source differs for ${id}. Rebuild before capturing.`);

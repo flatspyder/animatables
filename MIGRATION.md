@@ -2,11 +2,16 @@
 
 ## From 0.1.0-alpha03 to the next release
 
-Existing source calls continue to work. Recompile consumers when upgrading because the `AnimatedSparkline` signature has new optional arguments. The default is now a Material Expressive spatial spring. To keep the previous timing, pass `animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()`. The reveal inherits this spec unless you supply `revealSpec`.
+Existing source calls continue to work. `AnimatedSparkline` retains the original entry point for compiled clients. A tuned spring now animates data updates. A Material Expressive spatial spring controls entrance and replay. The plot reserves space around peaks and valleys for the rebound. To retain the previous timing for both phases, pass the same spec twice.
 
-`TaskStatus` remains unchanged. Existing timelines now recover in place. For standalone outcomes, pass `CheckStatus.Success`, `CheckStatus.Warning` or `CheckStatus.Error` to a single `StatusCheck` with a localized label. Keep the same replay key when changing outcomes.
+```kotlin
+val timing = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+AnimatedSparkline(samples, label, animationSpec = timing, revealSpec = timing)
+```
 
-The original `StaggeredContent` overload keeps the 55 ms interval. Supply `staggerMillis` to customize travel or reverse the entrance order. `Modifier.shake(trigger)` still skips the initial composition and now retargets smoothly on repeated attempts.
+`TaskStatus` remains unchanged. Existing timelines now recover in place. For changing lists, supply a unique `taskKey` that survives status changes and reordering. For standalone outcomes, pass `CheckStatus.Success`, `CheckStatus.Warning` or `CheckStatus.Error` to a single `StatusCheck` with a localized label. Keep the same replay key when changing outcomes.
+
+The original `StaggeredContent` overload keeps the 55 ms interval. Configure `staggerMillis`, `travel` and `reverse` independently. Hiding removes rows immediately unless you pass `animateExit = true`. An animated exit clears row semantics immediately and retains layout space until the last row leaves. `Modifier.shake(trigger)` still skips the initial composition and now retargets smoothly on repeated attempts.
 
 ## From 0.1.0-alpha02 to 0.1.0-alpha03
 

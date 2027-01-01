@@ -60,11 +60,17 @@ Text(message, Modifier.shake(attempt).highlightOnChange(attempt).padding(8.dp))
 
 Share the button’s interaction source so cancellation, keyboard input and focus stay with Material. Use `Modifier.breathe(active = processing)` for a subtle, pausable emphasis. These modifiers respect `AnimatablesMotion` and system motion preferences.
 
-`AnimatedSparkline` uses Material Expressive spatial springs. Pass `animationSpec` to tune both phases, or set `revealSpec` separately. For example, this keeps the spring on data updates and gives the initial sweep a fixed duration.
+Pass a new list to `AnimatedSparkline` when the data changes. Keep `replayKey` stable so the existing curve moves into place. The default update spring leaves room for a small rebound at both extremes, even if the sample count changes. The initial sweep and explicit replays use Material Expressive spatial motion. Override either phase independently.
 
 ```kotlin
+// Instant data changes with the default entrance.
+AnimatedSparkline(samples, trendLabel, animationSpec = snap())
+
+// Spring between trends after a timed entrance.
 AnimatedSparkline(samples, trendLabel, revealSpec = tween(650))
 ```
+
+Use `TaskTimeline(tasks, taskKey = { it.name })` if names are unique and stable across updates. For a fixed sequence, `TaskTimeline(tasks)` tracks rows by position. For a short list of non-interactive labels, `StaggeredContent(stops.size, visible = expanded, animateExit = true) { Text(stops[it]) }` keeps space for the rows until they finish leaving. Place the disclosure button outside the group.
 
 ---
 
@@ -269,7 +275,7 @@ Entries marked *Next* are in source and will appear in the hosted gallery after 
 | [`AnimatedCountBadge`](https://flatspyder.github.io/animatables/#AnimatedCountBadge) | Directional rolling digit badge with capsule width adjustment and full screen reader value. |
 | [`AnimatedPageIndicator`](https://flatspyder.github.io/animatables/#AnimatedPageIndicator) | Compact pager dot indicator with `fastSpatialSpec` dot motion and RTL support. |
 | [`AnimatedStepIndicator`](https://flatspyder.github.io/animatables/#AnimatedStepIndicator) | Horizontal progress bar marking the current step in a caller-owned sequence. |
-| [`TaskTimeline`](https://flatspyder.github.io/animatables/#TaskTimeline) | Short ordered list of immutable `TimelineTask` stages with localized status descriptions. |
+| [`TaskTimeline`](https://flatspyder.github.io/animatables/#TaskTimeline) | Short ordered list of immutable `TimelineTask` stages with localized status descriptions. *Next* adds stable keys for reordering. |
 | [`AudioWaveform`](https://flatspyder.github.io/animatables/#AudioWaveform) | Anchored 24-bar audio energy display with fast attack and default release specs. |
 | [`PlaybackWaveform`](https://flatspyder.github.io/animatables/#PlaybackWaveform) | Seekable Material slider with an RTL-aware waveform track. |
 | [`AudioActivityRing`](https://flatspyder.github.io/animatables/#AudioActivityRing) | Level-reactive halo around a circular recording button that preserves host semantics. |
@@ -279,7 +285,7 @@ Entries marked *Next* are in source and will appear in the hosted gallery after 
 | [`LoadingDots`](https://flatspyder.github.io/animatables/#LoadingDots) | Compact inline three-dot sequential activity indicator. |
 | [`Skeleton`](https://flatspyder.github.io/animatables/#Skeleton) | Rounded pulsing placeholder shape sized by the caller. |
 | [`SkeletonGroup`](https://flatspyder.github.io/animatables/#SkeletonGroup) | Synchronizes multiple `Skeleton` placeholders on one pulse clock. |
-| [`StaggeredContent`](https://flatspyder.github.io/animatables/#StaggeredContent) | Reveals a short column in order. *Next* adds `staggerMillis`, `travel` and `reverse`. |
+| [`StaggeredContent`](https://flatspyder.github.io/animatables/#StaggeredContent) | Reveals a short column in order. *Next* adds `staggerMillis`, `travel`, `reverse` and opt-in `animateExit`. |
 | [`ExpandableCard`](https://flatspyder.github.io/animatables/#ExpandableCard) | Disclosure card with animated height expansion and accessible header controls. |
 | [`MotionContent`](https://flatspyder.github.io/animatables/#MotionContent) | In-place content replacement with vertical slide, fade, and size adjustment. |
 | **`Modifier.shake` / `Modifier.pulse`** | One-shot event-driven feedback modifiers triggered when the key changes after initial composition. |

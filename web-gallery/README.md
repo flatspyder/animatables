@@ -30,10 +30,12 @@ Commit these inputs:
 - `scripts/`, Gradle configuration and dependency lockfiles: reproducible generation and automated
   checks.
 
-The build generates `index.html`, `components-data.js` and `preview-sources.json` under
+The build generates `index.html`, `components-data.js`, `api-index.json` and `preview-sources.json` under
 `build/generated/gallery/`. Component captures and their manifest also belong in that generated
 directory. Do not place output files in source resources or commit them. Build products, preview
 captures, measurement output and local development notes are excluded from Git.
+
+Read `api-index.json` from the gallery root for a searchable inventory. Schema version 1 contains `package` and a `declarations` array with one entry per visible top-level common declaration. Each entry provides `name`, `kind`, `signature`, repository-relative `source` and an optional `gallery` fragment. Overloads have separate entries. Recipes, class members and hidden compatibility functions are excluded. Use Dokka for member documentation.
 
 Google Fonts supplies Bricolage Grotesque and DM Sans through the HTML header. Font binaries are not
 bundled. System fallbacks keep text readable when those requests are unavailable.
@@ -76,7 +78,7 @@ To reuse an existing browser-tool installation, set `PLAYWRIGHT_MODULE` to its `
 The renderer's standalone capture route is `playground.html?component=NumberPopIn&motion=false`.
 The script captures light and dark previews at device scale 2. The standard viewport is 432 × 300 CSS pixels. A sample can specify a taller `height` in `gallery-samples.json`. For a manual capture, wait until
 `html[data-rendered-component="NumberPopIn"]` appears. Source fingerprints prevent capturing an
-outdated build; shared helper/dependency changes also require regeneration.
+outdated build. They include all Kotlin files in the common library package and shared samples, the viewer, renderer HTML and card geometry. Regenerate after dependency changes too.
 
 ## Live preview behavior
 
@@ -91,6 +93,7 @@ setup links remain available if the live renderer cannot start.
 
 ## Try the new controls
 
+Open `#AnimatedSparkline` and compare Spring, Smooth and Instant under **Data updates**. Change trends twice to see a shorter series. Replay controls the entrance.
 Open `#NumberPopIn` and switch the decimal separator and anchor, then change the balance.
 Open `#AnimatedStepIndicator` or `#AnimatedPageIndicator` and choose a count from two to eight.
 The preview and Kotlin snippet follow these choices. The spinner and success icon options also

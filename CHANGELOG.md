@@ -2,10 +2,12 @@
 
 ## Unreleased
 
-- Add `StatusCheck` and `WarningMark`. Keep the circle in place when `TaskTimeline` transitions between failed and complete.
+- Add `StatusCheck` and `WarningMark`. Keep the circle in place when `TaskTimeline` transitions between failed and complete. Support stable task keys for reordering.
 - Add `FadeOverflowText`, `AnimatedFraction` and `Shake`, plus `Modifier.pressScale`, `highlightOnChange` and `breathe`. Let repeated shakes continue from their current position and accept a custom amplitude.
-- Give `StaggeredContent` separate fade and travel springs, configurable spacing between starts, travel distance and reverse order.
-- Default `AnimatedSparkline` to Material Expressive springs, accept finite animation and reveal specs, and trace the curve with the end dot.
+- Give `StaggeredContent` separate fade and travel springs, configurable spacing between starts, travel distance, reverse order and optional staggered exits.
+- Give `AnimatedSparkline` a Material Expressive entrance and a separate data spring with space for rebound. Keep the end dot on the curve when sample counts change. Add spring, smooth and instant options to the web gallery.
+- Reuse sparkline buffers, skip reduced-motion waveform sampling and limit number recomposition to displayed changes.
+- Generate a machine-readable `api-index.json` alongside the gallery. Include shared drawing helpers in preview checks.
 - Add AI Conversation and Voice Assistant recipes to the Android catalog and Wasm gallery.
 
 ## 0.1.0-alpha03 — 2026-12-31

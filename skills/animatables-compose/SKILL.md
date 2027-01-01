@@ -31,7 +31,7 @@ Read [references/integration.md](references/integration.md) for dependency setup
 
 ## Additions after 0.1.0-alpha03
 
-Check availability in the installed version. Use one `StatusCheck` for transitions between `CheckStatus.Success`, `Warning` and `Error`, or `WarningMark` for an isolated advisory. `FadeOverflowText` requires bounded width. `AnimatedFraction` rolls integer counts independently and accepts a localized `label`. Use `Shake` for grouped feedback, `Modifier.highlightOnChange` for an update, `pressScale` with the host’s interaction source and `breathe(active)` only while the host can pause it. For a short entrance, customize `StaggeredContent` with `staggerMillis`, `travel` and `reverse`. See the AI Conversation and Voice Assistant recipes for stream identity, audio activity and captions.
+Check availability in the installed version. Use one `StatusCheck` for transitions between `CheckStatus.Success`, `Warning` and `Error`, or `WarningMark` for an isolated advisory. `FadeOverflowText` requires bounded width. `AnimatedFraction` rolls integer counts independently and accepts a localized `label`. Use `Shake` for grouped feedback, `Modifier.highlightOnChange` for an update, `pressScale` with the host’s interaction source and `breathe(active)` only while the host can pause it. For a short non-interactive list, customize `StaggeredContent` with `staggerMillis`, `travel`, `reverse` and optional `animateExit`. Use `taskKey` for reordering timelines. In `AnimatedSparkline`, `animationSpec` controls data changes and `revealSpec` controls entrance and replay. See the AI Conversation and Voice Assistant recipes for stream identity, audio activity and captions.
 
 ## Make the resting state sufficient
 

@@ -19,22 +19,28 @@ See the [changelog](CHANGELOG.md) for the release history and the [component gui
 | Open in the [local gallery](web-gallery/README.md) | What to check |
 | --- | --- |
 | `#StatusCheck`, `#WarningMark`, `#TaskTimeline` | Cycle all three symbols, then replay. Recover a failed upload. The existing circle stays in place through recovery. Only a new mark or explicit replay travels. |
-| `#AnimatedSparkline` | Replay the sweep and change trends mid-flight. The tip follows the path in either direction. Compare Expressive springs with a custom finite spec. |
+| `#AnimatedSparkline` | Replay the sweep and change trends mid-flight. The tip follows the path in either direction. Compare Spring, Smooth and Instant on the same data. The third series has fewer samples. |
 | `#FadeOverflowText`, `#AnimatedFraction` | Switch to a fitting label and cross 9 to 10. Check the last line’s reading edge and the single spoken ratio at 130% text. |
-| `#Shake`, `#StaggeredContent` | Press and cancel, retry twice, then disable motion during a replay. Feedback settles, controls keep focus and all rows remain readable. |
+| `#Shake`, `#StaggeredContent` | Press and cancel, retry twice, then toggle the itinerary during an exit. Disable motion and check that the requested state appears immediately. |
 | `#AiConversation`, `#VoiceAssistant` | Append a reply, start a new turn and advance the spoken words. The reply keeps its prefix, the caption stays still and the processing pulse stops. |
 
 The two assistant recipes bring the shared catalog to eight examples. They use simulated input. Real apps supply stream identity, response text, audio levels and spoken ranges.
 
+### API review and performance
+
+- Keep the original positional calls for `StaggeredContent` and `TaskTimeline` and the compiled sparkline entry point. Use optional task keys to carry settled marks through list changes. Non-interactive groups can opt into a reverse exit with immediate removal from accessibility semantics.
+- Reuse sparkline geometry between updates, limit metric recomposition to changes in the formatted text and skip audio sample reads under reduced motion. The [rendered-frame tests](BENCHMARKS.md#rendered-frame-regression-tests) check visible rebound, interrupted transitions and system animation scale zero.
+- The gallery now shows overloads and generates a [machine-readable API index](web-gallery/README.md). Capture checks include shared drawing helpers. The [contributor guide](CONTRIBUTING.md#review-public-apis) covers state ownership, parameter order, lifecycle and custom motion.
+
 ## Remaining release checks
 
-1. Run the [contributor checks](CONTRIBUTING.md) and inspect generated API docs and copied recipe code. Verify previous calls still compile against the new signatures.
+1. Inspect Dokka HTML with the Android SDK available. Recheck the gallery index, copied recipes and previous call forms if signatures change.
 2. Check interruptions, system animation scale zero, keyboard focus and screen-reader output across Android, desktop, iOS and Wasm. Include narrow widths, right-to-left paragraphs, larger text and both themes.
 3. Profile an optimized Android build on hardware following [BENCHMARKS.md](BENCHMARKS.md). Record device and build details alongside frame timings. Keep CI and release automation work separate from device measurements.
-4. Refresh gallery captures from the release build and verify source fingerprints before publishing.
+4. Regenerate and verify both themes from the final release commit if sources or dependencies change.
 
 ## Later candidates
 
-- Explore cancellation and retry outcomes, image loading, collapsible sections and staggered exits with focus-safe dismissal.
+- Explore cancellation and retry outcomes, image loading and collapsible sections with focus handoff for interactive content.
 - Prototype matching-character transitions and typewriter effects for localized text.
-- Evaluate motion intensity controls, lifecycle guidance, broader playground options and a machine-readable API index. Split modules only if dependency or size measurements justify it.
+- Evaluate motion intensity controls and shared playground options for comparing typography and spacing. Split modules only if dependency or size measurements justify it.
