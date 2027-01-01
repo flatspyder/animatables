@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha04 — 2027-01-01
 
 - Add `StatusCheck` and `WarningMark` with the same soft entrance and exit as `SuccessCheck`. Pass `null` for pending. Keep the circle in place when `TaskTimeline` transitions between failed and complete. Support stable task keys for reordering.
 - Add `FadeOverflowText`, `AnimatedFraction` and `Shake`, plus `Modifier.pressScale`, `highlightOnChange` and `breathe`. Let repeated shakes continue from their current position and accept a custom amplitude.

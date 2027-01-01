@@ -41,7 +41,7 @@ Text(total, modifier = Modifier.pulse(updateId))
 
 Advance `RotatingText` from the host. Supply seconds to `AnimatedTimer` from a clock you control. Pass a zero-based index and a localized position label to `AnimatedPageIndicator` or `AnimatedStepIndicator`. For exact formatted values, prefer `NumberPopIn` (or `AnimatedCurrency` for exact minor-unit amounts) over floating-point interpolation.
 
-### In source for the next release
+### Status, feedback and spring motion
 
 Keep one `StatusCheck` mounted. Pass `null` for the pending outline, then set `CheckStatus.Success`, `Warning` or `Error`. The circle comes into focus on entry and blurs back to the outline when cleared. Changing a visible outcome redraws the symbol in place. Only change `replayKey` to repeat the entrance. `SuccessCheck`, `WarningMark`, `ErrorMark` and `TaskTimeline` share the same drawing and motion.
 
@@ -78,7 +78,7 @@ Use `TaskTimeline(tasks, taskKey = { it.name })` if names are unique and stable 
 
 Open [Recipes](https://flatspyder.github.io/animatables/#recipes) in the web gallery. Try saving a draft offline, adding a styled sentence to a travel summary, pausing a voice note, updating a bank balance, refreshing an inbox and completing a file upload. Both the gallery and Android catalog show the same [Compose functions](catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples/Recipes.kt). Select **Imports** to include dependencies in the copied code. Select **Simulation** to include the [sample data and actions](catalog/src/shared/kotlin/com/singleoriginapps/animatables/samples/RecipeScenarios.kt).
 
-The next release adds [AI Conversation](https://flatspyder.github.io/animatables/#AiConversation) and [Voice Assistant](https://flatspyder.github.io/animatables/#VoiceAssistant). Try them in the [local gallery](web-gallery/README.md). AI Conversation places `ThinkingStates(fromStart = true)` beside the activity indicator. The shimmer stops at the first words. The stream key stays stable across appends and changes for a follow-up. Voice Assistant uses `LiveCaptionText` to mark each spoken word with the theme’s primary color while keeping the whole caption readable.
+Also try [AI Conversation](https://flatspyder.github.io/animatables/#AiConversation) and [Voice Assistant](https://flatspyder.github.io/animatables/#VoiceAssistant). AI Conversation places `ThinkingStates(fromStart = true)` beside the activity indicator. The shimmer stops at the first words. The stream key stays stable across appends and changes for a follow-up. Voice Assistant uses `LiveCaptionText` to mark each spoken word with the theme’s primary color while keeping the whole caption readable.
 
 The examples use simulated events. Your app supplies real state, timestamps and audio samples. For inline styles use the `StreamingText(AnnotatedString)` overload. The host handles link interactions.
 
@@ -101,7 +101,7 @@ In a detail view, open **Inspect layout and motion** to test larger text, change
 | **Desktop (JVM)** | Java 17+ (macOS, Linux, Windows) | Skia blur. Observes `AnimatablesMotion` preference. |
 | **Web** | Kotlin/Wasm (`wasmJs`) | Skia blur. Observes CSS `prefers-reduced-motion`. |
 
-See [COMPATIBILITY.md](COMPATIBILITY.md) for the full toolchain and dependency matrix (Kotlin 2.5.0, Compose 1.13.1, Material 3 1.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3), and [MIGRATION.md](MIGRATION.md) for changes since `0.1.0-alpha02`.
+See [COMPATIBILITY.md](COMPATIBILITY.md) for the full toolchain and dependency matrix (Kotlin 2.5.0, Compose 1.13.1, Material 3 1.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3), and [MIGRATION.md](MIGRATION.md) when upgrading from previous releases.
 
 ---
 
@@ -117,7 +117,7 @@ Add the dependency to your `commonMain` source set:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.singleoriginapps:animatables:0.1.0-alpha03")
+            implementation("com.singleoriginapps:animatables:0.1.0-alpha04")
         }
     }
 }
@@ -129,7 +129,7 @@ For Android-only projects, add the dependency to `dependencies`:
 
 ```kotlin
 dependencies {
-    implementation("com.singleoriginapps:animatables:0.1.0-alpha03")
+    implementation("com.singleoriginapps:animatables:0.1.0-alpha04")
 }
 ```
 
@@ -241,21 +241,19 @@ AudioWaveform(
 
 ## Components
 
-Entries marked *Next* are in source and will appear in the hosted gallery after deployment.
-
 | Component | Description |
 | :--- | :--- |
 | [`AsyncActionButton`](https://flatspyder.github.io/animatables/#AsyncActionButton) | Native Material button coordinating `Idle`, `Working`, `Success`, and `Error` states with an anchored icon slot. |
 | [`CompletionSpinner`](https://flatspyder.github.io/animatables/#CompletionSpinner) | Circular Material progress indicator (standard or wavy) that transitions into a completion mark. |
 | [`SuccessCheck`](https://flatspyder.github.io/animatables/#SuccessCheck) | Standalone completion checkmark with animated stroke reveal and soft-focus accent. |
-| [`StatusCheck`](https://flatspyder.github.io/animatables/#StatusCheck) *Next* | A pending outline and one circle for success, warning and error with in-place symbol changes. |
-| [`WarningMark`](https://flatspyder.github.io/animatables/#WarningMark) *Next* | Draws an exclamation mark with a rounded dot and localized label. |
+| [`StatusCheck`](https://flatspyder.github.io/animatables/#StatusCheck) | A pending outline and one circle for success, warning and error with in-place symbol changes. |
+| [`WarningMark`](https://flatspyder.github.io/animatables/#WarningMark) | Draws an exclamation mark with a rounded dot and localized label. |
 | [`ErrorMark`](https://flatspyder.github.io/animatables/#ErrorMark) | Two-stroke cross mark sharing `SuccessCheck`'s entrance and replay behavior for failed actions. |
-| [`Shake`](https://flatspyder.github.io/animatables/#Shake) *Next* | Moves grouped content together on a new validation attempt. |
+| [`Shake`](https://flatspyder.github.io/animatables/#Shake) | Moves grouped content together on a new validation attempt. |
 | [`IconSwap`](https://flatspyder.github.io/animatables/#IconSwap) | Scale and crossfade transition for replacing icons inside an existing control. |
 | [`AnimatedStatusText`](https://flatspyder.github.io/animatables/#AnimatedStatusText) | Two-phase text transition for status string changes. |
 | [`RotatingText`](https://flatspyder.github.io/animatables/#RotatingText) | Cycles caller-indexed phrases without automatic live-region announcements. |
-| [`FadeOverflowText`](https://flatspyder.github.io/animatables/#FadeOverflowText) *Next* | Softens only the last visible line at its reading edge when text overflows. |
+| [`FadeOverflowText`](https://flatspyder.github.io/animatables/#FadeOverflowText) | Softens only the last visible line at its reading edge when text overflows. |
 | [`ExpandableText`](https://flatspyder.github.io/animatables/#ExpandableText) | Paragraph disclosure showing a toggle only when text overflows `collapsedLines`. |
 | [`StreamingText`](https://flatspyder.github.io/animatables/#StreamingText) | Word-level opacity fades for plain or `AnnotatedString` streamed text on one measured paragraph layout. |
 | [`LiveCaptionText`](https://flatspyder.github.io/animatables/#LiveCaptionText) | Highlights an inclusive UTF-16 spoken range without shifting surrounding words. |
@@ -267,15 +265,15 @@ Entries marked *Next* are in source and will appear in the hosted gallery after 
 | [`TextStateSwap`](https://flatspyder.github.io/animatables/#TextStateSwap) | Two-phase text transition with vertical travel and soft focus. |
 | [`NumberPopIn`](https://flatspyder.github.io/animatables/#NumberPopIn) | Place-value digit reels for numeric text with decimal, center, or start anchoring. |
 | [`AnimatedNumber`](https://flatspyder.github.io/animatables/#AnimatedNumber) | Interpolates finite numeric metrics with a pure locale-aware formatter (`animateMetricAsState` shares progress across views). |
-| [`AnimatedFraction`](https://flatspyder.github.io/animatables/#AnimatedFraction) *Next* | Rolls two integer values independently and announces one target ratio. |
+| [`AnimatedFraction`](https://flatspyder.github.io/animatables/#AnimatedFraction) | Rolls two integer values independently and announces one target ratio. |
 | [`AnimatedCurrency`](https://flatspyder.github.io/animatables/#AnimatedCurrency) | Exact minor-unit `Long` currency display with locale formatting and place-value digit reels. |
 | [`AnimatedDelta`](https://flatspyder.github.io/animatables/#AnimatedDelta) | Directional change badge pairing a glyph, caller-formatted text, and semantic theme color. |
-| [`AnimatedSparkline`](https://flatspyder.github.io/animatables/#AnimatedSparkline) | Trend line with optional area fill and RTL mirroring. *Next* adds configurable springs and a dot that follows the stroke. |
+| [`AnimatedSparkline`](https://flatspyder.github.io/animatables/#AnimatedSparkline) | Trend line with optional area fill, RTL mirroring, configurable springs and a dot that follows the stroke. |
 | [`AnimatedTimer`](https://flatspyder.github.io/animatables/#AnimatedTimer) | Rolling elapsed or countdown time display (`mm:ss` / `h:mm:ss`) driven by host-supplied seconds. |
 | [`AnimatedCountBadge`](https://flatspyder.github.io/animatables/#AnimatedCountBadge) | Directional rolling digit badge with capsule width adjustment and full screen reader value. |
 | [`AnimatedPageIndicator`](https://flatspyder.github.io/animatables/#AnimatedPageIndicator) | Compact pager dot indicator with `fastSpatialSpec` dot motion and RTL support. |
 | [`AnimatedStepIndicator`](https://flatspyder.github.io/animatables/#AnimatedStepIndicator) | Horizontal progress bar marking the current step in a caller-owned sequence. |
-| [`TaskTimeline`](https://flatspyder.github.io/animatables/#TaskTimeline) | Short ordered list of immutable `TimelineTask` stages with localized status descriptions. *Next* adds stable keys for reordering. |
+| [`TaskTimeline`](https://flatspyder.github.io/animatables/#TaskTimeline) | Short ordered list of immutable `TimelineTask` stages with localized status descriptions and stable keys for reordering. |
 | [`AudioWaveform`](https://flatspyder.github.io/animatables/#AudioWaveform) | Anchored 24-bar audio energy display with fast attack and default release specs. |
 | [`PlaybackWaveform`](https://flatspyder.github.io/animatables/#PlaybackWaveform) | Seekable Material slider with an RTL-aware waveform track. |
 | [`AudioActivityRing`](https://flatspyder.github.io/animatables/#AudioActivityRing) | Level-reactive halo around a circular recording button that preserves host semantics. |
@@ -285,11 +283,11 @@ Entries marked *Next* are in source and will appear in the hosted gallery after 
 | [`LoadingDots`](https://flatspyder.github.io/animatables/#LoadingDots) | Compact inline three-dot sequential activity indicator. |
 | [`Skeleton`](https://flatspyder.github.io/animatables/#Skeleton) | Rounded pulsing placeholder shape sized by the caller. |
 | [`SkeletonGroup`](https://flatspyder.github.io/animatables/#SkeletonGroup) | Synchronizes multiple `Skeleton` placeholders on one pulse clock. |
-| [`StaggeredContent`](https://flatspyder.github.io/animatables/#StaggeredContent) | Reveals a short column in order. *Next* adds `staggerMillis`, `travel`, `reverse` and opt-in `animateExit`. |
+| [`StaggeredContent`](https://flatspyder.github.io/animatables/#StaggeredContent) | Reveals a short column in order with configurable `staggerMillis`, `travel`, `reverse` and opt-in `animateExit`. |
 | [`ExpandableCard`](https://flatspyder.github.io/animatables/#ExpandableCard) | Disclosure card with animated height expansion and accessible header controls. |
 | [`MotionContent`](https://flatspyder.github.io/animatables/#MotionContent) | In-place content replacement with vertical slide, fade, and size adjustment. |
 | **`Modifier.shake` / `Modifier.pulse`** | One-shot event-driven feedback modifiers triggered when the key changes after initial composition. |
-| **`Modifier.pressScale` / `highlightOnChange` / `breathe`** *Next* | Press feedback, a one-shot background tint and a pausable scale loop. |
+| **`Modifier.pressScale` / `highlightOnChange` / `breathe`** | Press feedback, a one-shot background tint and a pausable scale loop. |
 | **`AnimatablesMotion`** | CompositionLocal provider to inspect or toggle motion app-wide. |
 
 ---

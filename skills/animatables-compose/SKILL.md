@@ -29,7 +29,7 @@ Read [references/integration.md](references/integration.md) for dependency setup
 - Keep server requests, timers, navigation, and domain logic outside these composables. Pass state and callbacks; use the app's state holder or `rememberSaveable` for user choices that should survive recreation.
 - Avoid hard-coded colors, typography, spring values, and durations at call sites. General components obtain motion from `MaterialTheme.motionScheme`. Named reference effects have their own choreography tokens; keep those choices inside the library. Install a compatible Expressive theme at the app boundary. Inherit the app's existing theme rather than nesting a competing theme around each component.
 
-## Additions after 0.1.0-alpha03
+## Additions in 0.1.0-alpha04
 
 Check availability in the installed version. Keep `StatusCheck` mounted with a null status for pending and use it for transitions between `CheckStatus.Success`, `Warning` and `Error`, or `WarningMark` for an isolated advisory. `FadeOverflowText` requires bounded width. `AnimatedFraction` rolls integer counts independently and accepts a localized `label`. Use `Shake` for grouped feedback, `Modifier.highlightOnChange` for an update, `pressScale` with the host’s interaction source and `breathe(active)` only while the host can pause it. For a short non-interactive list, customize `StaggeredContent` with `staggerMillis`, `travel`, `reverse` and optional `animateExit`. Use `taskKey` for reordering timelines. In `AnimatedSparkline`, `animationSpec` controls data changes and `revealSpec` controls entrance and replay. See the AI Conversation and Voice Assistant recipes for stream identity, audio activity and captions.
 

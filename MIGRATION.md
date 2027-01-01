@@ -1,6 +1,6 @@
 # Migration Guide
 
-## From 0.1.0-alpha03 to the next release
+## From 0.1.0-alpha03 to 0.1.0-alpha04
 
 Existing source calls continue to work. `AnimatedSparkline` retains the original entry point for compiled clients. A tuned spring now animates data updates. A Material Expressive spatial spring controls entrance and replay. The plot reserves space around peaks and valleys for the rebound. To retain the previous timing for both phases, pass the same spec twice.
 

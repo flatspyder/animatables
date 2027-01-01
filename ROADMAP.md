@@ -2,7 +2,7 @@
 
 Animatables helps people follow state changes in Compose Multiplatform apps. The host owns data, work, playback, permissions and navigation. Every component needs a readable resting state, a localized description where appropriate and a usable path with motion disabled.
 
-## Delivered through 0.1.0-alpha03
+## Delivered through 0.1.0-alpha04
 
 | Area | Available today |
 | --- | --- |
@@ -14,9 +14,9 @@ Animatables helps people follow state changes in Compose Multiplatform apps. The
 
 See the [changelog](CHANGELOG.md) for the release history and the [component guide](README.md#components) for API selection.
 
-## In source for the next release
+## Added in 0.1.0-alpha04
 
-| Open in the [local gallery](web-gallery/README.md) | What to check |
+| Open in the [web gallery](https://flatspyder.github.io/animatables/) | What to check |
 | --- | --- |
 | `#StatusCheck`, `#WarningMark`, `#TaskTimeline` | Start from pending, cycle all three symbols and clear the outcome. Verify soft focus on entry and exit. Recover a failed upload. The existing circle stays in place through recovery. Only a new mark or explicit replay travels. |
 | `#AnimatedSparkline` | Replay the sweep and change trends mid-flight. The tip follows the path in either direction. Compare Spring, Smooth and Instant on the same data. The third series has fewer samples. |
